@@ -1,0 +1,65 @@
+{
+  "current": {
+    "length": 126.0,
+    "width": 86.0,
+    "height": 142.0,
+    "footprint_cm2": 108
+  },
+  "A_pebble": {
+    "length": 138,
+    "width": 109,
+    "height": 186,
+    "footprint_cm2": 150,
+    "shells_mm": [
+      [
+        138,
+        98,
+        8,
+        95
+      ],
+      [
+        76,
+        109,
+        98,
+        186
+      ]
+    ],
+    "pivot_z": 106
+  },
+  "B_dango": {
+    "length": 111,
+    "width": 117,
+    "height": 161,
+    "footprint_cm2": 130,
+    "shells_mm": [
+      [
+        111,
+        79,
+        8,
+        64
+      ],
+      [
+        82,
+        117,
+        67,
+        161
+      ]
+    ],
+    "pivot_z": 78
+  },
+  "C_egg": {
+    "length": 91,
+    "width": 113,
+    "height": 165,
+    "footprint_cm2": 103,
+    "shells_mm": [
+      [
+        91,
+        113,
+        8,
+        165
+      ]
+    ],
+    "pivot_z": 64
+  }
+}

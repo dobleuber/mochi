@@ -9,6 +9,12 @@ what Meshy designs in [`docs/meshy-plan.md`](docs/meshy-plan.md).
 **Status:** first CAD version and a MuJoCo model. The parts are on order; nothing is printed yet and
 the checks below are still to run.
 
+## Body concepts
+
+Rounder bodies are being explored in [`concepts/`](concepts/README.md):
+
+![Concepts: today, A pebble, B dango, C egg](media/concepts_lineup.png)
+
 ## Hardware
 
 Raspberry Pi 4 with an Adafruit Crickit HAT, two N20 6 V gear motors run at 5 V, a TS90A servo that
