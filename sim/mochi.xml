@@ -27,7 +27,7 @@
       <geom type="mesh" mesh="neck" material="shell" mass="0"/>
       <geom type="mesh" mesh="base_parts" material="dark" mass="0"/>
       <!-- masses where they sit -->
-      <geom type="sphere" size=".005" pos="0.00264 5e-05 0.03859" mass="0.1226" rgba="0 0 0 0"/>
+      <geom type="sphere" size=".005" pos="0.00256 -1e-05 0.03847" mass="0.1222" rgba="0 0 0 0"/>
       <geom type="box" size="0.0385 0.0205 0.0105" pos="0 0 0.038" mass="0.109" rgba="0 0 0 0"/>
       <geom type="box" size="0.0135 0.026 0.0075" pos="-0.0235 0 0.018" mass="0.02" rgba="0 0 0 0"/>
       <geom type="box" size=".006 .025 .005" pos="0 0 0.02" mass="0.02" rgba="0 0 0 0"/>
@@ -37,7 +37,7 @@
       <geom name="belly" class="col" type="ellipsoid" friction="0.4 0.005 0.0001" condim="3" size="0.05263 0.037591 0.022" pos="0.002 0 0.035" mass="0"/>
       <site name="tcrt_l" pos="0.044 0.016 0.008" size=".002"/>
       <site name="tcrt_r" pos="0.044 -0.016 0.008" size=".002"/>
-      <site name="neck_pin" pos="0.028 0.0142 0.068" size=".0015"/>
+      <site name="neck_pin" pos="-0.008 0.0142 0.068" size=".0015"/>
       <body name="wheel_l" pos="0 0.037 0.02">
         <joint name="wheel_l" type="hinge" axis="0 1 0" damping="0.00002" armature="0.00001"/>
         <geom type="mesh" mesh="rim" material="shell"  mass="0.0047"/>
@@ -55,34 +55,34 @@
         <geom type="mesh" mesh="head_pi" material="board" mass="0"/>
         <geom type="mesh" mesh="head_eyes" material="eye" mass="0"/>
         <geom type="mesh" mesh="head_parts" material="dark" mass="0"/>
-        <geom type="sphere" size=".004" pos="0.00213 -0.00011 0.0027" mass="0.1097" rgba="0 0 0 0"/>
+        <geom type="sphere" size=".004" pos="0.00227 -0.00021 0.00298" mass="0.1090" rgba="0 0 0 0"/>
         <geom type="box" size=".013 .042 .028" pos="-0.002 0.0015 0.002" mass="0.076" rgba="0 0 0 0"/>
         <geom type="box" size=".004 .04 .019" pos="0.025 -0 -0.005" mass="0.018" rgba="0 0 0 0"/>
         <geom type="box" size=".006 .012 .012" pos="0.022 0 0.02" mass="0.004" rgba="0 0 0 0"/>
         <geom type="box" size=".003 .02 .02" pos="-0.03304 -0 0.002" mass="0.012" rgba="0 0 0 0"/>
-        <geom type="box" size=".011 .011 .006" pos="0.00472 -0.00234 -0.034" mass="0.009" rgba="0 0 0 0"/>
+        <geom type="box" size=".011 .011 .006" pos="-0.00672 -0.00234 -0.034" mass="0.009" rgba="0 0 0 0"/>
         <geom type="sphere" size=".004" pos="0.001 0.04 0.021" mass="0.003" rgba="0 0 0 0"/>
         <geom type="box" size=".01 .01 .01" pos="0 0 -.016" mass="0.0100" rgba="0 0 0 0"/>
         <camera name="eye_cam" pos="0.031 0 0.02" xyaxes="0 -1 0 0 0 1" fovy="41"/>
-        <body name="horn" pos="0.01 0.0117 -0.034">
+        <body name="horn" pos="-0.012 0.0117 -0.034">
           <joint name="servo" type="hinge" axis="0 -1 0" damping="0.014052" armature="0.000002"/>
-          <geom type="capsule" fromto="0 0 0 0.015757 0 0.0027784" size=".0025" rgba=".95 .95 .95 1" mass="0.0008"/>
-          <body name="link" pos="0.015757 0.0025 0.0027784">
+          <geom type="capsule" fromto="0 0 0 0.011818 0 -0.0020838" size=".0025" rgba=".95 .95 .95 1" mass="0.0008"/>
+          <body name="link" pos="0.011818 0.0025 -0.0020838">
             <joint name="link" type="hinge" axis="0 -1 0"/>
-            <geom type="capsule" fromto="0 0 0 0.0022431 0 -0.016778" size=".003" material="shell" mass="0.0005"/>
+            <geom type="capsule" fromto="0 0 0 -0.0078177 0 -0.011916" size=".003" material="shell" mass="0.0004"/>
           </body>
         </body>
       </body>
     </body>
   </worldbody>
   <equality>
-    <connect name="link_to_pin" body1="link" body2="chassis" anchor="0.0022431 0 -0.016778" solref="0.002 1"/>
+    <connect name="link_to_pin" body1="link" body2="chassis" anchor="-0.0078177 0 -0.011916" solref="0.002 1"/>
   </equality>
   <contact><exclude body1="chassis" body2="head"/></contact>
   <actuator>
     <velocity name="wheel_l" joint="wheel_l" kv="0.00121782" forcerange="-0.031883 0.031883" ctrlrange="-26.18 26.18"/>
     <velocity name="wheel_r" joint="wheel_r" kv="0.00121782" forcerange="-0.031883 0.031883" ctrlrange="-26.18 26.18"/>
-    <position name="servo" joint="servo" kp="2.1021" forcerange="-0.14715 0.14715" ctrlrange="-2 2"/>
+    <position name="servo" joint="servo" kp="2.1021" forcerange="-0.14715 0.14715" ctrlrange="-3 3"/>
   </actuator>
   <sensor>
     <actuatorfrc name="servo_torque" actuator="servo"/>

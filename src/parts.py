@@ -196,6 +196,8 @@ def neck(grow=0.0):
     post += ycyl(nx, y0 + 0.3 - g, y0 + 5 + g, nz, 8 + 2 * g)
     post -= ycyl(nx, y0 - 1, y0 + 6, nz, 1.8)                                            # M2 pin
     part = saddle + arms + post
+    hy = link_y()[0]                                  # pocket in the saddle for the horn when the head tilts up
+    part -= box(-6 + g, 16 - g, hy - 4.5 + g, hy + 1.5 - g, 58 + g, 80)
     for x, y in p.DOME_POSTS:
         part -= zcyl(x, y, 40, 90, 3.4)
         part -= zcyl(x, y, p.NECK_TOP - 1.5, 90, 6.2)
@@ -214,11 +216,17 @@ def link_y():
     return y0, y0 + p.LINK_T
 
 
+def servo_x():
+    """X span of the servo case: the shaft sits SERVO_SHAFT_X from one end, the body runs to SERVO_BODY's side."""
+    sx = p.SERVO_SHAFT[0]
+    a, b = sx - p.SERVO_SHAFT_X, sx + (p.SERVO_L - p.SERVO_SHAFT_X)
+    return (a, b) if p.SERVO_BODY > 0 else (2 * sx - b, 2 * sx - a)
+
+
 def servo(grow=0.0):
     """TS90A lying in the bottom of the head, shaft along +Y at SERVO_SHAFT."""
     sx, sz = p.SERVO_SHAFT
-    x0 = sx - (p.SERVO_L - p.SERVO_SHAFT_X)
-    x1 = sx + p.SERVO_SHAFT_X
+    x0, x1 = servo_x()
     g = grow
     s = box(x0 - g, x1 + g, p.SERVO_Y0 - g, p.SERVO_Y0 + p.SERVO_H + g, sz - p.SERVO_W / 2 - g, sz + p.SERVO_W / 2 + g)
     ty = p.SERVO_Y0 + p.SERVO_TAB_Z
@@ -374,13 +382,13 @@ def head_shell():
         h += post & keep
     # servo cradle: blocks under the tabs, M2 holes
     sx, sz = p.SERVO_SHAFT
-    x0 = sx - (p.SERVO_L - p.SERVO_SHAFT_X)
-    x1 = sx + p.SERVO_SHAFT_X
+    x0, x1 = servo_x()
     ty = p.SERVO_Y0 + p.SERVO_TAB_Z
     for x in (x0 - p.SERVO_TAB_L / 2, x1 + p.SERVO_TAB_L / 2):
         blk = box(x - 3, x + 3, ty, ty + 8, 50, sz + p.SERVO_W / 2) - servo(0.2)
         blk -= ycyl(x, ty - 1, ty + 9, sz, 1.8)
         h += blk & keep
+    h -= servo(0.3)                                   # relief where a tab corner meets the curved floor
     # pivot bosses on the inside of the walls, M3 shoulder screw from outside
     for s in (1, -1):
         y0, y1 = sorted((s * (p.ARM_Y1 + 0.5), s * 70))
@@ -443,3 +451,4 @@ def tire():
     t = ycyl(p.AXLE_X, y0, y0 + p.WHEEL_W - 1.6, p.AXLE_Z, 2 * r_out) - ycyl(p.AXLE_X, y0 - 1, y0 + p.WHEEL_W, p.AXLE_Z, 2 * (r_out - p.TIRE_T))
     t += ycyl(p.AXLE_X, y0 + 2.2, y0 + p.WHEEL_W - 3.8, p.AXLE_Z, 2 * (r_out - p.TIRE_T)) - ycyl(p.AXLE_X, y0, y0 + p.WHEEL_W, p.AXLE_Z, 2 * (r_out - p.TIRE_T) - 1.2)
     return t
+

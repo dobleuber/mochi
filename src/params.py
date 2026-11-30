@@ -83,11 +83,12 @@ SERVO_L, SERVO_W, SERVO_H = 22.5, 11.8, 22.7
 SERVO_TAB_L, SERVO_TAB_T, SERVO_TAB_Z = 4.7, 2.5, 15.9
 SERVO_SHAFT_X = 5.9      # shaft from the servo's end
 SERVO_SPLINE = 4.0
-SERVO_SHAFT = (10.0, 82.0)        # x, z of the servo shaft, head level
+SERVO_SHAFT = (-12.0, 82.0)        # x, z of the servo shaft, head level
+SERVO_BODY = 1                    # the case runs from the shaft towards +X (1) or -X (-1)
 SERVO_Y0 = -14.0                  # servo case spans SERVO_Y0 .. SERVO_Y0 + SERVO_H; the shaft points to +Y
-HORN_R = 16.0                     # link hole on the horn arm
-HORN_ANGLE0 = 10.0                # horn angle (deg, from +X towards +Z) with the head level
-NECK_PIN = (28.0, 68.0)           # x, z of the pin on the neck the link pulls on
+HORN_R = 12.0                     # link hole on the horn arm
+HORN_ANGLE0 = -10.0               # horn angle (deg, from +X towards +Z) with the head level
+NECK_PIN = (-8.0, 68.0)            # x, z of the pin on the neck the link pulls on
 LINK_T = 3.0                      # printed link thickness
 
 # ------------------------------------------------------------------ masses, grams (catalogue or estimates)

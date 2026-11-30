@@ -20,13 +20,15 @@ About 111 × 117 × 165 mm (base 111 × 76 mm, head 117 mm wide) and 554 g.
   behind the axle, two TCRT5000 windows in the floor ahead of the front caster and a VL53L0X window
   in front. The wheels run in wells cut into the base.
 - **Neck:** a saddle screwed to the dome with two arms that rise inside the head to the tilt axis,
-  and a pin the servo pulls on.
+  and a pin the servo pulls on, near the middle of the saddle so the link stays hidden under the head.
 - **Head:** a round shell in two halves (face and back) holding the Pi 4 + Crickit standing across
-  it, the two eyes, the camera on the forehead, the speaker at the back and the TS90A in the bottom.
+  it, the two eyes, the camera on the forehead, the speaker at the back and the TS90A in the bottom,
+  behind the tilt axis.
   The USB mic in the top USB port pokes out of the left side.
 - **Tilt:** the head turns on M3 screws through the arms, on an axis through its centre of mass, so
   the servo hardly has to hold it. The servo rides in the head and drives the head through its horn
-  (16 mm) and a printed link to the neck pin: 102° of servo for the 43° of head travel (−8° to +35°).
+  (12 mm) and a 14 mm printed link to the neck pin: 140° of servo for the 43° of head travel (−8° to
+  +35°). The linkage sits behind the axis and under the head, so nothing of it shows from the front.
 
 ## Hardware
 
@@ -51,7 +53,7 @@ Shells print solid; the neck, clamps and rims at about 60 % fill.
 | tire | TPU | 2 | 40 × 8 × 40 | 4 |
 | head_face | PLA | 1 | 18 × 105 × 84 | 36 |
 | head_back | PLA | 1 | 64 × 117 × 94 | 74 |
-| link | PLA | 1 | 8 × 3 × 23 | 0.5 |
+| link | PLA | 1 | 14 × 3 × 18 | 0.4 |
 
 The head shell is where the Meshy design goes (see the Meshy plan): its outside can change as long as
 the mounts, windows and slots stay.
@@ -60,7 +62,8 @@ the mounts, windows and slots stay.
 
 `src/check_clearance.py` (results/clearance.json), with build123d solids:
 
-- Everything in the head fits inside its shell (2 mm³ of a servo tab corner aside).
+- Everything in the head fits inside its shell, except 9 mm³ of a servo tab corner that dips into the
+  curved floor, which has a relief cut for it.
 - No overlaps at −8°, 0°, 12°, 24° and 35° of tilt: head and its parts against the base, neck and
   base parts; horn and link against everything. The head's slots are cut by the neck swept over the
   range with 1.2 mm of clearance.
@@ -71,11 +74,11 @@ at 5 V (0.032 N·m stall), TS90A at its catalogue 1.5 kg·cm and 0.10 s/60°:
 | Check | Result |
 |-------|--------|
 | Weight on wheels / front caster / back caster | 66 % / 22 % / 13 %; centre of mass 70 mm up, over the axle |
-| Head's centre of mass from the tilt axis | under 1 mm; holding the head takes 0.005–0.04 kg·cm |
-| Tilt 0° → 35° / 35° → −8° | 0.16 s / 0.18 s (the servo slews at full torque) |
+| Head's centre of mass from the tilt axis | under 1 mm; holding the head takes 0.003–0.013 kg·cm |
+| Tilt 0° → 35° / 35° → −8° | 0.22 s / 0.25 s (the servo slews at full torque) |
 | Top speed | 0.51 m/s |
 | Start and full stop from top speed | pitch under 1°, head moves 0.3°, servo peak 0.05 kg·cm; stops in 65 mm |
-| Spin in place | 554°/s, a turn in 0.65 s, the centre drifts under 1 mm |
+| Spin in place | 559°/s, a turn in 0.64 s, the centre drifts under 1 mm |
 | Desk edge, 50 ms from the TCRT seeing it to braking | safe up to 0.10 m/s braking by stopping the motors, 0.20 m/s reversing them at full power |
 
 What that means for the software: near an edge, drive at 0.15 m/s or less and brake by reversing.

@@ -131,7 +131,7 @@ def model(table_edge_x=None):
   <actuator>
     <velocity name="wheel_l" joint="wheel_l" kv="{N20_STALL / N20_NOLOAD:.6g}" forcerange="{v(-N20_STALL, N20_STALL)}" ctrlrange="{v(-N20_NOLOAD, N20_NOLOAD)}"/>
     <velocity name="wheel_r" joint="wheel_r" kv="{N20_STALL / N20_NOLOAD:.6g}" forcerange="{v(-N20_STALL, N20_STALL)}" ctrlrange="{v(-N20_NOLOAD, N20_NOLOAD)}"/>
-    <position name="servo" joint="servo" kp="{SERVO_KP:.5g}" forcerange="{v(-SERVO_STALL, SERVO_STALL)}" ctrlrange="-2 2"/>
+    <position name="servo" joint="servo" kp="{SERVO_KP:.5g}" forcerange="{v(-SERVO_STALL, SERVO_STALL)}" ctrlrange="-3 3"/>
   </actuator>
   <sensor>
     <actuatorfrc name="servo_torque" actuator="servo"/>
