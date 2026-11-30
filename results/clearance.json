@@ -1,0 +1,29 @@
+{
+  "outside the head shell, mm3": {
+    "pi + crickit": 0.0,
+    "eyes": 0,
+    "camera": 0,
+    "speaker": 0,
+    "servo": 2.0
+  },
+  "-8 deg": {
+    "horn_deg": 16.9,
+    "overlaps_mm3": {}
+  },
+  "+0 deg": {
+    "horn_deg": 10.0,
+    "overlaps_mm3": {}
+  },
+  "+12 deg": {
+    "horn_deg": -14.1,
+    "overlaps_mm3": {}
+  },
+  "+24 deg": {
+    "horn_deg": -49.6,
+    "overlaps_mm3": {}
+  },
+  "+35 deg": {
+    "horn_deg": -84.9,
+    "overlaps_mm3": {}
+  }
+}

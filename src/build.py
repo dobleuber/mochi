@@ -1,4 +1,4 @@
-"""Builds every part: printable STLs in stl/, and the meshes and MuJoCo model the renders and checks use.
+"""Builds every part: printable STLs in stl/, the meshes the MuJoCo model uses, and results/parts.json.
 
 Run from the repository root:  python3 src/build.py
 """
@@ -12,53 +12,80 @@ import parts as P
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 STL = ROOT / "stl"
-SIM = ROOT / "sim"
-MESH = SIM / "meshes"
+MESH = ROOT / "sim" / "meshes"
 
 
-def export(part, path, tol=0.05):
-    bd.export_stl(part, str(path), tolerance=tol, angular_tolerance=0.2)
+def export(part, path, tol=0.05, at=(0, 0, 0)):
+    """STL of `part`, moved so that `at` (mm) is its origin."""
+    bd.export_stl(bd.Pos(-at[0], -at[1], -at[2]) * part, str(path), tolerance=tol, angular_tolerance=0.2)
+
+
+def mass_g(part, mat, solid=False):
+    dens = p.TPU_DENSITY if mat == "TPU" else p.PLA_DENSITY
+    fill = 1.0 if (mat == "TPU" or solid) else p.INFILL
+    return part.volume * dens * fill
 
 
 def build():
     STL.mkdir(exist_ok=True)
     MESH.mkdir(parents=True, exist_ok=True)
+    for old in list(STL.glob("*.stl")) + list(MESH.glob("*.stl")):
+        old.unlink()
 
-    tray, deck, lid = P.tray(), P.deck(), P.lid()
+    tub, dome = P.base_parts()
+    neck = P.neck()
     clamp_l = P.motor_clamp()
     clamp_r = clamp_l.mirror(bd.Plane.XZ)
     rim, tire = P.wheel_rim(), P.tire()
     head = P.head_shell()
     face, back = P.split_head(head)
+    link = P.link()
 
-    # Printable parts (assembled frame; slice them flat side down).
+    # Printable parts, in the assembled frame (lay them on their flat side to slice). Shells are thin,
+    # so they print solid; chunky parts at the usual infill.
     printed = {
-        "tray": (tray, "PLA", 1), "deck": (deck, "PLA", 1), "lid": (lid, "PLA", 1),
-        "motor_clamp": (clamp_l, "PLA", 2), "wheel_rim": (rim, "PLA", 2), "tire": (tire, "TPU", 2),
-        "head_face": (face, "PLA", 1), "head_back": (back, "PLA", 1),
+        "base_tub": (tub, "PLA", 1, True), "base_dome": (dome, "PLA", 1, True), "neck": (neck, "PLA", 1, False),
+        "motor_clamp": (clamp_l, "PLA", 2, False), "wheel_rim": (rim, "PLA", 2, False), "tire": (tire, "TPU", 2, True),
+        "head_face": (face, "PLA", 1, True), "head_back": (back, "PLA", 1, True), "link": (link, "PLA", 1, True),
     }
     report = {}
-    for name, (part, mat, qty) in printed.items():
+    for name, (part, mat, qty, solid) in printed.items():
         export(part, STL / f"{name}.stl")
-        dens = p.TPU_DENSITY if mat == "TPU" else p.PLA_DENSITY
         bb = part.bounding_box()
         report[name] = {
             "material": mat, "qty": qty, "volume_cm3": round(part.volume / 1000, 1),
-            "mass_g": round(part.volume * dens * (1.0 if mat == "TPU" else p.INFILL), 1),
+            "mass_g": round(mass_g(part, mat, solid), 1),
             "size_mm": [round(bb.size.X, 1), round(bb.size.Y, 1), round(bb.size.Z, 1)],
         }
 
-    # Meshes for the simulation and the renders, grouped by moving body.
-    chassis_print = tray + deck + lid + clamp_l + clamp_r
-    export(chassis_print, MESH / "chassis.stl", 0.1)
-    bought = P.n20(1) + P.n20(-1) + P.servo()
-    export(bought, MESH / "chassis_bought.stl", 0.1)
-    export(P.boards(), MESH / "boards.stl", 0.1)
-    export(rim, MESH / "rim.stl")
-    export(tire, MESH / "tire.stl")
-    export(head, MESH / "head.stl", 0.1)
-    export(P.eyes_and_camera(), MESH / "eyes.stl", 0.1)
+    # Meshes for the simulation and renders, each in its moving body's frame.
+    pivot = (p.PIVOT_X, 0, p.PIVOT_Z)
+    wheel_l = (p.AXLE_X, p.WHEEL_Y, p.AXLE_Z)
+    export(tub + dome, MESH / "base.stl", 0.04)
+    export(neck + clamp_l + clamp_r, MESH / "neck.stl", 0.1)
+    export(P.base_inside(), MESH / "base_parts.stl", 0.1)
+    export(rim, MESH / "rim.stl", at=wheel_l)
+    export(tire, MESH / "tire.stl", at=wheel_l)
+    export(head, MESH / "head.stl", 0.04, at=pivot)
+    export(P.pi_stack(), MESH / "head_pi.stl", 0.1, at=pivot)
+    export(P.eyes(), MESH / "head_eyes.stl", 0.1, at=pivot)
+    export(P.camera() + P.speaker() + P.servo(), MESH / "head_parts.stl", 0.1, at=pivot)
 
+    # Masses and centres the model uses.
+    def centre(part):
+        c = part.center()
+        return [round(c.X, 2), round(c.Y, 2), round(c.Z, 2)]
+
+    report["_sim"] = {
+        "base_g": round(mass_g(tub + dome, "PLA", True) + mass_g(neck, "PLA") + 2 * mass_g(clamp_l, "PLA"), 1),
+        "base_com": centre(tub + dome + neck),
+        "head_shell_g": round(mass_g(head, "PLA", True), 1),
+        "head_shell_com": centre(head),
+        "rim_g": round(mass_g(rim, "PLA"), 1), "tire_g": round(mass_g(tire, "TPU"), 1),
+        "link_g": round(mass_g(link, "PLA", True), 1),
+        "pi_com": centre(P.pi_stack()), "eyes_com": centre(P.eyes()), "camera_com": centre(P.camera()),
+        "speaker_com": centre(P.speaker()), "servo_com": centre(P.servo()),
+    }
     (ROOT / "results").mkdir(exist_ok=True)
     (ROOT / "results" / "parts.json").write_text(json.dumps(report, indent=2))
     return report

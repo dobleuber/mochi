@@ -1,70 +1,94 @@
 """Mochi's dimensions, in mm unless stated. Frame: X forward, Y left, Z up, origin on the floor under the
-middle of the chassis. Bought-part sizes are catalogue values: measure the real parts before printing.
+middle of the robot (the axle). Bought-part sizes are catalogue values: measure the real parts before printing.
+
+Body: concept B "Dango" (concepts/README.md). A round base holds the motors, battery and buck regulator;
+a round head holds the Pi 4 + Crickit standing up, the eyes, the camera, the speaker and the tilt servo.
+The head tilts on two neck arms about an axis through its centre of mass, driven by the servo through a
+short link to a pin on the neck.
 """
+
+# ------------------------------------------------------------------ shells (superellipsoids)
+# |x/a|^E + |y/b|^E combined with |z/c|^E; c is ctop above the centre and cbot below it.
+E = 2.5
+BASE = dict(cx=2.0, cz=32.0, a=55.4, b=39.57, ctop=31.66, cbot=39.57)
+FLOOR_Z = 8.0           # flat underside of the base: ground clearance
+WALL = 2.5              # base wall and floor
+SPLIT_Z = 40.0          # the base tub and dome part here; the battery goes in from above
+LIP = 1.2               # registration lip of the tub into the dome
+
+HEAD = dict(cx=0.0, cz=118.0, a=41.04, b=58.63, ctop=46.91, cbot=46.91)
+HEAD_WALL = 2.0
+HEAD_SPLIT_X = 23.0     # face (front) and back of the head part here
 
 # ------------------------------------------------------------------ wheels and drive
 WHEEL_D = 40.0          # outside of the TPU tire
-TIRE_T = 3.0            # radial thickness of the TPU tire
-WHEEL_W = 10.0          # wheel width
-AXLE_X = -40.0          # rear axle, caster in front
-AXLE_Z = WHEEL_D / 2
+TIRE_T = 3.0
+WHEEL_W = 10.0
+AXLE_X, AXLE_Z = 0.0, WHEEL_D / 2
+WHEEL_Y = 37.0          # wheel centre; the wheels run in wells cut into the base
+WELL_X = 24.0           # half length of a wheel well
+WELL_Y = 30.5           # inner face of a well wall
 
-# N20 gear motor (12 x 10 mm can, 3 mm D shaft)
+# N20 gear motor (12 x 10 mm, 3 mm D shaft)
 N20_W, N20_H = 12.0, 10.0
-N20_GEAR_L = 9.0        # gearbox length
-N20_LEN = 26.0          # gearbox + motor + end cap
+N20_GEAR_L = 9.0
+N20_LEN = 26.0
 N20_SHAFT_D, N20_SHAFT_L, N20_SHAFT_FLAT = 3.0, 10.0, 2.5
+MOTOR_Y1 = WELL_Y - 2.0     # gearbox face, against the well wall
 
-# ------------------------------------------------------------------ chassis (the tray)
-BODY_L, BODY_W = 126.0, 66.0
-WALL = 2.5
-FLOOR_Z = 8.0           # underside of the floor: ground clearance
-FLOOR_T = 2.5
-BODY_TOP = 72.5         # top of the lid
-LID_T = 2.5
-CORNER_R = 10.0
-
-CASTER_X = 48.0         # 3/8" (9.5 mm) steel ball in a printed socket
+# Two ball casters, front and back: the robot rocks a little between them.
 CASTER_BALL_D = 9.5
+CASTER_X = (26.0, -42.0)
 
-BATT_L, BATT_W, BATT_H = 77.0, 41.0, 21.0      # 2 x 18650 holder
-BATT_X0 = -32.0
-BUCK_L, BUCK_W, BUCK_T = 52.0, 27.0, 15.0     # 5 V 5 A buck, stood on edge across the front
-DECK_Z = 37.0           # underside of the Pi deck
-DECK_T = 2.0
+# ------------------------------------------------------------------ inside the base
+BATT_L, BATT_W, BATT_H = 77.0, 41.0, 21.0      # 2 x 18650 holder, on a shelf over the motors
+SHELF_Z = 27.5                                 # top of the battery shelf
+SHELF_T = 2.0
+BUCK_L, BUCK_W, BUCK_T = 52.0, 27.0, 15.0      # 5 V 5 A buck, flat on the floor behind the axle
+BUCK_X0 = -37.0
+TCRT_X = 44.0           # TCRT5000 windows in the floor, ahead of the front caster
+TCRT_Y = 16.0
+VL53_W, VL53_H = 13.0, 18.0
+VL53_Z = 36.0           # VL53L0X window in the front of the base
+DOME_POSTS = [(sx * 14.0, sy * 28.0) for sx in (1, -1) for sy in (1, -1)]   # shelf to dome, M3 from the top
 
-# Raspberry Pi 4 + Crickit HAT
+# ------------------------------------------------------------------ head insides (world frame, head level)
+PIVOT_X, PIVOT_Z = 0.0, 116.0     # tilt axis along Y: the head's centre of mass
+TILT_UP, TILT_DOWN = 35.0, 8.0    # degrees
+ARM_Y0, ARM_Y1 = 46.0, 50.0       # neck arms run inside the head in this slab of |y|
+ARM_W = 10.0                      # arm width along X
+NECK_TOP = 66.5                   # top of the neck saddle on the base dome
+PIVOT_BOSS_D = 12.0
+
 PI_L, PI_W, PI_T = 85.0, 56.0, 1.5
-PI_HOLES = [(3.5, 3.5), (61.5, 3.5), (3.5, 52.5), (61.5, 52.5)]   # from the board corner away from the USB end
-PI_STANDOFF = 4.0
-PI_X0 = -44.0           # board edge opposite the USB/Ethernet end; USB faces forward
-HAT_GAP = 11.5          # 40-pin header stacking height
-STACK_TOP_ABOVE_PI = 24.5
+PI_HOLES = [(3.5, 3.5), (61.5, 3.5), (3.5, 52.5), (61.5, 52.5)]
+PI_BOARD_X = 9.0                  # the Pi stands across the head (85 mm along Y, 56 along Z); board plane
+PI_Z0 = 90.0                      # bottom edge of the board
+STACK_BACK = 26.0                 # Crickit and its parts reach this far behind the board
 
-# Sensors on the chassis
-VL53_W, VL53_H = 13.0, 18.0   # GY-530 VL53L0X breakout, faces forward
-TCRT_D = 6.0                  # TCRT5000 pair window, looking down, one per front corner
-
-# ------------------------------------------------------------------ head
-HEAD_W, HEAD_D, HEAD_H = 90.0, 50.0, 66.0
-HEAD_R = 14.0
-HEAD_WALL = 2.0
-PIVOT_X, PIVOT_Z = -6.0, 86.0     # tilt axis (along Y), the servo shaft
-PIVOT_BELOW_HEAD = 10.0           # pivot sits this far above the head's underside
-TILT_UP, TILT_DOWN = 35.0, 8.0    # degrees of travel
-
-EYE_D = 38.0             # GC9A01 1.28" round module
+EYE_D = 38.0                      # GC9A01 1.28" round module
 EYE_WINDOW_D = 33.0
 EYE_Y = 22.0
-EYE_Z = -6.0             # eye centres, from the head's middle
-CAM_W, CAM_H = 25.0, 24.0  # Camera Module 3 board
-CAM_Z = 22.0               # camera lens, from the head's middle (a forehead eye)
+EYE_Z = 111.0
+EYE_FACE_X = 29.0                 # front of the display modules (they sit a few mm behind the curved face)
+EYE_T = 8.0
+CAM_W, CAM_H = 25.0, 24.0         # Camera Module 3 board
+CAM_Z = 136.0                     # lens height, a forehead eye
+CAM_FACE_X = 28.0
+SPEAKER_D, SPEAKER_T = 40.0, 6.0  # thin 40 mm speaker on the back wall
+SPEAKER_Z = 118.0
 
-# TS90A / SG90-class micro servo
+# TS90A / SG90-class micro servo, in the bottom of the head, shaft along +Y
 SERVO_L, SERVO_W, SERVO_H = 22.5, 11.8, 22.7
 SERVO_TAB_L, SERVO_TAB_T, SERVO_TAB_Z = 4.7, 2.5, 15.9
 SERVO_SHAFT_X = 5.9      # shaft from the servo's end
-SERVO_SPLINE = 4.0       # spline + horn above the case
+SERVO_SPLINE = 4.0
+SERVO_SHAFT = (10.0, 82.0)        # x, z of the servo shaft, head level
+SERVO_Y0 = -14.0                  # servo case spans SERVO_Y0 .. SERVO_Y0 + SERVO_H; the shaft points to +Y
+HORN_R = 16.0                     # link hole on the horn arm
+HORN_ANGLE0 = 10.0                # horn angle (deg, from +X towards +Z) with the head level
+NECK_PIN = (28.0, 68.0)           # x, z of the pin on the neck the link pulls on
+LINK_T = 3.0                      # printed link thickness
 
 # ------------------------------------------------------------------ masses, grams (catalogue or estimates)
 MASS = {
@@ -73,4 +97,4 @@ MASS = {
 }
 PLA_DENSITY = 1.24e-3    # g/mm^3
 TPU_DENSITY = 1.21e-3
-INFILL = 0.6             # effective fill of printed parts (walls + 20% infill), estimate
+INFILL = 0.6             # effective fill of chunky printed parts; thin shells print solid

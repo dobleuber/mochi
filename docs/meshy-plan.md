@@ -3,8 +3,8 @@
 Mochi is built in two layers:
 
 - **Parametric core (build123d, `src/`)**: everything that has to fit a bought part or a tolerance.
-  Tray, deck, lid and servo tower, motor clamps, wheels, the head's inner frame (eye bezels, camera
-  mount, pivot cheeks), screw bosses. These never come from Meshy.
+  Base tub and dome inside, neck, motor clamps, wheels, link, and inside the head the eye bezels,
+  camera pocket, Pi standoffs, servo cradle, tilt bosses and the slots the neck moves through. These never come from Meshy.
 - **Character skin (Meshy)**: the parts people look at. Meshy generates their outer shape; a script
   hollows them, cuts them to fit the core, and adds the screw and clip features from CAD.
 
@@ -15,8 +15,8 @@ which is what "Best Use of Meshy" is about.
 
 | # | Part | Printed in | Fits onto | Must leave free |
 |---|------|------------|-----------|-----------------|
-| 1 | Head skin (face and back of the head) | PLA, 2 halves | Head frame: 4 × M2 bosses, split plane at the eye bezels | Two 33 mm eye windows, camera hole, speaker grille, pivot gap, tilt sweep −8° to +35° |
-| 2 | Body cover | PLA | Lid: 4 × M2 at the corner posts | Servo tower, wheel arches (2 mm clearance), VL53L0X window, mic hole, USB-C/jack, switch |
+| 1 | Head skin (face and back of the head) | PLA, 2 halves | Replaces the outside of the round head shell; mounts stay | Two 33 mm eye windows, camera hole, speaker grille, mic hole, tilt screws, neck slots, tilt sweep −8° to +35° |
+| 2 | Base skin | PLA | Replaces the outside of the base dome and tub | Neck saddle, wheel wells, VL53L0X and TCRT windows, switch hole |
 | 3 | Swappable toppers (ears, antenna, leaf sprout, beanie) | PLA or TPU | Dovetail socket on top of the head frame | Camera field of view (41° vertical) |
 | 4 | Bed / charging dock (optional) | PLA | Free-standing; Mochi drives in | 2 mm clearance around the wheels |
 

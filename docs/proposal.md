@@ -5,14 +5,15 @@
 
 ## Concept
 
-Mochi is a curious, slightly dramatic desk explorer, about 13 × 10 × 14 cm. It greets you by name,
+Mochi is a curious, slightly dramatic desk explorer, about 11 × 12 × 16.5 cm. It greets you by name,
 follows you with its eyes, says what it sees in short lines, remembers what you tell it, plays hide
 and seek, gets sleepy on low battery and complains when it gets close to the edge of the desk.
 
-Body: concept A, a low body on two N20 motors with printed 40 mm wheels (TPU tyre on a PLA rim) and
-a ball caster, and a head that a TS90A servo tilts so the camera finds your face from the desk.
-Two round displays are the eyes; the camera sits between them on the forehead.
-See `concepts/` for the three early sketches (A was chosen).
+Body: concept B "Dango" (see `../concepts/README.md`): a round base on two N20 motors with printed
+40 mm wheels (TPU tyre on a PLA rim) and two ball casters, and a big round head that holds the Pi and
+that a TS90A servo tilts, about its centre of mass, so the camera finds your face from the desk.
+Two round displays are the eyes; the camera sits above them on the forehead. About 11 × 12 × 16.5 cm.
+`concepts/` here has the first three sketches, from before the Pi 4 and the dango shape.
 
 ## Architecture
 
