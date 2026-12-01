@@ -39,3 +39,40 @@ Not done yet: the snap hooks, which need the head skeleton that will replace tod
 
 No overlaps at any tilt. The head skin's centre of mass is 3.3 mm ahead of the tilt axis: 0.024 kg cm
 of extra hold torque, nothing for the TS90A. Numbers in `astronaut_report.json`.
+
+## Bat (second fit: head, body and wings)
+
+![Bat skin](../media/skins/bat.png)
+
+Scripts in `fit/bat/` (run them as the astronaut's, with `bat/` in place of `skin/` under `WORK`):
+
+- `build_head_bat.py`: Meshy's head is wider low down, so its large-scale shape is a superellipsoid fitted
+  away from the face and ears, plus a blur that skips the features. The face relief goes on radially as
+  before (eyes moved from +-32 deg to our windows, the forehead ring onto the camera). The ears are
+  Meshy's own mesh, each vertex scaled along its direction by our radius over Meshy's, so they keep their
+  inner hollow; the radial ears are smoothed away first.
+- `build_body_bat.py`: `build_body.py` with the bat paths.
+- `build_wings.py` (uses `wing_fit.py`): one Meshy wing, stretched 1.4x along its length and mirrored for
+  the other side, standing 4 deg off vertical beside the cover, bottom at z 42.5 (tires end at 40),
+  top at z 67 (the neck arms start at 69). Two 3.5 mm pins per wing go into 3.7 mm holes in the cover,
+  one in each cover half, so the wings also hold the halves together.
+- `split_bat.py`: the ears straddle the tilt axis, so a front/back seam would cut them. The head is three
+  pieces: a cap with both ears that lifts straight up (its seam stays above the core's widest line,
+  z 118: z = 121, rising 0.6 mm per mm towards the front to pass above the camera ring), and below it the
+  mask (forward) and the nape (back), split at x = -3.
+- `check_bat.py`: head skin against base, neck, body skin and wings at -8 to 35 degrees.
+
+| Piece | Printed mass (2 perimeters, 15 % infill) | Size (mm) |
+|---|---|---|
+| Ears cap | 58 g | 81 x 149 x 92 |
+| Mask | 22 g | 50 x 121 x 75 |
+| Nape | 16 g | 40 x 121 x 52 |
+| Body chest | 8 g | 58 x 84 x 25 |
+| Body back | 10 g | 54 x 84 x 27 |
+| Wing (each) | 3 g | 60 x 12 x 25 |
+
+No overlaps at any tilt; wings clear the tires by 5 mm, the neck by 4 mm and the head sweep by 7 mm.
+Sliding each head piece off along its direction, the cap and the nape never touch the core; the mask's
+rear edge rubs about 7 mm3 (it straddles the widest section by 3 mm, as on the astronaut).
+The ears put the head skin's centre of mass 38 mm above the axis and 4 mm behind it: hold torque
+0.04 kg cm level and 0.24 kg cm at +35 degrees, still far below the TS90A's 1.5. Numbers in `bat_report.json`.
