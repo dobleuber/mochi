@@ -10,12 +10,15 @@ def est(m):
     shell = min(V, A * 0.08)
     return 1.24 * (shell + 0.15 * max(V - shell, 0)), 1.24 * V
 piv = np.array([0, 0, 116.0]); rep = {}
+# Seam x per skin: the head seam sits 3 mm behind the axis so Meshy's antenna (x -1..11) stays whole on the mask.
+SEAM = {'head': -3.0, 'body': 0.0}
 for name, f, parts in (('head', 'head_skin', (('mascara', 1), ('capucha', -1))), ('body', 'body_skin', (('pecho', 1), ('espalda', -1)))):
     whole = trimesh.load(f'{SP}/skin/{f}.stl'); W = M(whole)
     for pn, s in parts:
-        half = mf.Manifold.cube([400, 400, 400]).translate([0 if s > 0 else -400, -200, -50])
+        half = mf.Manifold.cube([400, 400, 400]).translate([SEAM[name] if s > 0 else SEAM[name] - 400, -200, -50])
         t = T(W ^ half)
         if len(t.faces) > 600000: t = t.simplify_quadric_decimation(face_count=600000)
+        t = trimesh.util.concatenate([c for c in t.split(only_watertight=False) if len(c.faces) >= 100])   # drop decimation slivers
         t.export(f'{OUT}/astronauta_{pn}.stl')
         printed, solid = est(t)
         rep[pn] = dict(g_printed=round(printed, 1), g_solid=round(solid, 1), size_mm=np.ptp(t.bounds, 0).round(1).tolist(), faces=len(t.faces))

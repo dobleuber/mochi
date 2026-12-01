@@ -22,7 +22,7 @@ Run with Python 3.13 and `bpy`, `trimesh`, `manifold3d`, `rtree`, `embreex`, `sc
    behind x = -40 where the head never comes down, may stand out more than 5 mm; everything the head
    skin sweeps while tilting (plus 2 mm) is cut away.
 5. `check.py WORK`: head skin against base, neck and body skin at -8, 0, 12, 24 and 35 degrees.
-6. `split.py WORK OUT`: mask / hood and chest / back pieces at x = 0, printed mass estimate.
+6. `split.py WORK OUT`: mask / hood and chest / back pieces, printed mass estimate. The head seam sits at x = -3 so the antenna (x -1 to 11) stays whole on the mask; the body seam is at x = 0.
 
 Not done yet: the snap hooks, which need the head skeleton that will replace today's full head shell.
 
@@ -32,8 +32,8 @@ Not done yet: the snap hooks, which need the head skeleton that will replace tod
 
 | Piece | Printed mass (2 perimeters, 15 % infill) | Size (mm) |
 |---|---|---|
-| Head mask | 39 g | 45 x 136 x 112 |
-| Head hood | 36 g | 42 x 136 x 109 |
+| Head mask | 41 g | 48 x 136 x 112 |
+| Head hood | 33 g | 39 x 135 x 96 |
 | Body chest | 10 g | 61 x 86 x 25 |
 | Body back (with backpack) | 23 g | 59 x 86 x 57 |
 

@@ -1,23 +1,23 @@
 {
  "mascara": {
-  "g_printed": 38.9,
-  "g_solid": 55.9,
+  "g_printed": 41.2,
+  "g_solid": 59.1,
   "size_mm": [
-   45.4,
+   48.4,
    135.8,
    112.3
   ],
   "faces": 600000
  },
  "capucha": {
-  "g_printed": 35.7,
-  "g_solid": 41.2,
+  "g_printed": 33.3,
+  "g_solid": 38.0,
   "size_mm": [
-   42.3,
-   135.7,
-   108.9
+   39.3,
+   135.3,
+   96.4
   ],
-  "faces": 600000
+  "faces": 599998
  },
  "head": {
   "g_printed": 73.0,
