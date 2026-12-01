@@ -78,6 +78,11 @@ def T(m):
 E_ = M(ears) ^ M(zone)
 print('ears', round(E_.volume() / 1000, 1), 'cm3', T(E_).bounds.round(1).tolist())
 whole = M(outer) + E_
+# round caps over the tilt screws (the astronaut's ear pods do this): a flat dome on each side, 9.5 mm
+# radius, out to |y| 66, so the screw-head cut (to |y| 64) stays a closed pocket under 2 mm of cap
+for s_ in (1, -1):
+    cap = mf.Manifold.sphere(1.0, 96).scale([9.5, 6.0, 9.5]).translate([0, s_ * 60.0, 116.0])
+    whole = whole + cap
 T(whole).export(f'{SP}/bat/head_outer.stl')
 sk = whole - M(f'{SP}/skin/ko/head_out_03.stl') - M(f'{SP}/skin/ko/head_slots.stl') - M(f'{SP}/skin/ko/head_cuts.stl')
 skin = T(sk); skin.export(f'{SP}/bat/head_skin.stl')

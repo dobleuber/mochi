@@ -1,7 +1,7 @@
 {
  "orejas": {
-  "g_printed": 57.8,
-  "g_solid": 157.4,
+  "g_printed": 58.0,
+  "g_solid": 157.7,
   "size_mm": [
    81.4,
    148.5,
@@ -11,22 +11,22 @@
   "watertight": true
  },
  "mascara": {
-  "g_printed": 22.4,
-  "g_solid": 24.1,
+  "g_printed": 23.1,
+  "g_solid": 25.3,
   "size_mm": [
    49.8,
-   121.4,
+   132.0,
    75.1
   ],
   "parts": 1,
   "watertight": true
  },
  "nuca": {
-  "g_printed": 16.1,
-  "g_solid": 16.5,
+  "g_printed": 16.4,
+  "g_solid": 17.1,
   "size_mm": [
    39.5,
-   121.4,
+   131.4,
    51.7
   ],
   "parts": 1,
@@ -73,11 +73,11 @@
   ]
  },
  "head": {
-  "g_printed": 95.2,
+  "g_printed": 96.1,
   "com": [
    -4.3,
    -0.3,
-   154.5
+   154.1
   ],
   "torque_kgcm": {
    "-8": 0.01,

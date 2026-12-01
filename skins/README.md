@@ -55,7 +55,8 @@ Scripts in `fit/bat/` (run them as the astronaut's, with `bat/` in place of `ski
   away from the face and ears, plus a blur that skips the features. The face relief goes on radially as
   before (eyes moved from +-32 deg to our windows, the forehead ring onto the camera). The ears are
   Meshy's own mesh, each vertex scaled along its direction by our radius over Meshy's, so they keep their
-  inner hollow; the radial ears are smoothed away first.
+  inner hollow; the radial ears are smoothed away first. Two round caps (9.5 mm radius, out to |y| 66)
+  cover the tilt screws, as the astronaut's ear pods do; the seam at x = -3 crosses them, as it crosses the pods.
 - `build_body_bat.py`: `build_body.py` with the bat paths.
 - `build_wings.py` (uses `wing_fit.py`): one Meshy wing, stretched 1.4x along its length and mirrored for
   the other side, standing 4 deg off vertical beside the cover, bottom at z 42.5 (tires end at 40),
@@ -70,8 +71,8 @@ Scripts in `fit/bat/` (run them as the astronaut's, with `bat/` in place of `ski
 | Piece | Printed mass (2 perimeters, 15 % infill) | Size (mm) |
 |---|---|---|
 | Ears cap | 58 g | 81 x 149 x 92 |
-| Mask | 22 g | 50 x 121 x 75 |
-| Nape | 16 g | 40 x 121 x 52 |
+| Mask | 23 g | 50 x 132 x 75 |
+| Nape | 16 g | 40 x 131 x 52 |
 | Body chest | 8 g | 58 x 84 x 25 |
 | Body back | 10 g | 54 x 84 x 27 |
 | Wing (each) | 3 g | 60 x 12 x 25 |
