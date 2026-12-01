@@ -24,7 +24,12 @@ Run with Python 3.13 and `bpy`, `trimesh`, `manifold3d`, `rtree`, `embreex`, `sc
 5. `check.py WORK`: head skin against base, neck and body skin at -8, 0, 12, 24 and 35 degrees.
 6. `split.py WORK OUT`: mask / hood and chest / back pieces, printed mass estimate. The head seam sits at x = -3 so the antenna (x -1 to 11) stays whole on the mask; the body seam is at x = 0.
 
-Not done yet: the snap hooks, which need the head skeleton that will replace today's full head shell.
+7. `dimples.py detents.json PIECE.stl ...`: cuts the dimples for the skeleton's detents into finished
+   pieces (the detent centres come from `parts.detent_centres`; sphere radius 1.75 mm).
+8. `orient.py SRC DST ...`: picks a print orientation per piece (least overhang with a real bed contact);
+   skin pieces are laid on their seam instead, so the edge that has to fit prints flat.
+
+The skins snap onto the head shell and the dome, which are the skeleton: no separate frame.
 
 ## Astronaut (first fit, Meshy text-to-3D)
 

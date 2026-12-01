@@ -19,6 +19,14 @@ LIP = 1.2               # registration lip of the tub into the dome
 HEAD = dict(cx=0.0, cz=118.0, a=41.04, b=58.63, ctop=46.91, cbot=46.91)
 HEAD_WALL = 2.0
 HEAD_SPLIT_X = 23.0     # face (front) and back of the head part here
+# Skin detents: small bumps on the head shell and the dome; each skin piece has dimples that click over
+# them. (x, z) on the shell surface, one per side. Head: mask (forward), hood / nape (back), ears cap (up,
+# bat). Dome: body cover chest and back. Each sits a few mm inside its piece's seam, so a piece only
+# rides over its own bumps for a few mm while it slides on.
+DETENTS_HEAD = [(4.0, 104.0), (-10.0, 104.0), (-8.0, 129.0)]
+DETENTS_DOME = [(6.0, 47.0), (-6.0, 47.0)]
+DETENT_R, DETENT_H = 1.6, 0.6     # bump sphere radius; height over the shell (the skin gap is 0.3)
+DIMPLE_CLEAR = 0.15               # dimples in the skins: same sphere, this much bigger
 
 # ------------------------------------------------------------------ wheels and drive
 WHEEL_D = 40.0          # outside of the TPU tire

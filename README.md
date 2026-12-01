@@ -58,6 +58,21 @@ Shells print solid; the neck, clamps and rims at about 60 % fill.
 The head shell is where the Meshy design goes (see the Meshy plan): its outside can change as long as
 the mounts, windows and slots stay.
 
+The head shell and the dome are also the skeleton the skins (`skins/`) snap onto: three pairs of
+detents on the head (mask, hood or nape, ears cap) and two on the dome (chest, back), 0.6 mm bumps of
+3.2 mm diameter (`DETENTS_*` in `params.py`). Each skin piece has matching dimples a few mm inside its
+seam, so it only rides over a bump for a few mm while it slides on (0.3 mm of interference over the
+0.3 mm skin gap).
+
+### Test prints first
+
+`src/coupons.py` writes short test prints to `stl/test/`, to settle the fits on the printer before the
+big parts: a 16 mm band of the head shell with the detents at three skin gaps (0.2 / 0.3 / 0.4 mm, told
+apart by 1-3 notches on the back edge; the matching skin bands come from the astronaut mask and hood),
+the wing pins against 3.6 / 3.7 / 3.8 mm holes, the servo cradle, one N20 cradle with its well wall, and
+the four Pi posts. The face half of the head (eyes and camera mounts) is small enough to print as its own
+test.
+
 ## Checks made
 
 `src/check_clearance.py` (results/clearance.json), with build123d solids:

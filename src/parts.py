@@ -59,6 +59,35 @@ def inside(shell, x, y, z, grow=0.0):
     return r <= 1.0
 
 
+def surface_point(shell, x, z, side):
+    """Point on a shell dict's outer surface at (x, z) on the given side, and its outward normal."""
+    c = shell["ctop"] if z >= shell["cz"] else shell["cbot"]
+    u, w = abs((x - shell["cx"]) / shell["a"]) ** p.E, abs((z - shell["cz"]) / c) ** p.E
+    y = side * shell["b"] * (1 - u - w) ** (1 / p.E)
+    g = np.array([np.sign(x - shell["cx"]) * abs((x - shell["cx"]) / shell["a"]) ** (p.E - 1) / shell["a"],
+                  np.sign(y) * abs(y / shell["b"]) ** (p.E - 1) / shell["b"],
+                  np.sign(z - shell["cz"]) * abs((z - shell["cz"]) / c) ** (p.E - 1) / c])
+    return np.array([x, y, z]), g / np.linalg.norm(g)
+
+
+def detent_centres(shell, pts, h=None):
+    """Sphere centres for the skin detents: a sphere of DETENT_R standing DETENT_H out of the surface."""
+    h = p.DETENT_H if h is None else h
+    out = []
+    for x, z in pts:
+        for s in (1, -1):
+            q, n = surface_point(shell, x, z, s)
+            out.append(q + n * (h - p.DETENT_R))
+    return out
+
+
+def detents(shell, pts, grow=0.0):
+    out = bd.Part()
+    for c in detent_centres(shell, pts):
+        out += bd.Pos(*c) * bd.Sphere(p.DETENT_R + grow)
+    return out
+
+
 def rot_y(part, deg, x, z):
     """Tilt a part nose-up by `deg` about the axis along Y through (x, z)."""
     return bd.Pos(x, 0, z) * bd.Rot(0, -deg, 0) * bd.Pos(-x, 0, -z) * part
@@ -153,6 +182,7 @@ def base_parts():
     lip = lip & box(-80, 80, -80, 80, p.SPLIT_Z - 1, p.SPLIT_Z + 3) - wells(p.WALL)
     tub += lip
     dome -= superellipsoid(**p.BASE, grow=-p.WALL + 0.25, floor=p.FLOOR_Z) & box(-80, 80, -80, 80, p.SPLIT_Z - 1, p.SPLIT_Z + 3.2)
+    dome += detents(p.BASE, p.DETENTS_DOME) - BASE_IN()                              # skin detents
     return tub, dome
 
 
@@ -404,6 +434,7 @@ def head_shell():
     h -= horn_sweep()
     # mic: the USB mic in the top USB port pokes out of the left side
     h -= ycyl(p.PI_BOARD_X - 8, 40, 70, p.PI_Z0 + p.PI_W - 9, 10)
+    h += detents(p.HEAD, p.DETENTS_HEAD) - HEAD_IN()                                   # skin detents
     return h
 
 
