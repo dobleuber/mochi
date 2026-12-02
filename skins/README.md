@@ -133,3 +133,15 @@ Meshy's models came without textures, so the colours are rules on each skin's sh
 (ears, eye patches, cheeks, visor, carrot, scarf) and by height above the bare skin surface (raised
 buttons and coal smile, darker grooves and recesses). They are a guide for painting or for picking
 filament colours, not a print file.
+
+## Meshy texture (for the video)
+
+The fitted pieces are joined into one GLB in metres, each piece decimated to 10 % (`fit/meshy_join.py W OUT 0.1`,
+225 k triangles), and textured with `meshy retexture` (Meshy 7, 4k, 10 credits per run). Meshy centres and
+rescales what it returns, so `fit/meshy_combo.py` puts it back in the robot frame and takes the head from one
+run and the body from another (`blender -b --python fit/meshy_combo.py -- SRC.glb HEAD.glb BODY.glb OUT.glb`).
+
+Panda (`textured/panda.glb`, ![render](../media/skins/panda_meshy.png)): the head from a run with
+`--enable-pbr false` and a prompt stressing black eye patches (task 01a238e5-7d2f-7434-a6f2-18a6a4b19cc6),
+the black body from the first run (01a238e3-9f70-76b8-8f15-adcb47e04e2f), which had washed-out eye patches.
+No pink cheeks in either.
