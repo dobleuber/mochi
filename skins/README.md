@@ -82,3 +82,43 @@ Sliding each head piece off along its direction, the cap and the nape never touc
 rear edge rubs about 7 mm3 (it straddles the widest section by 3 mm, as on the astronaut).
 The ears put the head skin's centre of mass 38 mm above the axis and 4 mm behind it: hold torque
 0.04 kg cm level and 0.24 kg cm at +35 degrees, still far below the TS90A's 1.5. Numbers in `bat_report.json`.
+
+## Panda, pumpkin, daifuku and snowman (one generic fit)
+
+| Panda | Pumpkin | Daifuku | Snowman |
+|---|---|---|---|
+| ![Panda](../media/skins/panda.png) | ![Pumpkin](../media/skins/pumpkin.png) | ![Daifuku](../media/skins/daifuku.png) | ![Snowman](../media/skins/snowman.png) |
+
+These four have no parts to transplant (the panda's ears are solid discs that the radial grid holds well),
+so one set of scripts in `fit/gen/` fits them all. Arguments are paths, so the same script runs per skin:
+
+- `build_head_gen.py WORK RAW.stl OUT`: the bat's head fit without the ear transplant. The large-scale
+  shape is a superellipsoid fitted away from the face, plus a feature-skipping blur. The eyes are found as
+  the deepest spot on each side of the face and moved onto our windows; the forehead ring is found and
+  moved onto the camera. Caps over the tilt screws as on the bat.
+- `neck_clear.py WORK head_skin.stl`: cuts what the neck arms sweep (seen from the head, -9 to 36 deg,
+  1 mm room) out of the head skin. The daifuku and pumpkin heads reached the arms without it; it does no
+  harm on the others.
+- `build_body_gen.py WORK RAW.stl head_outer.stl OUT`: `build_body.py` with paths. `REL_MAX` (env) clips
+  the relief; the daifuku body needs `REL_MAX=1.12`, as its raw mesh throws a spike behind the backpack line.
+- `split_gen.py WORK OUT NAME cap|two`: `cap` is the bat split (cap up, mask forward, nape back), for heads
+  with something on top (panda ears, pumpkin stem, daifuku leaves). `two` is the astronaut split at x = -3
+  (snowman). It also slides each piece out along its path and reports where it touches the core
+  (only within the first 4 mm, where the detents and seam faces meet, as on the bat), checks the head at
+  -8 to 35 deg against base, neck and body skin at full resolution, checks that both screws are covered and
+  writes `<name>_report.json`.
+
+Then `dimples.py` and `orient.py` as before (caps print as they sit, masks and chests seam down,
+napes, hoods and backs front down).
+
+| Piece | Panda | Pumpkin | Daifuku | Snowman |
+|---|---|---|---|---|
+| Cap | 40 g | 31 g | 31 g | - |
+| Mask | 23 g | 23 g | 23 g | 35 g |
+| Nape / hood | 16 g | 17 g | 16 g | 32 g |
+| Body chest | 6 g | 7 g | 10 g | 6 g |
+| Body back | 8 g | 9 g | 13 g | 8 g |
+
+Printed masses at 2 perimeters and 15 % infill. No overlaps at any tilt; screws covered on all four. The
+heaviest head skin is the panda's (78 g, centre of mass 20 mm above the axis): 0.1 kg cm at 35 deg, well
+inside the TS90A's torque.

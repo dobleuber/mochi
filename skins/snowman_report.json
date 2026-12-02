@@ -1,0 +1,118 @@
+{
+ "mascara": {
+  "g_printed": 34.6,
+  "size_mm": [
+   57.3,
+   132.0,
+   97.8
+  ],
+  "parts": 1,
+  "watertight": true,
+  "slides_off": [
+   1,
+   0,
+   0
+  ],
+  "slide_hits_mm": [
+   1,
+   2,
+   4,
+   8
+  ]
+ },
+ "capucha": {
+  "g_printed": 31.9,
+  "size_mm": [
+   39.4,
+   131.4,
+   97.8
+  ],
+  "parts": 1,
+  "watertight": true,
+  "slides_off": [
+   -1,
+   0,
+   0
+  ],
+  "slide_hits_mm": []
+ },
+ "pecho": {
+  "g_printed": 6.0,
+  "size_mm": [
+   58.0,
+   79.4,
+   22.9
+  ],
+  "parts": 1,
+  "watertight": true,
+  "slides_off": [
+   1,
+   0,
+   0
+  ],
+  "slide_hits_mm": [
+   1,
+   2
+  ]
+ },
+ "espalda": {
+  "g_printed": 8.2,
+  "size_mm": [
+   54.2,
+   79.4,
+   24.3
+  ],
+  "parts": 1,
+  "watertight": true,
+  "slides_off": [
+   -1,
+   0,
+   0
+  ],
+  "slide_hits_mm": []
+ },
+ "head": {
+  "g_printed": 65.6,
+  "com": [
+   -2.2,
+   -0.4,
+   119.5
+  ],
+  "torque_kgcm": {
+   "-8": 0.011,
+   "0": 0.014,
+   "35": 0.025
+  }
+ },
+ "tilt_overlap_mm3": {
+  "-8": {
+   "base": 0.0,
+   "neck": 0.0,
+   "body_skin": 0.0
+  },
+  "0": {
+   "base": 0.0,
+   "neck": 0.0,
+   "body_skin": 0.0
+  },
+  "12": {
+   "base": 0.0,
+   "neck": 0.0,
+   "body_skin": 0.0
+  },
+  "24": {
+   "base": 0.0,
+   "neck": 0.0,
+   "body_skin": 0.0
+  },
+  "35": {
+   "base": 0.0,
+   "neck": 0.0,
+   "body_skin": 0.0
+  }
+ },
+ "screws_covered": [
+  true,
+  true
+ ]
+}
