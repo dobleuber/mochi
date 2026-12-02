@@ -23,7 +23,7 @@ def mat(name, rgb, rough=0.45, emit=0.0, metal=0.0):
 def stl(name, m, parent, mirror_y=False):
     bpy.ops.wm.stl_import(filepath=str(ROOT / 'stl' / f'{name}.stl'), global_scale=0.001)
     o = bpy.context.selected_objects[0]; o.data.materials.append(m)
-    if mirror_y: o.scale.y = -1
+    if mirror_y: o.scale.y *= -1   # the STL import puts its 0.001 scale on the object
     o.parent = parent; bpy.ops.object.shade_auto_smooth(); return o
 
 def empty(name, loc=(0, 0, 0), parent=None):
