@@ -96,6 +96,9 @@ so one set of scripts in `fit/gen/` fits them all. Arguments are paths, so the s
   shape is a superellipsoid fitted away from the face, plus a feature-skipping blur. The eyes are found as
   the deepest spot on each side of the face and moved onto our windows; the forehead ring is found and
   moved onto the camera. Caps over the tilt screws as on the bat.
+  `CARROT="lat,lon"` (env) smooths Meshy's nose away at that spot and puts a carrot there instead: a
+  24 mm tapered cone with three grooves and a round tip, 12 deg below horizontal (the snowman uses
+  `CARROT="-15.6,0"`). The mask prints face up, so the carrot points up and needs no supports.
 - `neck_clear.py WORK head_skin.stl`: cuts what the neck arms sweep (seen from the head, -9 to 36 deg,
   1 mm room) out of the head skin. The daifuku and pumpkin heads reached the arms without it; it does no
   harm on the others.
@@ -122,3 +125,11 @@ napes, hoods and backs front down).
 Printed masses at 2 perimeters and 15 % infill. No overlaps at any tilt; screws covered on all four. The
 heaviest head skin is the panda's (78 g, centre of mass 20 mm above the axis): 0.1 kg cm at 35 deg, well
 inside the TS90A's torque.
+
+## Paint
+
+Meshy's models came without textures, so the colours are rules on each skin's shape, in `paint.js`
+(used by the skin viewer and the cover render): regions by direction from the head or body centre
+(ears, eye patches, cheeks, visor, carrot, scarf) and by height above the bare skin surface (raised
+buttons and coal smile, darker grooves and recesses). They are a guide for painting or for picking
+filament colours, not a print file.

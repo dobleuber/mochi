@@ -55,6 +55,12 @@ fade = lambda dd: np.clip((13 - dd) / 3, 0, 1)
 do, dn = np.hypot(lon, lat - ring_lat), np.hypot(lon, lat - cam_lat)
 rel_face = rel_face * (1 - fade(do)) + fade(do)
 rel_face = rel_face * (1 - fade(dn)) + moved * fade(dn)
+import os
+NOSE = os.environ.get('CARROT')                              # "lat,lon": smooth Meshy's nose away there, a carrot goes on later
+if NOSE:
+    nlat, nlon = map(float, NOSE.split(','))
+    dd = np.hypot(lon - nlon, lat - nlat); fd = np.clip((11 - dd) / 4, 0, 1)
+    rel_face = rel_face * (1 - fd) + fd
 print('fit', p.round(3), 'eyes at lon %.1f lat %.1f' % tuple(eye), 'ring lat %.1f -> %.1f' % (ring_lat, cam_lat), 'relief', rel_face.min().round(3), rel_face.max().round(3))
 C = np.array([HEAD['cx'], 0, HEAD['cz']])
 rc_out = superellipsoid_r(d, HEAD['a'], HEAD['b'], HEAD['ctop'], HEAD['cbot'], E, GAP + WALL)
@@ -72,6 +78,18 @@ def T(m):
 whole = M(outer)
 for s_ in (1, -1):                                           # caps over the tilt screws
     whole = whole + mf.Manifold.sphere(1.0, 96).scale([9.5, 6.0, 9.5]).translate([0, s_ * 60.0, 116.0])
+if NOSE:                                                      # a carrot: tapered, three grooves, round tip
+    L, R0 = 24.0, 6.0
+    zs = np.linspace(-5, L, 60); rs = np.where(zs < 0, R0, R0 * np.clip(1 - zs / L, 0, 1) ** 0.75)
+    rs = np.maximum(rs - sum(0.55 * np.exp(-((zs - g) / 0.8) ** 2) for g in (4.5, 9.5, 14.5)), 0.9)
+    prof = [(0.0, -5.0)] + [(float(r), float(z)) for r, z in zip(rs, zs)] + [(0.0, L + 0.6)]
+    car = mf.Manifold.revolve(mf.CrossSection([prof]), 64)
+    la, lo_ = np.radians(nlat), np.radians(nlon)
+    dn = np.array([np.cos(la) * np.cos(lo_), np.cos(la) * np.sin(lo_), np.sin(la)])
+    rn = float(superellipsoid_r(dn[None, None], HEAD['a'], HEAD['b'], HEAD['ctop'], HEAD['cbot'], E, GAP + WALL)[0, 0])
+    base_pt = C + rn * dn
+    whole = whole + car.rotate([0, 102, 0]).translate(base_pt.tolist())
+    print('carrot at', base_pt.round(1))
 T(whole).export(f'{OUT}/head_outer.stl')
 sk = whole - M(f'{SP}/skin/ko/head_out_03.stl') - M(f'{SP}/skin/ko/head_slots.stl') - M(f'{SP}/skin/ko/head_cuts.stl')
 skin = T(sk); skin.export(f'{OUT}/head_skin.stl')
