@@ -145,3 +145,15 @@ Panda (`textured/panda.glb`, ![render](../media/skins/panda_meshy.png)): the hea
 `--enable-pbr false` and a prompt stressing black eye patches (task 01a238e5-7d2f-7434-a6f2-18a6a4b19cc6),
 the black body from the first run (01a238e3-9f70-76b8-8f15-adcb47e04e2f), which had washed-out eye patches.
 No pink cheeks in either.
+
+The other five, all with `--enable-pbr false` (10 credits per run), in `textured/`:
+
+| Skin | Runs | Head from | Body from | Misses |
+|---|---|---|---|---|
+| Pumpkin | 01a239a1-f33f-7318-8511-8096ef846ff5 | same | same | a dark smudge on the body |
+| Daifuku | 01a239a3-4329-757a-a9e3-f3b431b554f8 | same | same | body barely pink, no cheeks |
+| Snowman | 01a239a3-eacd-7218-8aec-4e74fdc6c814, 01a239a7-e25a-7134-89da-b1c076b5d66a | first (orange carrot) | second | the scarf is only a red knot, not a band |
+| Astronaut | 01a239a4-fbc3-70ca-803a-3441d216382a, 01a239a7-f0eb-743f-8c0e-23da4f34750d | second (grey ear pods) | second | no navy visor: Meshy paints by shape, and the visor is not a shape on our skin |
+| Bat | 01a239a5-d8d7-72f0-b829-3fffd364e6b0 | same | same | - |
+
+`meshy_join.py` now takes every STL in the folder (the bat has seven pieces, wings included).
