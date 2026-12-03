@@ -164,3 +164,9 @@ that render with the missing parts, and `meshy retexture --multiview-image-urls`
 The astronaut got its navy visor and the daifuku its pink body, cheeks and mouth (meshy-7); the snowman, on meshy-n1,
 got a red collar and knot but still no scarf band round the outside. These replace the earlier snowman, astronaut and
 daifuku in `textured/`.
+
+Snowman, third round: clay screenshots of the real mesh from four sides (`fit/clay_views.py`), painted by
+Codex with `media/skins/paint/snowman/paint-prompt.md` (colour only, no new shapes), then
+`meshy retexture --multiview-image-urls front,right,back,left --ai-model meshy-n1` (task
+01a23dcb-c161-7442-99cc-d06d5a996714, 10 credits). The scarf now sits on the outer top edge of the body,
+joined to the fringed end, as in the painted views (a little thinner). This is the way to fix any skin.
