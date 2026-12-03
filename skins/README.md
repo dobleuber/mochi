@@ -157,3 +157,10 @@ The other five, all with `--enable-pbr false` (10 credits per run), in `textured
 | Bat | 01a239a5-d8d7-72f0-b829-3fffd364e6b0 | same | same | - |
 
 `meshy_join.py` now takes every STL in the folder (the bat has seven pieces, wings included).
+
+Second round, guided by a picture instead of words: each skin's front is rendered (`fit/meshy_front.py`, run as
+`blender -b --python fit/meshy_front.py -- SKIN.glb OUT`), `meshy image-to-image` (nano-banana-2-1, 4 credits) repaints
+that render with the missing parts, and `meshy retexture --multiview-image-urls` paints the skin from it (10 credits).
+The astronaut got its navy visor and the daifuku its pink body, cheeks and mouth (meshy-7); the snowman, on meshy-n1,
+got a red collar and knot but still no scarf band round the outside. These replace the earlier snowman, astronaut and
+daifuku in `textured/`.
