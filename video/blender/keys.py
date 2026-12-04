@@ -65,6 +65,7 @@ for n in ('head_back', 'head_face'):
     o = stl(n, white, head); o.location = (0, 0, -0.116)
 
 skins = {}
+pieces = {}
 
 
 def load_skin(theme):
@@ -81,6 +82,26 @@ def load_skin(theme):
             if b: b.inputs['Metallic'].default_value = 0; b.inputs['Roughness'].default_value = 0.55
         objs.append(o)
     skins[theme] = objs
+    pieces[theme] = split_pieces(objs)
+
+
+def split_pieces(objs):
+    """Cuts a skin into its printed pieces at the real seams (head x = -3 mm, body x = 0): mask, hood,
+    chest, back. The originals are kept for the stills; the pieces are hidden until a clip shows them."""
+    import bmesh
+    out = {}
+    for o in objs:
+        is_head = o.parent == head; cut = -0.003 if is_head else 0.0
+        for side, keep_front in (('front', True), ('back', False)):
+            c = o.copy(); c.data = o.data.copy(); sc.collection.objects.link(c)
+            bm = bmesh.new(); bm.from_mesh(c.data)
+            geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
+            bmesh.ops.bisect_plane(bm, geom=geom, plane_co=(cut, 0, 0), plane_no=(1, 0, 0),
+                                   clear_inner=keep_front, clear_outer=not keep_front)
+            bm.to_mesh(c.data); bm.free()
+            c.hide_render = c.hide_viewport = True
+            out[('mask' if is_head else 'chest') if keep_front else ('hood' if is_head else 'back')] = c
+    return out
 
 
 def show_skin(theme):
@@ -292,7 +313,7 @@ if MODE == 'stills':
 
 # --- animation: the moments where only Mochi acts (PixVerse adds the person in the others) --------
 # python keys.py -- OUT anim CLIP[,CLIP] [SAMPLES]  renders OUT/CLIP/####.png at 24 fps
-# clips: wake, pov, turn, wings, watch. Encode: ffmpeg -framerate 24 -i OUT/CLIP/%04d.png -pix_fmt yuv420p CLIP.mp4
+# clips: wake, pov, turn, swap, wings, watch. Encode: ffmpeg -framerate 24 -i OUT/CLIP/%04d.png -pix_fmt yuv420p CLIP.mp4
 FPS = 24
 
 
@@ -321,6 +342,8 @@ def blink(f):
 def clip(name):
     """Keys the clip and returns its length in frames."""
     for o in (robot, head, *pupils, cam, tgt): o.animation_data_clear()
+    for ps in pieces.values():
+        for o in ps.values(): o.animation_data_clear(); o.hide_render = o.hide_viewport = True
     if name == 'wake':       # shot 1: eyes open at a voice off screen, head lifts, it turns to the room
         shot('1'); x, y = MOCHI
         k_pose(0, x, y, 8, 0); k_eyes(0, CLOSED); k_eyes(22, CLOSED); k_eyes(28, OPEN)
@@ -345,6 +368,37 @@ def clip(name):
         k_pose(26, x, y, -75, 0); k_pose(46, 0.02, 0.26, -75, 0)
         k_pose(54, 0.02, 0.26, -75, 14); k_eyes(54, OPEN); k_eyes(60, WIDE, (0.0, -0.003))
         blink(72); k_eyes(80, OPEN, (0.003, -0.003)); k_eyes(90, OPEN, (0.003, -0.003)); return 96
+    if name == 'swap':       # shot 5: the panda skin comes off piece by piece, the bare core, the bat goes on
+        shot('5a'); x, y = MOCHI
+        for o in skins['panda'] + skins['bat']: o.hide_render = o.hide_viewport = True
+        # each piece leaves along the direction it slides off the printed robot: front pieces forward, back pieces back
+        away = {'mask': (0.16, 0, 0.05), 'hood': (-0.18, 0, 0.06), 'chest': (0.16, 0, -0.01), 'back': (-0.18, 0, 0.0)}
+        base = {}
+        for t in ('panda', 'bat'):
+            for n, o in pieces[t].items(): base[o.name] = tuple(o.location)
+        def move(o, f0, f1, out_first):
+            b0 = Vector(base[o.name]); d = Vector(away[n_of[o.name]])
+            a, z = (b0, b0 + d) if out_first else (b0 + d, b0)
+            k(o, 'location', f0, tuple(a)); k(o, 'location', f1, tuple(z))
+        n_of = {o.name: n for t in ('panda', 'bat') for n, o in pieces[t].items()}
+        def vis(o, f_on, f_off):   # shown from f_on, hidden again from f_off (None: stays)
+            keys_ = [(0, f_on > 0), (f_on, False)] + ([(f_off, True)] if f_off is not None else [])
+            for f, h in keys_:
+                o.hide_render = h; o.keyframe_insert('hide_render', frame=f)
+        k_pose(0, x, y, 25, 0); k_eyes(0, OPEN); blink(6)
+        # panda off: mask, hood, then the body pieces; the head dips a little at each pull
+        order = (('mask', 18), ('hood', 30), ('chest', 42), ('back', 50))
+        for n, f in order:
+            o = pieces['panda'][n]; vis(o, 0, f + 12); move(o, f, f + 12, True)
+        for f in (18, 30): k_pose(f, x, y, 25, 0); k_pose(f + 4, x, y, 25, 5); k_pose(f + 10, x, y, 25, 0)
+        # bare core: it looks down at itself, then up, eyes narrow, a little shy
+        k_eyes(62, OPEN); k_eyes(70, OPEN, (0, -0.005)); k_pose(64, x, y, 25, 0); k_pose(74, x, y, 25, 14)
+        k_eyes(84, (1, 1, 0.5), (0, -0.004)); k_pose(90, x, y, 25, 14); k_pose(100, x, y, 25, 0); k_eyes(100, (1, 1, 0.5))
+        # bat on, in the opposite order; a small bob as each piece clicks home
+        for n, f in (('back', 100), ('chest', 110), ('hood', 122), ('mask', 134)):
+            o = pieces['bat'][n]; vis(o, f, None); move(o, f, f + 10, False)
+            k_pose(f + 10, x, y, 25, 0); k_pose(f + 12, x, y, 25, 3); k_pose(f + 15, x, y, 25, 0)
+        k_eyes(146, (1, 1, 0.5)); k_eyes(150, OPEN); blink(156); k_eyes(166, OPEN); return 168
     if name == 'wings':      # shot 5: bat skin on; it looks down at its wings, back up, happy, wiggles
         shot('5b'); x, y = MOCHI
         k_pose(0, x, y, 25, 0); k_eyes(0, OPEN); blink(6)
