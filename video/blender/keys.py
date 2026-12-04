@@ -287,3 +287,89 @@ OUT.mkdir(parents=True, exist_ok=True)
 if MODE == 'stills':
     for s in SHOTS or ['1', '2', '3', '4', '5a', '5b', '6']:
         shot(s); sc.render.filepath = str(OUT / f'start_{s}.png'); bpy.ops.render.render(write_still=True)
+
+
+# --- animation: the moments where only Mochi acts (PixVerse adds the person in the others) --------
+# python keys.py -- OUT anim CLIP[,CLIP] [SAMPLES]  renders OUT/CLIP/####.png at 24 fps
+# clips: wake, pov, turn, wings, watch. Encode: ffmpeg -framerate 24 -i OUT/CLIP/%04d.png -pix_fmt yuv420p CLIP.mp4
+FPS = 24
+
+
+def k(o, path, f, v):
+    setattr(o, path, v); o.keyframe_insert(path, frame=f)
+
+
+def k_eyes(f, scale=(1, 1, 1), look=(0, 0)):
+    for p in pupils:
+        k(p, 'scale', f, scale); k(p, 'location', f, (0, look[0], look[1]))
+
+
+def k_pose(f, x, y, yaw, tilt):
+    k(robot, 'location', f, (x, y, 0)); k(robot, 'rotation_euler', f, (0, 0, math.radians(yaw)))
+    k(head, 'rotation_euler', f, (0, math.radians(tilt), 0))
+
+
+CLOSED, OPEN, WIDE = (1, 1, 0.06), (1, 1, 1), (1, 1.35, 1.35)
+HAPPY = (1, 1.15, 0.42)          # squashed upward: reads as a smiling arc on the round screen
+
+
+def blink(f):
+    k_eyes(f, OPEN); k_eyes(f + 2, CLOSED); k_eyes(f + 4, OPEN)
+
+
+def clip(name):
+    """Keys the clip and returns its length in frames."""
+    for o in (robot, head, *pupils, cam, tgt): o.animation_data_clear()
+    if name == 'wake':       # shot 1: eyes open at a voice off screen, head lifts, it turns to the room
+        shot('1'); x, y = MOCHI
+        k_pose(0, x, y, 8, 0); k_eyes(0, CLOSED); k_eyes(22, CLOSED); k_eyes(28, OPEN)
+        k_pose(30, x, y, 8, 0); k_pose(44, x, y, 8, -8)
+        blink(52); k_eyes(60, OPEN, (0.004, 0.001)); k_pose(62, x, y, 8, -8); k_pose(82, x, y, 30, -12)
+        k_eyes(96, OPEN, (0.004, 0.001)); return 100
+    if name == 'pov':        # shot 2: what its camera sees: a slow sweep across the desk that stops on the keys
+        shot('2'); x, y = MOCHI
+        n = 120
+        for f in range(0, n + 1, 2):
+            t = min(f / 96, 1); t = t * t * (3 - 2 * t)
+            yaw = 25 + (-60 - 25) * t; tilt = 14 + 8 * t
+            place(x, y, yaw, tilt); bpy.context.view_layer.update()
+            p = robot.matrix_world @ Vector((0.035, 0, 0.128))
+            aim = robot.matrix_world @ (Vector((0.035, 0, 0.128)) + Vector((math.cos(math.radians(tilt)), 0, -math.sin(math.radians(tilt)))))
+            k(cam, 'location', f, tuple(p)); k(tgt, 'location', f, tuple(aim))
+        return n
+    if name == 'turn':       # shot 3: it rolls a little toward the mug, stops, tilts its head at it, glances
+        shot('3'); place(); x, y = MOCHI
+        k_pose(0, x, y, -10, 0); k_eyes(0, OPEN)
+        k_pose(18, x, y, -75, 0)
+        k_pose(26, x, y, -75, 0); k_pose(46, 0.02, 0.26, -75, 0)
+        k_pose(54, 0.02, 0.26, -75, 14); k_eyes(54, OPEN); k_eyes(60, WIDE, (0.0, -0.003))
+        blink(72); k_eyes(80, OPEN, (0.003, -0.003)); k_eyes(90, OPEN, (0.003, -0.003)); return 96
+    if name == 'wings':      # shot 5: bat skin on; it looks down at its wings, back up, happy, wiggles
+        shot('5b'); x, y = MOCHI
+        k_pose(0, x, y, 25, 0); k_eyes(0, OPEN); blink(6)
+        k_pose(16, x, y, 25, 0); k_pose(30, x, y, 25, 22); k_eyes(30, OPEN, (-0.004, -0.005))
+        k_eyes(40, OPEN, (0.004, -0.005)); k_pose(48, x, y, 25, 22); k_pose(60, x, y, 25, -6)
+        k_eyes(60, OPEN); k_eyes(66, HAPPY, (0, 0.002))
+        for i, yaw in enumerate((33, 17, 31, 19, 25)): k_pose(68 + 6 * i, x, y, yaw, -6)
+        k_eyes(100, HAPPY, (0, 0.002)); return 104
+    if name == 'watch':      # shot 6: door shut; it turns back to the desk, then a slow watchful blink
+        shot('6'); x, y = MOCHI
+        k_pose(0, x, y, -12, -6); k_eyes(0, OPEN); k_pose(14, x, y, -12, -6); k_pose(40, x, y, 15, 0)
+        k_eyes(56, OPEN); k_eyes(66, (1, 1, 0.45)); k_eyes(80, (1, 1, 0.45)); k_eyes(88, OPEN)
+        k_eyes(100, OPEN); return 104
+    raise ValueError(name)
+
+
+if MODE == 'anim':
+    sc.eevee.taa_render_samples = int(args[3]) if len(args) > 3 else 12
+    sc.eevee.use_raytracing = False; sc.eevee.use_shadows = True
+    sc.render.fps = FPS
+    for name in SHOTS:
+        n = clip(name); sc.frame_start, sc.frame_end = 0, n
+        for o in (robot, head, *pupils):
+            if o.animation_data and o.animation_data.action and hasattr(o.animation_data.action, 'fcurves'):
+                for fc in o.animation_data.action.fcurves:
+                    for kp in fc.keyframe_points: kp.interpolation = 'BEZIER'
+        sc.render.filepath = str(OUT / name / '####')
+        sc.render.use_overwrite = False; sc.render.use_placeholder = True   # rerun to resume a stopped render
+        bpy.ops.render.render(animation=True)
