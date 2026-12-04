@@ -1,0 +1,284 @@
+"""Intro video "Keys": a morning room, a desk, the panda Mochi by the monitor, the keys hidden behind a mug.
+python keys.py -- OUT_DIR stills [SHOTS]   renders the start frame of each shot (1280x720 PNG)
+(or blender -b --python video/blender/keys.py -- ...). Robot frame from the CAD: metres, +X forward,
+Z up, head tilts about Y at (0, 0, 0.116). The desk top is z = 0; the room behind the desk is -X."""
+import bpy, sys, math, pathlib
+from mathutils import Vector
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
+OUT = pathlib.Path(args[0] if args else '/tmp/keys')
+MODE = args[1] if len(args) > 1 else 'stills'
+SHOTS = args[2].split(',') if len(args) > 2 else None
+bpy.ops.wm.read_factory_settings(use_empty=True)
+sc = bpy.context.scene
+
+
+def mat(name, rgb, rough=0.5, emit=0.0, metal=0.0):
+    m = bpy.data.materials.new(name); m.use_nodes = True
+    b = m.node_tree.nodes['Principled BSDF']
+    b.inputs['Base Color'].default_value = (*rgb, 1); b.inputs['Roughness'].default_value = rough
+    b.inputs['Metallic'].default_value = metal
+    if emit:
+        b.inputs['Emission Color'].default_value = (*rgb, 1); b.inputs['Emission Strength'].default_value = emit
+    return m
+
+
+def empty(name, loc=(0, 0, 0), parent=None):
+    e = bpy.data.objects.new(name, None); sc.collection.objects.link(e); e.location = loc; e.parent = parent; return e
+
+
+def box(name, loc, size, m, bevel=0.0, rot=(0, 0, 0)):
+    bpy.ops.mesh.primitive_cube_add(size=1, location=loc, rotation=rot); o = bpy.context.active_object
+    o.name = name; o.scale = size; o.data.materials.append(m)
+    if bevel:
+        bpy.ops.object.transform_apply(scale=True)
+        md = o.modifiers.new('bevel', 'BEVEL'); md.width = bevel; md.segments = 4
+    return o
+
+
+def cyl(name, loc, r, depth, m, rot=(0, 0, 0), verts=48):
+    bpy.ops.mesh.primitive_cylinder_add(vertices=verts, radius=r, depth=depth, location=loc, rotation=rot)
+    o = bpy.context.active_object; o.name = name; o.data.materials.append(m); return o
+
+
+# --- robot ---------------------------------------------------------------------------------------
+white, black, grey = mat('white', (0.85, 0.85, 0.83)), mat('tire', (0.02, 0.02, 0.02), 0.8), mat('grey', (0.3, 0.3, 0.32))
+
+
+def stl(name, m, parent, mirror_y=False):
+    bpy.ops.wm.stl_import(filepath=str(ROOT / 'stl' / f'{name}.stl'), global_scale=0.001)
+    o = bpy.context.selected_objects[0]; o.data.materials.append(m)
+    if mirror_y: o.scale.y *= -1
+    o.parent = parent; bpy.ops.object.shade_auto_smooth(); return o
+
+
+robot = empty('robot')
+head = empty('head_pivot', (0, 0, 0.116), robot)
+for n in ('base_tub', 'base_dome'): stl(n, white, robot)
+for n in ('neck', 'link'): stl(n, grey, robot)
+for side in (False, True):
+    w = empty('wheel', (0, -0.037 if side else 0.037, 0.02), robot)
+    for n, m in (('tire', black), ('wheel_rim', white)):
+        o = stl(n, m, None, side); o.parent = w; o.location = (0, 0.037 if side else -0.037, -0.02)
+for n in ('head_back', 'head_face'):
+    o = stl(n, white, head); o.location = (0, 0, -0.116)
+
+skins = {}
+
+
+def load_skin(theme):
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=str(ROOT / 'skins' / 'textured' / f'{theme}.glb'))
+    objs = []
+    for o in set(bpy.data.objects) - before:
+        if o.type != 'MESH': continue
+        zmin = min((o.matrix_world @ Vector(c)).z for c in o.bound_box)
+        if zmin > 0.066: o.parent = head; o.location = (0, 0, -0.116)
+        else: o.parent = robot
+        for s in o.data.materials:
+            b = s.node_tree.nodes.get('Principled BSDF')
+            if b: b.inputs['Metallic'].default_value = 0; b.inputs['Roughness'].default_value = 0.55
+        objs.append(o)
+    skins[theme] = objs
+
+
+def show_skin(theme):
+    for t, objs in skins.items():
+        for o in objs: o.hide_render = o.hide_viewport = (t != theme)
+
+
+for t in ('panda', 'snowman'): load_skin(t)
+
+
+# screen eyes: GC9A01 round displays behind the eye windows (y +-22 mm, z 111 mm, face at x 29 mm)
+def disk(name, r, m, parent, x, depth=0.0006):
+    bpy.ops.mesh.primitive_cylinder_add(vertices=64, radius=r, depth=depth, rotation=(0, math.pi / 2, 0))
+    o = bpy.context.active_object; o.name = name; o.data.materials.append(m); o.parent = parent; o.location = (x, 0, 0); return o
+
+
+screen = mat('screen', (0.003, 0.004, 0.01), 0.2)
+iris = mat('iris', (0.25, 0.85, 1.0), emit=5.0)
+glint = mat('glint', (1, 1, 1), emit=10.0)
+pupils = []
+for y in (0.022, -0.022):
+    e = empty('eye', (0.0, y, 0.111 - 0.116), head)
+    disk('screen', 0.019, screen, e, 0.0295)
+    p = empty('pupil', (0, 0, 0), e)
+    disk('iris', 0.0085, iris, p, 0.0302)
+    g = disk('glint', 0.0024, glint, p, 0.0306); g.location = (0.0306, -0.003, 0.003)
+    pupils.append(p)
+
+
+def eyes(scale=(1, 1, 1), look=(0, 0)):
+    """scale z < 0.1 is closed; look moves the pupils on the screen (y, z, metres)."""
+    for p in pupils: p.scale = scale; p.location = (0, look[0], look[1])
+
+
+# --- room ----------------------------------------------------------------------------------------
+wood = bpy.data.materials.new('wood'); wood.use_nodes = True
+nt = wood.node_tree; b = nt.nodes['Principled BSDF']; b.inputs['Roughness'].default_value = 0.5
+wave = nt.nodes.new('ShaderNodeTexWave'); wave.wave_type = 'BANDS'; wave.inputs['Scale'].default_value = 5
+wave.inputs['Distortion'].default_value = 5; wave.bands_direction = 'X'
+ramp = nt.nodes.new('ShaderNodeValToRGB')
+ramp.color_ramp.elements[0].color = (0.42, 0.26, 0.14, 1); ramp.color_ramp.elements[1].color = (0.6, 0.4, 0.22, 1)
+nt.links.new(wave.outputs['Fac'], ramp.inputs['Fac']); nt.links.new(ramp.outputs['Color'], b.inputs['Base Color'])
+
+FLOOR = -0.75
+box('desk', (0, 0, -0.02), (0.7, 1.5, 0.04), wood, 0.004)
+for x in (-0.3, 0.3):
+    for y in (-0.7, 0.7): box('leg', (x, y, (FLOOR - 0.04) / 2), (0.04, 0.04, -FLOOR - 0.04), mat('steel', (0.1, 0.1, 0.1), 0.4, metal=0.6))
+box('floor', (-1.0, 0, FLOOR - 0.01), (7, 7, 0.02), mat('floorwood', (0.35, 0.24, 0.16), 0.6))
+wall = mat('wall', (0.82, 0.78, 0.7), 0.9)
+box('back_wall', (-2.6, 0, 0.6), (0.05, 6, 3.2), wall)
+box('side_wall', (-0.8, 2.3, 0.6), (4, 0.05, 3.2), wall)
+box('side_wall_r', (-0.8, -2.3, 0.6), (4, 0.05, 3.2), wall)
+# door in the back wall, ajar slightly to the right of the desk as seen from the front
+door_m = mat('door', (0.92, 0.9, 0.86), 0.45)
+box('door_frame', (-2.57, 0.95, FLOOR + 1.02), (0.06, 0.98, 2.06), mat('frame', (0.95, 0.94, 0.9), 0.5))
+door_pivot = empty('door_pivot', (-2.52, 0.53, FLOOR))
+d = box('door', (0, 0.42, 1.0), (0.04, 0.84, 2.0), door_m, 0.004); d.parent = door_pivot
+k = cyl('knob', (0.04, 0.76, 0.98), 0.025, 0.05, mat('brass', (0.8, 0.6, 0.25), 0.25, metal=1), rot=(0, math.pi / 2, 0)); k.parent = door_pivot
+# coat hook with a jacket next to the door
+cyl('hook', (-2.55, 1.75, FLOOR + 1.7), 0.012, 0.08, mat('steel2', (0.15, 0.15, 0.15), 0.3, metal=0.8), rot=(0, math.pi / 2, 0))
+box('jacket', (-2.5, 1.75, FLOOR + 1.35), (0.1, 0.42, 0.7), mat('jacket', (0.12, 0.22, 0.38), 0.8), 0.04)
+# sofa with cushions on the right of the room
+sofa = mat('sofa', (0.55, 0.6, 0.52), 0.9)
+box('sofa_seat', (-1.9, -1.3, FLOOR + 0.22), (0.85, 1.7, 0.44), sofa, 0.05)
+box('sofa_back', (-2.3, -1.3, FLOOR + 0.55), (0.25, 1.7, 0.8), sofa, 0.05)
+box('sofa_arm', (-1.9, -2.1, FLOOR + 0.4), (0.85, 0.2, 0.6), sofa, 0.05)
+box('cushion1', (-2.05, -1.0, FLOOR + 0.62), (0.18, 0.42, 0.4), mat('cush1', (0.85, 0.55, 0.25), 0.9), 0.06, rot=(0.2, -0.25, 0))
+box('cushion2', (-2.05, -1.65, FLOOR + 0.62), (0.18, 0.42, 0.4), mat('cush2', (0.3, 0.45, 0.6), 0.9), 0.06, rot=(-0.15, -0.25, 0.1))
+# bookshelf and a plant at the back
+box('shelf', (-2.4, -0.3, FLOOR + 0.9), (0.3, 0.6, 1.8), mat('shelf', (0.5, 0.36, 0.22), 0.6), 0.01)
+for i, c in enumerate([(0.7, 0.2, 0.2), (0.2, 0.4, 0.6), (0.85, 0.75, 0.3), (0.3, 0.55, 0.35)]):
+    box(f'book{i}', (-2.33, -0.52 + i * 0.13, FLOOR + 1.35), (0.22, 0.1, 0.28), mat(f'book{i}', c, 0.7))
+cyl('pot', (-2.3, 0.2, FLOOR + 0.18), 0.15, 0.36, mat('pot', (0.75, 0.45, 0.3), 0.7))
+bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3, radius=0.32, location=(-2.3, 0.2, FLOOR + 0.62))
+bpy.context.active_object.data.materials.append(mat('leaves', (0.15, 0.4, 0.15), 0.7))
+# window on the left wall, the morning sun comes through it
+glow = mat('window', (1.0, 0.95, 0.85), emit=4.0)
+box('window', (-1.0, 2.27, 0.75), (1.2, 0.02, 1.1), glow)
+
+# desk props: monitor, keyboard, mug, keys behind the mug, a notebook and a pencil
+mon_m = mat('monitor', (0.04, 0.04, 0.045), 0.35)
+box('monitor', (-0.22, -0.35, 0.27), (0.03, 0.62, 0.36), mon_m, 0.006)
+box('monitor_screen', (-0.204, -0.35, 0.275), (0.002, 0.58, 0.32), mat('monscreen', (0.25, 0.35, 0.5), 0.2, emit=0.6))
+box('monitor_neck', (-0.25, -0.35, 0.06), (0.03, 0.05, 0.12), mon_m)
+box('monitor_foot', (-0.22, -0.35, 0.004), (0.16, 0.22, 0.008), mon_m, 0.003)
+box('keyboard', (0.12, -0.35, 0.008), (0.14, 0.42, 0.016), mat('kbd', (0.85, 0.85, 0.82), 0.5), 0.004)
+MUG = (0.16, 0.06)
+cyl('mug', (*MUG, 0.0475), 0.04, 0.095, mat('mug', (0.85, 0.55, 0.12), 0.3))
+bpy.ops.mesh.primitive_torus_add(major_radius=0.025, minor_radius=0.006, location=(MUG[0], MUG[1] - 0.045, 0.05), rotation=(math.pi / 2, 0, 0))
+bpy.context.active_object.data.materials.append(bpy.data.materials['mug'])
+cyl('coffee', (*MUG, 0.088), 0.036, 0.004, mat('coffee', (0.12, 0.06, 0.03), 0.15))
+book_m = mat('notebook', (0.2, 0.3, 0.45), 0.7)
+box('notebook', (0.12, 0.48, 0.006), (0.15, 0.21, 0.012), book_m, 0.002, rot=(0, 0, 0.25))
+cyl('pencil', (0.2, 0.42, 0.016), 0.0045, 0.17, mat('pencil', (0.9, 0.6, 0.05), 0.5), rot=(math.pi / 2, 0, 0.9), verts=6)
+# keys on a ring, on the desk just behind the mug as seen from the chair
+KEYS = (MUG[0] - 0.075, MUG[1] - 0.005)
+keys = empty('keys', (*KEYS, 0.0035))
+metal = mat('keymetal', (0.75, 0.72, 0.65), 0.25, metal=1)
+bpy.ops.mesh.primitive_torus_add(major_radius=0.012, minor_radius=0.0013, location=(0, 0, 0))
+ring = bpy.context.active_object; ring.data.materials.append(metal); ring.parent = keys
+for i, ang in enumerate((0.3, 1.1)):
+    k = empty(f'key{i}', (0, 0, 0.0015 * i), keys); k.rotation_euler = (0, 0, ang)
+    h = cyl('keyhead', (0.022, 0, 0), 0.009, 0.002, metal if i else mat('keyred', (0.7, 0.1, 0.1), 0.4)); h.parent = k
+    bl = box('blade', (0.048, 0, 0), (0.036, 0.007, 0.002), metal); bl.parent = k
+bpy.ops.mesh.primitive_cube_add(size=1, location=(0.009, 0.0, 0)); fob = bpy.context.active_object
+fob.scale = (0.012, 0.008, 0.003); fob.data.materials.append(mat('fob', (0.1, 0.1, 0.12), 0.5)); fob.parent = keys; fob.rotation_euler = (0, 0, 2.6)
+fob.location = (-0.016, 0.006, 0)
+
+# --- light: morning sun through the window, soft sky fill ----------------------------------------
+wd = bpy.data.worlds.new('day'); sc.world = wd; wd.use_nodes = True
+wd.node_tree.nodes['Background'].inputs[0].default_value = (0.55, 0.6, 0.7, 1)
+wd.node_tree.nodes['Background'].inputs[1].default_value = 0.6
+
+
+def light(kind, loc, rot, energy, rgb, size=0.2):
+    dl = bpy.data.lights.new(kind, kind); dl.energy = energy; dl.color = rgb
+    if kind == 'AREA': dl.size = size
+    if kind == 'SUN': dl.angle = math.radians(2)
+    o = bpy.data.objects.new(kind, dl); sc.collection.objects.link(o); o.location = loc; o.rotation_euler = rot; return o
+
+
+light('SUN', (0, 3, 2), (math.radians(-55), 0, math.radians(15)), 3.5, (1.0, 0.88, 0.72))
+light('AREA', (-1.0, 2.0, 0.75), (math.radians(90), 0, 0), 250, (1.0, 0.92, 0.8), 1.2)
+light('AREA', (1.4, -0.5, 1.2), (0, math.radians(55), math.radians(-10)), 120, (0.85, 0.9, 1.0), 1.5)   # fill from the chair side
+
+# --- cameras -------------------------------------------------------------------------------------
+cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam
+tgt = empty('cam_target')
+c = cam.constraints.new('TRACK_TO'); c.target = tgt; c.track_axis = 'TRACK_NEGATIVE_Z'; c.up_axis = 'UP_Y'
+cam.data.dof.use_dof = True
+
+
+def frame(loc, look, lens, fstop, focus):
+    cam.location = loc; tgt.location = look; cam.data.lens = lens
+    cam.data.dof.aperture_fstop = fstop; cam.data.dof.focus_distance = (Vector(loc) - Vector(focus)).length
+
+
+MOCHI = (0.0, 0.34)       # robot spot, at the right of the monitor as seen from the chair
+
+
+def place(x=MOCHI[0], y=MOCHI[1], yaw=0.0, tilt=0.0):
+    robot.location = (x, y, 0); robot.rotation_euler = (0, 0, math.radians(yaw))
+    head.rotation_euler = (0, math.radians(tilt), 0)
+
+
+def head_pos():
+    return robot.matrix_world @ Vector((0.0, 0, 0.11))
+
+
+def door(open_deg):
+    door_pivot.rotation_euler = (0, 0, math.radians(-open_deg))
+
+
+def keys_visible(on):
+    keys.hide_render = keys.hide_viewport = not on
+
+
+# Each shot: the start frame that PixVerse or the Blender animation starts from.
+def shot(name):
+    show_skin('panda'); keys_visible(True); door(0); eyes(); place()
+    if name == '1':      # close on Mochi asleep, the room behind it out of focus (the person moves there)
+        place(yaw=8); eyes((1, 1, 0.06))
+        bpy.context.view_layer.update(); hp = head_pos()
+        frame((0.66, 0.24, 0.12), (hp.x - 0.3, hp.y + 0.06, hp.z - 0.04), 45, 2.0, hp)
+    elif name == '2':    # what Mochi's camera sees: the desk from its forehead, the keys behind the mug
+        place(yaw=-60, tilt=22)
+        bpy.context.view_layer.update()
+        p = robot.matrix_world @ Vector((0.035, 0, 0.128))
+        frame(tuple(p), (KEYS[0], KEYS[1], 0.0), 26, 8.0, (KEYS[0], KEYS[1], 0))
+    elif name == '3':    # Mochi has turned to the mug; room for a hand to come in from the front
+        place(x=0.02, y=0.3, yaw=-75, tilt=14)
+        bpy.context.view_layer.update()
+        frame((0.30, -0.28, 0.14), (0.06, 0.12, 0.04), 32, 4.0, (0.09, 0.06, 0.03))
+    elif name == '4':    # wide: Mochi in front, the door and the jacket at the back
+        place(yaw=-12); keys_visible(False)
+        bpy.context.view_layer.update(); hp = head_pos()
+        frame((0.75, -0.12, 0.17), (-1.2, 0.55, 0.15), 30, 4.0, hp)
+    elif name == '5a':   # medium close for the skin swap, panda
+        place(yaw=25); keys_visible(False)
+        bpy.context.view_layer.update(); hp = head_pos()
+        frame((0.48, 0.48, 0.15), (hp.x, hp.y, hp.z - 0.03), 45, 2.8, hp)
+    elif name == '5b':   # the same framing, snowman
+        place(yaw=25); keys_visible(False); show_skin('snowman'); eyes((1, 1.2, 0.5), (0, -0.002))
+        bpy.context.view_layer.update(); hp = head_pos()
+        frame((0.48, 0.48, 0.15), (hp.x, hp.y, hp.z - 0.03), 45, 2.8, hp)
+    elif name == '6':    # door shut, snowman Mochi turns back to the desk
+        place(yaw=-12); keys_visible(False); show_skin('snowman')
+        bpy.context.view_layer.update(); hp = head_pos()
+        frame((0.75, -0.12, 0.17), (-1.2, 0.55, 0.15), 30, 4.0, hp)
+
+
+sc.render.engine = 'BLENDER_EEVEE'
+sc.render.resolution_x, sc.render.resolution_y = 1280, 720
+sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'
+sc.eevee.use_raytracing = True; sc.eevee.taa_render_samples = 48
+sc.render.image_settings.file_format = 'PNG'
+OUT.mkdir(parents=True, exist_ok=True)
+
+if MODE == 'stills':
+    for s in SHOTS or ['1', '2', '3', '4', '5a', '5b', '6']:
+        shot(s); sc.render.filepath = str(OUT / f'start_{s}.png'); bpy.ops.render.render(write_still=True)
