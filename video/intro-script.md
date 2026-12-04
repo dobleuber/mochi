@@ -17,7 +17,10 @@ Voice: ElevenLabs, English, Spanish subtitles.
 Production is decided after approval: which shots are PixVerse from a start image and which wait for
 real footage once the robot runs.
 
-The person is never shown in full: only out of focus behind Mochi (shot 1), a hand (shot 3), their back
-(shot 4) and hands (shot 5). Everything Mochi does is animated in Blender (`video/blender/keys.py`);
-the moments with the person are PixVerse shots that start from a Blender frame. The skin swap is two
-cuts (panda off, bat on) so PixVerse never morphs a skin.
+Version 4 (4 Dec): the camera is the person's eyes, so the person is never seen, not even their hands,
+and the whole script is one Blender take (`video/blender/keys.py`, clip `film`) with Mochi's camera view
+(clip `pov`) cut in when it scans the desk. No PixVerse. The skin swap is shown piece by piece at the
+real seams (panda off, bare core, bat on). On the way out the person switches the light off: the last
+image is the bat Mochi's eyes glowing in the dark room ("I'll keep watch"). The voices go over the
+picture: the person's off screen, Mochi's with its screen eyes pulsing on each word. Spanish subtitles,
+cyan for Mochi. Edit: `video/edit/assemble.py`.
