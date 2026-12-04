@@ -14,7 +14,7 @@ B() { blender -b --python "$@" > "$WORK/blender.log" 2>&1 || { tail -20 "$WORK/b
 
 [ -f "$WORK/skin.glb" ] || B "$FIT/meshy_join.py" -- "$STL" "$WORK/skin.glb" 0.1        # ~225k triangles, metres
 B "$FIT/clay_views.py" -- "$WORK/skin.glb" "$PAINT/$NAME"                               # front, right, back, left
-cp "$PROMPT" "$PAINT/paint-prompt.md"
+[ "$PROMPT" -ef "$PAINT/paint-prompt.md" ] || cp "$PROMPT" "$PAINT/paint-prompt.md"
 
 V="front right back left"
 if ! ls "$PAINT/${NAME}"_*_painted.png >/dev/null 2>&1; then

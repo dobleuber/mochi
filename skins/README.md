@@ -170,3 +170,8 @@ Codex with `media/skins/paint/snowman/paint-prompt.md` (colour only, no new shap
 `meshy retexture --multiview-image-urls front,right,back,left --ai-model meshy-n1` (task
 01a23dcb-c161-7442-99cc-d06d5a996714, 10 credits). The scarf now sits on the outer top edge of the body,
 joined to the fringed end, as in the painted views (a little thinner). This is the way to fix any skin.
+
+Panda and pumpkin redone with `skins/fit/texture_skin.sh` (skill `texture-skin`): tasks
+01a240f1-7572-75cc-8ad8-5051fcec7e1a (panda) and 01a240ee-c13a-7578-9bd7-06e4c82afdf1 (pumpkin), 10 credits each.
+All six together: `blender -b --python skins/fit/lineup.py -- OUT.png panda pumpkin daifuku snowman astronaut bat`
+(`media/skins/lineup_meshy.png`).
