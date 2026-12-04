@@ -6,7 +6,7 @@ DEST = pathlib.Path(__file__).resolve().parent / 'textures'
 SLOTS = {'desk': 'wood_table_001', 'floor': 'laminate_floor_02', 'wall': 'painted_plaster_wall',
          'fabric': 'fabric_pattern_07'}
 SKY = 'kloofendal_48d_partly_cloudy_puresky'
-MAPS = {'diff': ('Diffuse', 'diff'), 'rough': ('Rough', 'rough'), 'nor': ('nor_gl', 'nor')}
+MAPS = {'diff': (('Diffuse', 'col_1'), 'diff'), 'rough': (('Rough',), 'rough'), 'nor': (('nor_gl',), 'nor')}
 
 
 def get(url, dst):
@@ -17,8 +17,10 @@ def get(url, dst):
 for slot, asset in SLOTS.items():
     files = json.load(urllib.request.urlopen(urllib.request.Request(
         f'https://api.polyhaven.com/files/{asset}', headers={'User-Agent': 'mochi-video-textures'})))
-    for key, (name, out) in MAPS.items():
-        if name in files: get(files[name]['1k']['jpg']['url'], DEST / slot / f'{out}.jpg')
+    for key, (names, out) in MAPS.items():
+        # some assets (fabric_pattern_07) name their colour map col_1 instead of Diffuse
+        name = next((n for n in names if n in files), None)
+        if name: get(files[name]['1k']['jpg']['url'], DEST / slot / f'{out}.jpg')
 files = json.load(urllib.request.urlopen(urllib.request.Request(
     f'https://api.polyhaven.com/files/{SKY}', headers={'User-Agent': 'mochi-video-textures'})))
 get(files['hdri']['1k']['hdr']['url'], DEST / 'sky.hdr')
