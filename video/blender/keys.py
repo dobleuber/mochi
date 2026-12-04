@@ -88,7 +88,7 @@ def show_skin(theme):
         for o in objs: o.hide_render = o.hide_viewport = (t != theme)
 
 
-for t in ('panda', 'snowman'): load_skin(t)
+for t in ('panda', 'bat'): load_skin(t)
 
 
 # screen eyes: GC9A01 round displays behind the eye windows (y +-22 mm, z 111 mm, face at x 29 mm)
@@ -141,7 +141,12 @@ d = box('door', (0, 0.42, 1.0), (0.04, 0.84, 2.0), door_m, 0.004); d.parent = do
 k = cyl('knob', (0.04, 0.76, 0.98), 0.025, 0.05, mat('brass', (0.8, 0.6, 0.25), 0.25, metal=1), rot=(0, math.pi / 2, 0)); k.parent = door_pivot
 # coat hook with a jacket next to the door
 cyl('hook', (-2.55, 1.75, FLOOR + 1.7), 0.012, 0.08, mat('steel2', (0.15, 0.15, 0.15), 0.3, metal=0.8), rot=(0, math.pi / 2, 0))
-box('jacket', (-2.5, 1.75, FLOOR + 1.35), (0.1, 0.42, 0.7), mat('jacket', (0.12, 0.22, 0.38), 0.8), 0.04)
+jk = mat('jacket', (0.12, 0.22, 0.38), 0.85)
+box('jacket', (-2.5, 1.75, FLOOR + 1.32), (0.12, 0.4, 0.62), jk, 0.05)                 # body, hanging from the hook
+box('collar', (-2.5, 1.75, FLOOR + 1.64), (0.13, 0.22, 0.08), jk, 0.03)
+for dy in (-0.23, 0.23):                                                                # sleeves down the sides
+    cyl('sleeve', (-2.49, 1.75 + dy, FLOOR + 1.3), 0.055, 0.58, jk, rot=(0, 0, 0))
+box('zip', (-2.437, 1.75, FLOOR + 1.3), (0.004, 0.012, 0.58), mat('zip', (0.7, 0.7, 0.7), 0.3, metal=1))
 # sofa with cushions on the right of the room
 sofa = mat('sofa', (0.55, 0.6, 0.52), 0.9)
 box('sofa_seat', (-1.9, -1.3, FLOOR + 0.22), (0.85, 1.7, 0.44), sofa, 0.05)
@@ -157,7 +162,7 @@ cyl('pot', (-2.3, 0.2, FLOOR + 0.18), 0.15, 0.36, mat('pot', (0.75, 0.45, 0.3), 
 bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3, radius=0.32, location=(-2.3, 0.2, FLOOR + 0.62))
 bpy.context.active_object.data.materials.append(mat('leaves', (0.15, 0.4, 0.15), 0.7))
 # window on the left wall, the morning sun comes through it
-glow = mat('window', (1.0, 0.95, 0.85), emit=4.0)
+glow = mat('window', (1.0, 0.95, 0.85), emit=1.2)
 box('window', (-1.0, 2.27, 0.75), (1.2, 0.02, 1.1), glow)
 
 # desk props: monitor, keyboard, mug, keys behind the mug, a notebook and a pencil
@@ -262,12 +267,12 @@ def shot(name):
         place(yaw=25); keys_visible(False)
         bpy.context.view_layer.update(); hp = head_pos()
         frame((0.48, 0.48, 0.15), (hp.x, hp.y, hp.z - 0.03), 45, 2.8, hp)
-    elif name == '5b':   # the same framing, snowman
-        place(yaw=25); keys_visible(False); show_skin('snowman'); eyes((1, 1.2, 0.5), (0, -0.002))
+    elif name == '5b':   # the same framing, bat
+        place(yaw=25); keys_visible(False); show_skin('bat'); eyes((1, 1.2, 0.5), (0, -0.002))
         bpy.context.view_layer.update(); hp = head_pos()
         frame((0.48, 0.48, 0.15), (hp.x, hp.y, hp.z - 0.03), 45, 2.8, hp)
-    elif name == '6':    # door shut, snowman Mochi turns back to the desk
-        place(yaw=-12); keys_visible(False); show_skin('snowman')
+    elif name == '6':    # door shut, bat Mochi turns back to the desk
+        place(yaw=-12); keys_visible(False); show_skin('bat')
         bpy.context.view_layer.update(); hp = head_pos()
         frame((0.75, -0.12, 0.17), (-1.2, 0.55, 0.15), 30, 4.0, hp)
 
