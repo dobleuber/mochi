@@ -536,7 +536,7 @@ def film():
 # slot keeps the plain material. Fetch them with video/blender/get_textures.py (Poly Haven, CC0).
 TEX = ROOT / 'video' / 'blender' / 'textures'
 REAL = {   # material name: (texture slot, metres covered by one texture tile, tint or None)
-    'wood': ('desk', 1.2, None), 'floorwood': ('floor', 2.0, None), 'wall': ('wall', 2.0, None),
+    'wood': ('desk', 1.2, None), 'floorwood': ('floor', 2.0, None), 'wall': ('wall', 1.0, (0.95, 0.9, 0.82)),
     'sofa': ('fabric', 0.6, (0.55, 0.62, 0.52)), 'cush1': ('fabric', 0.4, (0.9, 0.55, 0.25)),
     'cush2': ('fabric', 0.4, (0.3, 0.45, 0.65)), 'shelf': ('desk', 1.0, (0.7, 0.55, 0.4)),
     'jacket': ('fabric', 0.4, (0.15, 0.25, 0.42)), 'notebook': ('fabric', 0.3, (0.35, 0.45, 0.65))}
@@ -601,6 +601,32 @@ def go_real(samples):
     except Exception: pass
     sc.view_settings.look = 'AgX - Base Contrast'
     sc.render.use_motion_blur = False
+    dress_real()
+
+
+def dress_real():
+    """Details that sell a real room: a hollow glazed mug, skirting boards, a framed print, a wall shade."""
+    # the mug: an open, thick-walled ceramic cup in place of the solid cylinder (same spot, same handle)
+    old = bpy.data.objects['mug']
+    bpy.ops.mesh.primitive_cylinder_add(vertices=64, radius=0.04, depth=0.095, location=old.location, end_fill_type='NOTHING')
+    cup = bpy.context.active_object; cup.name = 'mug_real'; cup.data.materials.append(old.data.materials[0])
+    sol = cup.modifiers.new('wall', 'SOLIDIFY'); sol.thickness = 0.0045; sol.offset = -1
+    bev = cup.modifiers.new('round', 'BEVEL'); bev.width = 0.0015; bev.segments = 3
+    bpy.ops.object.shade_smooth()
+    old.hide_render = True
+    cyl('mug_base', (old.location.x, old.location.y, 0.003), 0.0385, 0.006, old.data.materials[0])
+    glaze = bpy.data.materials['mug'].node_tree.nodes['Principled BSDF']
+    glaze.inputs['Base Color'].default_value = (0.93, 0.9, 0.84, 1)        # off-white glazed ceramic
+    glaze.inputs['Roughness'].default_value = 0.08; glaze.inputs['Coat Weight'].default_value = 1.0
+    bpy.data.objects['coffee'].location.z = 0.082
+    # skirting boards along the walls and a warm tint on the plaster
+    trim = mat('skirting', (0.93, 0.92, 0.88), 0.4)
+    box('skirt_back', (-2.565, 0, FLOOR + 0.05), (0.02, 6, 0.1), trim)
+    box('skirt_l', (-0.8, 2.265, FLOOR + 0.05), (4, 0.02, 0.1), trim)
+    box('skirt_r', (-0.8, -2.265, FLOOR + 0.05), (4, 0.02, 0.1), trim)
+    # a framed print on the back wall above the sofa
+    box('frame', (-2.565, -1.3, FLOOR + 1.55), (0.03, 0.62, 0.46), mat('frame_m', (0.08, 0.07, 0.06), 0.5), 0.004)
+    box('print', (-2.548, -1.3, FLOOR + 1.55), (0.004, 0.52, 0.36), mat('print_m', (0.75, 0.62, 0.45), 0.8))
 
 
 if MODE == 'anim':
@@ -617,6 +643,13 @@ if MODE == 'anim':
         sc.render.use_overwrite = False; sc.render.use_placeholder = True   # rerun to resume a stopped render
         bpy.ops.render.render(animation=True)
 
+
+if MODE == 'realanim':   # the whole film with the real look: python keys.py -- OUT realanim film [SAMPLES]
+    n = film(); go_real(int(args[3]) if len(args) > 3 else 128)
+    sc.frame_start, sc.frame_end = 0, n; sc.render.fps = FPS
+    sc.render.filepath = str(OUT / 'film_real' / '####')
+    sc.render.use_overwrite = False; sc.render.use_placeholder = True   # rerun to resume a stopped render
+    bpy.ops.render.render(animation=True)
 
 if MODE == 'real':
     film(); go_real(int(args[3]) if len(args) > 3 else 256)

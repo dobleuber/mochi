@@ -1,5 +1,5 @@
 """Assembles the intro video "Keys" from the Blender renders, the voice lines and the sound effects.
-python3 video/edit/assemble.py OUT.mp4
+python3 video/edit/assemble.py OUT.mp4 [film_real.mp4]
 Picture: film.mp4 (the person's eyes), then a title card. pov.mp4 (Mochi's camera) can be cut in at
 film frame 150 by setting POV_S, but it is left out: from Mochi's side the person would have to be seen. Sound: the voice lines in media/video/keys/voice/ (skipped while missing), the effects in
 media/video/keys/sfx/, Spanish subtitles burned in (Mochi in cyan, the person in white)."""
@@ -8,6 +8,7 @@ import subprocess, sys, pathlib, tempfile
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 K = ROOT / 'media' / 'video' / 'keys'
 OUT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else '/tmp/keys_intro.mp4')
+FILM = K / (sys.argv[2] if len(sys.argv) > 2 else 'film.mp4')   # film_real.mp4 for the Cycles render
 FPS, INSERT, POV_S, TITLE_S = 24, 150, 0.0, 4.0   # POV_S 0: no cut to Mochi's camera (it would show the person)
 FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 
@@ -21,7 +22,7 @@ def dur(p):
     return float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(p)]))
 
 
-FILM_END = round(dur(K / 'film.mp4') * FPS)
+FILM_END = round(dur(FILM) * FPS)
 SWAP, WINGS = 570, 570 + 168 + 2
 # (file, film frame, Spanish subtitle, speaker): frames match LINES in video/blender/keys.py
 VOICE = [('person_keys', 14, '¿Dónde están mis llaves...?', 'p'),
@@ -55,7 +56,7 @@ title = ("drawtext=fontfile={f}:text='Mochi':fontsize=110:fontcolor=white:x=(w-t
          "drawtext=fontfile={f}:text='It sees you, hears you, talks back.':fontsize=40:fontcolor=0x8AE0FF:x=(w-tw)/2:y=h/2+10,"
          "drawtext=fontfile={f}:text='Mochi talks thanks to ElevenLabs  ·  Skins made with Meshy':fontsize=28:fontcolor=0xBBBBBB:x=(w-tw)/2:y=h/2+80,"
          "drawtext=fontfile={f}:text='Meshy Z-Axis Awards 2027':fontsize=24:fontcolor=0x888888:x=(w-tw)/2:y=h/2+125").format(f=FONT)
-inputs = ['-i', str(K / 'film.mp4'), '-i', str(K / 'pov.mp4')]
+inputs = ['-i', str(FILM), '-i', str(K / 'pov.mp4')]
 for p, _ in ins: inputs += ['-i', str(K / p)]
 if POV_S:
     v = (f"[0:v]trim=end_frame={INSERT},setpts=PTS-STARTPTS[a];[1:v]trim=duration={POV_S},setpts=PTS-STARTPTS[b];"
