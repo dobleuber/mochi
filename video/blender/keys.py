@@ -133,6 +133,7 @@ wall = mat('wall', (0.82, 0.78, 0.7), 0.9)
 box('back_wall', (-2.6, 0, 0.6), (0.05, 6, 3.2), wall)
 box('side_wall', (-0.8, 2.3, 0.6), (4, 0.05, 3.2), wall)
 box('side_wall_r', (-0.8, -2.3, 0.6), (4, 0.05, 3.2), wall)
+box('front_wall', (2.0, 0, 0.6), (0.05, 6, 3.2), wall)   # behind the chair: what Mochi's camera sweeps past
 # door in the back wall, ajar slightly to the right of the desk as seen from the front
 door_m = mat('door', (0.92, 0.9, 0.86), 0.45)
 box('door_frame', (-2.57, 0.95, FLOOR + 1.02), (0.06, 0.98, 2.06), mat('frame', (0.95, 0.94, 0.9), 0.5))
@@ -162,7 +163,7 @@ cyl('pot', (-2.3, 0.2, FLOOR + 0.18), 0.15, 0.36, mat('pot', (0.75, 0.45, 0.3), 
 bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3, radius=0.32, location=(-2.3, 0.2, FLOOR + 0.62))
 bpy.context.active_object.data.materials.append(mat('leaves', (0.15, 0.4, 0.15), 0.7))
 # window on the left wall, the morning sun comes through it
-glow = mat('window', (1.0, 0.95, 0.85), emit=1.2)
+glow = mat('window', (1.0, 0.95, 0.85), emit=0.7)
 box('window', (-1.0, 2.27, 0.75), (1.2, 0.02, 1.1), glow)
 
 # desk props: monitor, keyboard, mug, keys behind the mug, a notebook and a pencil
