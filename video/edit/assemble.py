@@ -1,14 +1,14 @@
 """Assembles the intro video "Keys" from the Blender renders, the voice lines and the sound effects.
 python3 video/edit/assemble.py OUT.mp4
-Picture: film.mp4 (the person's eyes) with pov.mp4 (Mochi's camera) cut in at film frame 150, then a
-title card. Sound: the voice lines in media/video/keys/voice/ (skipped while missing), the effects in
+Picture: film.mp4 (the person's eyes), then a title card. pov.mp4 (Mochi's camera) can be cut in at
+film frame 150 by setting POV_S, but it is left out: from Mochi's side the person would have to be seen. Sound: the voice lines in media/video/keys/voice/ (skipped while missing), the effects in
 media/video/keys/sfx/, Spanish subtitles burned in (Mochi in cyan, the person in white)."""
 import subprocess, sys, pathlib, tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 K = ROOT / 'media' / 'video' / 'keys'
 OUT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else '/tmp/keys_intro.mp4')
-FPS, INSERT, POV_S, TITLE_S = 24, 150, 5.0, 3.5
+FPS, INSERT, POV_S, TITLE_S = 24, 150, 0.0, 4.0   # POV_S 0: no cut to Mochi's camera (it would show the person)
 FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 
 
@@ -31,11 +31,11 @@ VOICE = [('person_keys', 14, '¿Dónde están mis llaves...?', 'p'),
          ('mochi_wait_up', 470, 'Entonces te espero despierto.', 'm'),
          ('person_night_shift', 566, 'Turno de noche, entonces.', 'p'),
          ('mochi_keep_watch', FILM_END - 100, 'Yo vigilo.', 'm')]
-SFX = [('power_on', 46), ('curious', 150), ('found_it', INSERT - 1 + 0.001), ('whirr', 198), ('happy', 276),
+SFX = [('power_on', 46), ('curious', 150), ('found_it', 178), ('whirr', 198), ('happy', 276),
        ('sad', 446), ('whirr', 540)]
 SFX += [('snap', SWAP + f + 12) for f in (18, 30, 42, 50)] + [('snap', SWAP + f + 10) for f in (100, 110, 122, 134)]
 SFX += [('happy', WINGS + 66), ('whirr', WINGS + 68), ('snap', FILM_END - 50)]   # last: the light switch
-ins = [(f'sfx/{n}.wav', t(f) if n != 'found_it' else INSERT / FPS + POV_S - 0.8) for n, f in SFX]
+ins = [(f'sfx/{n}.wav', t(f)) for n, f in SFX]
 ins += [(f'voice/{n}.mp3', t(f)) for n, f, _, _ in VOICE if (K / 'voice' / f'{n}.mp3').exists()]
 
 tmp = pathlib.Path(tempfile.mkdtemp())
@@ -53,12 +53,17 @@ for n, f, text, who in VOICE:
 total = t(FILM_END) + TITLE_S
 title = ("drawtext=fontfile={f}:text='Mochi':fontsize=110:fontcolor=white:x=(w-tw)/2:y=h/2-130,"
          "drawtext=fontfile={f}:text='It sees you, hears you, talks back.':fontsize=40:fontcolor=0x8AE0FF:x=(w-tw)/2:y=h/2+10,"
-         "drawtext=fontfile={f}:text='Skins made with Meshy  ·  Meshy Z-Axis Awards 2027':fontsize=28:fontcolor=0xBBBBBB:x=(w-tw)/2:y=h/2+80").format(f=FONT)
+         "drawtext=fontfile={f}:text='Mochi talks thanks to ElevenLabs  ·  Skins made with Meshy':fontsize=28:fontcolor=0xBBBBBB:x=(w-tw)/2:y=h/2+80,"
+         "drawtext=fontfile={f}:text='Meshy Z-Axis Awards 2027':fontsize=24:fontcolor=0x888888:x=(w-tw)/2:y=h/2+125").format(f=FONT)
 inputs = ['-i', str(K / 'film.mp4'), '-i', str(K / 'pov.mp4')]
 for p, _ in ins: inputs += ['-i', str(K / p)]
-v = (f"[0:v]trim=end_frame={INSERT},setpts=PTS-STARTPTS[a];[1:v]trim=duration={POV_S},setpts=PTS-STARTPTS[b];"
-     f"[0:v]trim=start_frame={INSERT},setpts=PTS-STARTPTS[c];color=black:s=1280x720:r={FPS}:d={TITLE_S},{title}[d];"
-     f"[a][b][c][d]concat=n=4:v=1:a=0,format=yuv420p,subtitles={tmp / 'subs.ass'}[v]")
+if POV_S:
+    v = (f"[0:v]trim=end_frame={INSERT},setpts=PTS-STARTPTS[a];[1:v]trim=duration={POV_S},setpts=PTS-STARTPTS[b];"
+         f"[0:v]trim=start_frame={INSERT},setpts=PTS-STARTPTS[c];color=black:s=1280x720:r={FPS}:d={TITLE_S},{title}[d];"
+         f"[a][b][c][d]concat=n=4:v=1:a=0,format=yuv420p,subtitles={tmp / 'subs.ass'}[v]")
+else:
+    v = (f"[0:v]setpts=PTS-STARTPTS[c];color=black:s=1280x720:r={FPS}:d={TITLE_S},{title}[d];"
+         f"[c][d]concat=n=2:v=1:a=0,format=yuv420p,subtitles={tmp / 'subs.ass'}[v]")
 au = []
 for i, (p, s) in enumerate(ins):
     ms = int(s * 1000); vol = 1.0 if p.startswith('voice') else 0.35
