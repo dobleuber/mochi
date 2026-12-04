@@ -530,6 +530,79 @@ def film():
     return end + 200
 
 
+# --- "real" look: Cycles, photographed CC0 textures (Poly Haven) and an HDRI sky -------------------
+# python keys.py -- OUT real FRAMES [SAMPLES]   renders film frames as stills, e.g. FRAMES 134,760
+# Textures live in video/blender/textures/<slot>/{diff,rough,nor}.jpg (+ textures/sky.hdr); a missing
+# slot keeps the plain material. Fetch them with video/blender/get_textures.py (Poly Haven, CC0).
+TEX = ROOT / 'video' / 'blender' / 'textures'
+REAL = {   # material name: (texture slot, metres covered by one texture tile, tint or None)
+    'wood': ('desk', 1.2, None), 'floorwood': ('floor', 2.0, None), 'wall': ('wall', 2.0, None),
+    'sofa': ('fabric', 0.6, (0.55, 0.62, 0.52)), 'cush1': ('fabric', 0.4, (0.9, 0.55, 0.25)),
+    'cush2': ('fabric', 0.4, (0.3, 0.45, 0.65)), 'shelf': ('desk', 1.0, (0.7, 0.55, 0.4)),
+    'jacket': ('fabric', 0.4, (0.15, 0.25, 0.42)), 'notebook': ('fabric', 0.3, (0.35, 0.45, 0.65))}
+
+
+def pbr(m, slot, tile, tint):
+    d = TEX / slot
+    if not (d / 'diff.jpg').exists(): return
+    nt = m.node_tree; b = nt.nodes['Principled BSDF']
+    tc = nt.nodes.new('ShaderNodeTexCoord'); mp = nt.nodes.new('ShaderNodeMapping')
+    mp.inputs['Scale'].default_value = (1 / tile,) * 3; nt.links.new(tc.outputs['Object'], mp.inputs['Vector'])
+    def img(name, color):
+        t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(str(d / name))
+        t.projection = 'BOX'; t.projection_blend = 0.2
+        if not color: t.image.colorspace_settings.name = 'Non-Color'
+        nt.links.new(mp.outputs['Vector'], t.inputs['Vector']); return t
+    dif = img('diff.jpg', True)
+    if tint:
+        mix = nt.nodes.new('ShaderNodeMix'); mix.data_type = 'RGBA'; mix.blend_type = 'MULTIPLY'
+        mix.inputs['Factor'].default_value = 1.0; mix.inputs[7].default_value = (*tint, 1)
+        bw = nt.nodes.new('ShaderNodeRGBToBW'); nt.links.new(dif.outputs['Color'], bw.inputs['Color'])
+        g = nt.nodes.new('ShaderNodeMath'); g.operation = 'MULTIPLY'; g.inputs[1].default_value = 1.6
+        nt.links.new(bw.outputs['Val'], g.inputs[0]); nt.links.new(g.outputs[0], mix.inputs[6])
+        nt.links.new(mix.outputs[2], b.inputs['Base Color'])
+    else:
+        nt.links.new(dif.outputs['Color'], b.inputs['Base Color'])
+    for l in list(b.inputs['Base Color'].links):
+        if l.from_node.type == 'VALTORGB': nt.links.remove(l)
+    if (d / 'rough.jpg').exists(): nt.links.new(img('rough.jpg', False).outputs['Color'], b.inputs['Roughness'])
+    if (d / 'nor.jpg').exists():
+        nm = nt.nodes.new('ShaderNodeNormalMap'); nm.inputs['Strength'].default_value = 0.8
+        nt.links.new(img('nor.jpg', False).outputs['Color'], nm.inputs['Color']); nt.links.new(nm.outputs['Normal'], b.inputs['Normal'])
+
+
+def go_real(samples):
+    # textures are laid out in object space: apply the box scales so a tile is a real size
+    for o in bpy.data.objects:
+        if o.type == 'MESH' and o.data.materials and o.data.materials[0] and o.data.materials[0].name in REAL \
+                and o.data.users == 1 and not o.modifiers:
+            bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
+            bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    for name, (slot, tile, tint) in REAL.items():
+        if name in bpy.data.materials: pbr(bpy.data.materials[name], slot, tile, tint)
+    mug = bpy.data.materials['mug'].node_tree.nodes['Principled BSDF']
+    mug.inputs['Roughness'].default_value = 0.12; mug.inputs['Coat Weight'].default_value = 0.6
+    if (TEX / 'sky.hdr').exists():
+        nt = sc.world.node_tree; env = nt.nodes.new('ShaderNodeTexEnvironment')
+        env.image = bpy.data.images.load(str(TEX / 'sky.hdr'))
+        nt.links.new(env.outputs['Color'], nt.nodes['Background'].inputs['Color'])
+        nt.nodes['Background'].inputs[1].default_value = 0.8
+    sc.render.engine = 'CYCLES'; sc.cycles.samples = samples; sc.cycles.use_denoising = True
+    sc.cycles.max_bounces = 8
+    try:
+        prefs = bpy.context.preferences.addons['cycles'].preferences
+        for dev in ('OPTIX', 'CUDA', 'HIP'):
+            try:
+                prefs.compute_device_type = dev; prefs.get_devices()
+                if any(d.type == dev for d in prefs.devices):
+                    for d in prefs.devices: d.use = d.type == dev
+                    sc.cycles.device = 'GPU'; break
+            except TypeError: continue
+    except Exception: pass
+    sc.view_settings.look = 'AgX - Base Contrast'
+    sc.render.use_motion_blur = False
+
+
 if MODE == 'anim':
     sc.eevee.taa_render_samples = int(args[3]) if len(args) > 3 else 12
     sc.eevee.use_raytracing = False; sc.eevee.use_shadows = True
@@ -543,3 +616,9 @@ if MODE == 'anim':
         sc.render.filepath = str(OUT / name / '####')
         sc.render.use_overwrite = False; sc.render.use_placeholder = True   # rerun to resume a stopped render
         bpy.ops.render.render(animation=True)
+
+
+if MODE == 'real':
+    film(); go_real(int(args[3]) if len(args) > 3 else 256)
+    for f in (int(x) for x in SHOTS):
+        sc.frame_set(f); sc.render.filepath = str(OUT / f'real_{f:04d}.png'); bpy.ops.render.render(write_still=True)
