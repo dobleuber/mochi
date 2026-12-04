@@ -164,11 +164,13 @@ k = cyl('knob', (0.04, 0.76, 0.98), 0.025, 0.05, mat('brass', (0.8, 0.6, 0.25), 
 # coat hook with a jacket next to the door
 cyl('hook', (-2.55, 1.75, FLOOR + 1.7), 0.012, 0.08, mat('steel2', (0.15, 0.15, 0.15), 0.3, metal=0.8), rot=(0, math.pi / 2, 0))
 jk = mat('jacket', (0.12, 0.22, 0.38), 0.85)
+_before_jacket = set(bpy.data.objects)
 box('jacket', (-2.5, 1.75, FLOOR + 1.32), (0.12, 0.4, 0.62), jk, 0.05)                 # body, hanging from the hook
 box('collar', (-2.5, 1.75, FLOOR + 1.64), (0.13, 0.22, 0.08), jk, 0.03)
 for dy in (-0.23, 0.23):                                                                # sleeves down the sides
     cyl('sleeve', (-2.49, 1.75 + dy, FLOOR + 1.3), 0.055, 0.58, jk, rot=(0, 0, 0))
 box('zip', (-2.437, 1.75, FLOOR + 1.3), (0.004, 0.012, 0.58), mat('zip', (0.7, 0.7, 0.7), 0.3, metal=1))
+jacket = list(set(bpy.data.objects) - _before_jacket)
 # sofa with cushions on the right of the room
 sofa = mat('sofa', (0.55, 0.6, 0.52), 0.9)
 box('sofa_seat', (-1.9, -1.3, FLOOR + 0.22), (0.85, 1.7, 0.44), sofa, 0.05)
@@ -317,8 +319,11 @@ if MODE == 'stills':
 FPS = 24
 
 
+OFF = 0                          # added to every key: lets the film reuse a clip later in its timeline
+
+
 def k(o, path, f, v):
-    setattr(o, path, v); o.keyframe_insert(path, frame=f)
+    setattr(o, path, v); o.keyframe_insert(path, frame=f + OFF)
 
 
 def k_eyes(f, scale=(1, 1, 1), look=(0, 0)):
@@ -339,19 +344,20 @@ def blink(f):
     k_eyes(f, OPEN); k_eyes(f + 2, CLOSED); k_eyes(f + 4, OPEN)
 
 
-def clip(name):
-    """Keys the clip and returns its length in frames."""
-    for o in (robot, head, *pupils, cam, tgt): o.animation_data_clear()
-    for ps in pieces.values():
-        for o in ps.values(): o.animation_data_clear(); o.hide_render = o.hide_viewport = True
+def clip(name, fresh=True):
+    """Keys the clip and returns its length in frames. fresh=False keys it into the film (no reset, no camera)."""
+    if fresh:
+        for o in (robot, head, *pupils, cam, tgt): o.animation_data_clear()
+        for ps in pieces.values():
+            for o in ps.values(): o.animation_data_clear(); o.hide_render = o.hide_viewport = True
     if name == 'wake':       # shot 1: eyes open at a voice off screen, head lifts, it turns to the room
-        shot('1'); x, y = MOCHI
+        fresh and shot('1'); x, y = MOCHI
         k_pose(0, x, y, 8, 0); k_eyes(0, CLOSED); k_eyes(22, CLOSED); k_eyes(28, OPEN)
         k_pose(30, x, y, 8, 0); k_pose(44, x, y, 8, -8)
         blink(52); k_eyes(60, OPEN, (0.004, 0.001)); k_pose(62, x, y, 8, -8); k_pose(82, x, y, 30, -12)
         k_eyes(96, OPEN, (0.004, 0.001)); return 100
     if name == 'pov':        # shot 2: what its camera sees: a slow sweep across the desk that stops on the keys
-        shot('2'); x, y = MOCHI
+        fresh and shot('2'); x, y = MOCHI
         n = 120
         for f in range(0, n + 1, 2):
             t = min(f / 96, 1); t = t * t * (3 - 2 * t)
@@ -362,14 +368,14 @@ def clip(name):
             k(cam, 'location', f, tuple(p)); k(tgt, 'location', f, tuple(aim))
         return n
     if name == 'turn':       # shot 3: it rolls a little toward the mug, stops, tilts its head at it, glances
-        shot('3'); place(); x, y = MOCHI
+        fresh and shot('3'); place(); x, y = MOCHI
         k_pose(0, x, y, -10, 0); k_eyes(0, OPEN)
         k_pose(18, x, y, -75, 0)
         k_pose(26, x, y, -75, 0); k_pose(46, 0.02, 0.26, -75, 0)
         k_pose(54, 0.02, 0.26, -75, 14); k_eyes(54, OPEN); k_eyes(60, WIDE, (0.0, -0.003))
         blink(72); k_eyes(80, OPEN, (0.003, -0.003)); k_eyes(90, OPEN, (0.003, -0.003)); return 96
     if name == 'swap':       # shot 5: the panda skin comes off piece by piece, the bare core, the bat goes on
-        shot('5a'); x, y = MOCHI
+        fresh and shot('5a'); x, y = MOCHI
         for o in skins['panda'] + skins['bat']: o.hide_render = o.hide_viewport = True
         # each piece leaves along the direction it slides off the printed robot: front pieces forward, back pieces back
         away = {'mask': (0.16, 0, 0.05), 'hood': (-0.18, 0, 0.06), 'chest': (0.16, 0, -0.01), 'back': (-0.18, 0, 0.0)}
@@ -384,7 +390,7 @@ def clip(name):
         def vis(o, f_on, f_off):   # shown from f_on, hidden again from f_off (None: stays)
             keys_ = [(0, f_on > 0), (f_on, False)] + ([(f_off, True)] if f_off is not None else [])
             for f, h in keys_:
-                o.hide_render = h; o.keyframe_insert('hide_render', frame=f)
+                o.hide_render = h; o.keyframe_insert('hide_render', frame=f + OFF)
         k_pose(0, x, y, 25, 0); k_eyes(0, OPEN); blink(6)
         # panda off: mask, hood, then the body pieces; the head dips a little at each pull
         order = (('mask', 18), ('hood', 30), ('chest', 42), ('back', 50))
@@ -400,7 +406,7 @@ def clip(name):
             k_pose(f + 10, x, y, 25, 0); k_pose(f + 12, x, y, 25, 3); k_pose(f + 15, x, y, 25, 0)
         k_eyes(146, (1, 1, 0.5)); k_eyes(150, OPEN); blink(156); k_eyes(166, OPEN); return 168
     if name == 'wings':      # shot 5: bat skin on; it looks down at its wings, back up, happy, wiggles
-        shot('5b'); x, y = MOCHI
+        fresh and shot('5b'); x, y = MOCHI
         k_pose(0, x, y, 25, 0); k_eyes(0, OPEN); blink(6)
         k_pose(16, x, y, 25, 0); k_pose(30, x, y, 25, 22); k_eyes(30, OPEN, (-0.004, -0.005))
         k_eyes(40, OPEN, (0.004, -0.005)); k_pose(48, x, y, 25, 22); k_pose(60, x, y, 25, -6)
@@ -408,11 +414,120 @@ def clip(name):
         for i, yaw in enumerate((33, 17, 31, 19, 25)): k_pose(68 + 6 * i, x, y, yaw, -6)
         k_eyes(100, HAPPY, (0, 0.002)); return 104
     if name == 'watch':      # shot 6: door shut; it turns back to the desk, then a slow watchful blink
-        shot('6'); x, y = MOCHI
+        fresh and shot('6'); x, y = MOCHI
         k_pose(0, x, y, -12, -6); k_eyes(0, OPEN); k_pose(14, x, y, -12, -6); k_pose(40, x, y, 15, 0)
         k_eyes(56, OPEN); k_eyes(66, (1, 1, 0.45)); k_eyes(80, (1, 1, 0.45)); k_eyes(88, OPEN)
         k_eyes(100, OPEN); return 104
     raise ValueError(name)
+
+
+# --- the film: the whole script in one take, seen through the person's eyes ------------------------
+# The camera is the person: it searches the room, follows Mochi to the mug, puts on the jacket, comes
+# back for the skin swap and leaves, switching the light off. Mochi's own camera view (clip 'pov') is cut in at INSERT_POV.
+EYE = FLOOR + 1.62                # standing eye height
+INSERT_POV = 150                  # film frame after which the edit cuts to Mochi's camera
+LINES = {                         # film frame each line starts at (the edit places the audio here)
+    'person_keys': 14, 'mochi_behind_the_mug': 196, 'person_thanks': 286, 'person_back_late': 420,
+    'mochi_wait_up': 470, 'person_night_shift': 566, 'mochi_keep_watch': 940}
+
+
+def k_cam(f, loc, look, lens=30):
+    k(cam, 'location', f, loc); k(tgt, 'location', f, look); k(cam.data, 'lens', f, lens)
+
+
+def k_hide(objs, f, hidden):
+    for o in objs:
+        o.hide_render = hidden; o.keyframe_insert('hide_render', frame=f + OFF)
+
+
+def talk(f, dur, base=OPEN):
+    """Mochi speaks: its eyes pulse with the syllables, then a small nod."""
+    n = int(dur * FPS)
+    for i in range(0, n, 4):
+        g = 1.12 if (i // 4) % 2 == 0 else 1.0
+        k_eyes(f + i, (base[0], base[1] * g, base[2] * g))
+    k_eyes(f + n, base)
+
+
+def film():
+    global OFF
+    for o in (robot, head, *pupils, cam, tgt, door_pivot, keys, *jacket): o.animation_data_clear()
+    for ps in pieces.values():
+        for o in ps.values(): o.animation_data_clear(); o.hide_render = True
+    for o in skins['bat']: o.hide_render = True
+    k_hide(skins['panda'], 0, False); k_hide(skins['panda'], 570, True)      # the pieces take over at the swap
+    k_hide([*keys.children_recursive], 0, False); k_hide([*keys.children_recursive], 262, True)
+    k_hide(jacket, 0, False); k_hide(jacket, 384, True)
+    cam.data.dof.aperture_fstop = 2.8
+    cam.data.dof.focus_object = head
+    x, y = MOCHI; H = Vector((x, y, 0.11))
+
+    # A: searching the room, muttering; Mochi wakes and turns to the voice
+    k_cam(0, (-1.3, -0.7, EYE), (-2.1, -1.25, FLOOR + 0.55))           # the sofa cushions
+    k_cam(34, (-1.25, -0.75, EYE - 0.15), (-2.05, -1.55, FLOOR + 0.5))
+    k_cam(60, (-1.1, -0.85, EYE - 0.05), (-0.3, -0.4, 0.1))             # turns to the desk
+    k_cam(96, (-0.1, -0.95, EYE - 0.25), (0.0, 0.2, 0.05))
+    k_cam(130, (0.72, -0.25, 0.42), (x, y, 0.09), 35)                  # in front of the desk, facing Mochi
+    k_pose(0, x, y, 0, 0); k_eyes(0, CLOSED); k_eyes(40, CLOSED); k_eyes(46, OPEN)
+    k_pose(48, x, y, 0, 0); k_pose(62, x, y, 0, -10); blink(70)
+    k_pose(100, x, y, -20, -10); k_pose(132, x, y, -20, -4)            # follows the person round the desk
+    k_eyes(126, OPEN); k_eyes(132, OPEN, (0.003, 0)); blink(136)
+    # B: it scans the desk (Mochi's camera view is cut in here)
+    k_pose(150, x, y, -20, -4); k_pose(162, x, y, 25, 14); k_pose(180, x, y, -60, 20)
+    k_eyes(150, OPEN, (0, 0)); k_eyes(178, WIDE, (-0.003, -0.003))
+    # C: it rolls toward the mug and says where the keys are; the person looks, picks them up
+    k_pose(186, x, y, -60, 20); k_pose(194, x, y, -60, 8)
+    talk(196, 1.1, WIDE)
+    k_pose(208, 0.03, 0.27, -60, 12); k_pose(230, 0.03, 0.27, -60, 18)
+    k_cam(196, (0.72, -0.25, 0.42), (x, y, 0.09), 35)
+    k_cam(222, (0.62, -0.18, 0.40), (0.13, 0.06, 0.03), 35)            # looks at the mug
+    k_cam(250, (0.25, -0.12, 0.22), (KEYS[0], KEYS[1], 0.0), 30)       # leans over it: the keys
+    k_cam(262, (0.22, -0.1, 0.12), (KEYS[0], KEYS[1], 0.0), 30)        # reaches down
+    k_cam(280, (0.6, -0.15, 0.45), (x + 0.03, y - 0.07, 0.1), 35)      # straightens up, back to Mochi
+    k_eyes(262, WIDE); k_eyes(276, HAPPY, (0, 0.002)); k_pose(276, 0.03, 0.27, -60, 18)
+    k_pose(292, 0.03, 0.27, -50, -6)
+    k_eyes(300, HAPPY, (0, 0.002)); k_eyes(308, OPEN)
+    # D: to the door, the jacket on, a word over the shoulder; Mochi droops, answers
+    k_cam(300, (0.6, -0.15, EYE - 0.4), (0.0, 0.6, 0.2))
+    k_cam(330, (0.5, 1.0, EYE), (-1.5, 1.5, EYE - 0.1))
+    k_cam(366, (-1.5, 1.45, EYE), (-2.5, 1.75, FLOOR + 1.35))           # the jacket on the hook
+    k_cam(384, (-1.9, 1.5, EYE - 0.08), (-2.5, 1.75, FLOOR + 1.2))
+    k_cam(396, (-1.85, 1.45, EYE), (-2.5, 1.2, EYE - 0.1))
+    k_cam(420, (-1.95, 1.25, EYE), (x, y, 0.1), 45)                    # turns back to the desk
+    k_cam(470, (-1.95, 1.25, EYE), (x, y, 0.1), 70)                    # a slow push in, as eyes focus
+    k_pose(330, 0.03, 0.27, -50, -6); k_pose(396, x, y, -194, -14)       # turns to watch the person go
+    k_eyes(396, OPEN); k_eyes(436, OPEN); k_eyes(446, (1, 0.95, 0.55), (0, -0.004))   # eyes droop
+    talk(470, 1.2, (1, 0.95, 0.55))
+    k_eyes(500, (1, 0.95, 0.55), (0, -0.004))
+    # E: the person comes back to the desk, grinning: the bat skin
+    k_cam(500, (-1.95, 1.25, EYE), (x, y, 0.1), 45)
+    k_cam(530, (-0.6, 1.2, EYE - 0.3), (x, y, 0.1), 35)
+    k_cam(566, (0.42, 0.62, 0.36), (x, y, 0.08), 38)                   # close, looking down at Mochi
+    k_pose(520, x, y, -194, -14); k_pose(560, x, y, 25, -16); k_eyes(540, OPEN); k_eyes(556, WIDE)
+    # F, G: the swap and the wings, as in their clips, from the person's eyes
+    OFF = 570; n = clip('swap', fresh=False); OFF = 570 + n + 2; m = clip('wings', fresh=False); OFF = 0
+    end = 570 + n + 2 + m
+    k_cam(end, (0.42, 0.62, 0.36), (x, y, 0.08), 38)
+    # H: out the door; at the doorway a last look; Mochi keeps watch; the door closes on it
+    k_cam(end + 20, (0.3, 0.9, EYE - 0.3), (-1.0, 1.0, 0.3), 30)
+    k_cam(end + 70, (-1.9, 0.95, EYE), (-2.6, 0.95, EYE - 0.1), 30)
+    k_cam(end + 92, (-2.35, 0.95, EYE), (x, y, 0.1), 40)                # turns at the doorway
+    k_pose(end, x, y, 25, -6); k_pose(end + 40, x, y, 166, -14); k_eyes(end + 40, OPEN)
+    LINES['mochi_keep_watch'] = end + 100
+    talk(end + 100, 1.0); k_eyes(end + 128, (1, 1, 0.45)); k_eyes(end + 142, (1, 1, 0.45)); k_eyes(end + 150, OPEN)
+    # the person switches the light off on the way out: the room goes dark, only Mochi's eyes stay lit
+    lamps = [o.data for o in bpy.data.objects if o.type == 'LIGHT']
+    bg = sc.world.node_tree.nodes['Background'].inputs[1]
+    win = bpy.data.materials['window'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength']
+    for f, g in ((end + 150, 1.0), (end + 154, 0.04)):
+        for d in lamps: d.energy = d.energy if g == 1.0 else d.energy * g; d.keyframe_insert('energy', frame=f)
+        bg.default_value = 0.6 * g; bg.keyframe_insert('default_value', frame=f)
+        win.default_value = 0.7 * g; win.keyframe_insert('default_value', frame=f)
+    k_eyes(end + 175, OPEN); k_eyes(end + 182, (1, 1, 0.45)); k_eyes(end + 190, OPEN)
+    # a light hand-held drift on where the person looks
+    for fc in tgt.animation_data.action.fcurves if hasattr(tgt.animation_data.action, 'fcurves') else []:
+        md = fc.modifiers.new('NOISE'); md.scale = 40; md.strength = 0.012
+    return end + 200
 
 
 if MODE == 'anim':
@@ -420,7 +535,7 @@ if MODE == 'anim':
     sc.eevee.use_raytracing = False; sc.eevee.use_shadows = True
     sc.render.fps = FPS
     for name in SHOTS:
-        n = clip(name); sc.frame_start, sc.frame_end = 0, n
+        n = film() if name == 'film' else clip(name); sc.frame_start, sc.frame_end = 0, n
         for o in (robot, head, *pupils):
             if o.animation_data and o.animation_data.action and hasattr(o.animation_data.action, 'fcurves'):
                 for fc in o.animation_data.action.fcurves:
