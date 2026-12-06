@@ -855,9 +855,17 @@ if MODE == 'anim':
 if MODE == 'realanim':   # the whole film with the real look: python keys.py -- OUT realanim film [SAMPLES]
     n = film(); go_real(int(args[3]) if len(args) > 3 else 128)
     sc.frame_start, sc.frame_end = 0, n; sc.render.fps = FPS
-    sc.render.filepath = str(OUT / 'film_real' / '####')
-    sc.render.use_overwrite = False; sc.render.use_placeholder = True   # rerun to resume a stopped render
-    bpy.ops.render.render(animation=True)
+    redo = os.environ.get('REDO_FRAMES', '')   # e.g. 291-383,122-198: re-render only these frames, overwriting
+    if redo:
+        for part in redo.split(','):
+            a, _, b = part.partition('-')
+            for f in range(int(a), int(b or a) + 1):
+                sc.frame_set(f); sc.render.filepath = str(OUT / 'film_real' / f'{f:04d}.png')
+                bpy.ops.render.render(write_still=True)
+    else:
+        sc.render.filepath = str(OUT / 'film_real' / '####')
+        sc.render.use_overwrite = False; sc.render.use_placeholder = True   # rerun to resume a stopped render
+        bpy.ops.render.render(animation=True)
 
 if MODE == 'real':
     film(); go_real(int(args[3]) if len(args) > 3 else 256)
