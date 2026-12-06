@@ -72,8 +72,8 @@ const PAINT = (() => {
     gato: {
       head: g => {
         if (g.z > 46 && g.x > 2 && Math.abs(g.y) > 18 && g.h > 1) return 0xf4a6b8;                          // inner ears
-        if (g.x > 0 && g.alon < 8 && g.lat > -31 && g.lat < -17 && g.h > 4) return 0xee8fa6;                   // nose
-        if (g.x > 0 && (ell(g, 24, -36, 15, 8) < 1 && g.h > 4.5 || g.lat < -40 && g.alon < 40)) return shade(0xfff1dc, g); // whisker pads, chin
+        if (g.x > 0 && g.alon < 8 && g.lat > -36 && g.lat < -25 && g.h > 11.3) return 0xee8fa6;                   // nose
+        if (g.x > 0 && (ell(g, 30, -34, 18, 6) < 1 && g.h > 11.3 || g.lat < -44 && g.alon < 40)) return shade(0xfff1dc, g); // whisker pads, chin
         return shade(0xf2a24c, g);
       },
       body: g => {

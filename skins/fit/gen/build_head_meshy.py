@@ -3,7 +3,9 @@ laid on our core. Meshy's large-scale shape (a fitted superellipsoid) is mapped 
 so every bump, ear, muzzle and socket keeps its form and size relative to the head; the face is turned so
 Meshy's eyes sit on our eye windows and its forehead ring on the camera. Then the core (plus wall) fills any
 place where Meshy goes inside, the lower half is held to the dome clearance, and the keep-outs are cut.
-Usage: build_head_meshy.py WORK RAW.stl OUTDIR   (env LOW_FRONT="lon,mm": more room on the lower front)"""
+Usage: build_head_meshy.py WORK RAW.stl OUTDIR   (env LOW_FRONT="lon,mm": more room on the lower front;
+EYE_HOLE=1 for a head whose eyes are holes: the face is only moved, not stretched, and each hole alone is
+moved and resized onto its screen window, so the muzzle, cheeks and whiskers keep Meshy's shape and size)"""
 import sys, os, numpy as np, trimesh, manifold3d as mf
 SP, RAW, OUT = sys.argv[1], sys.argv[2], sys.argv[3]; sys.path.insert(0, f'{SP}/skin')
 from radial import *
@@ -44,6 +46,25 @@ ring_lat = (lat[win] * wgt).sum() / max(wgt.sum(), 1e-9)
 cam = np.array([44.0, 0, 136.0]) - [HEAD['cx'], 0, HEAD['cz']]
 cam_lat = np.degrees(np.arctan2(cam[2], np.hypot(cam[0], cam[1])))
 SX, DLAT = EYE_OURS[0] / eye[0], EYE_OURS[1] - eye[1]
+HOLES = []
+if os.environ.get('EYE_HOLE'):
+    from scipy.ndimage import label
+    # our window (EYE_Y 22, EYE_Z 111, d 33) seen from the head centre, on the skin surface
+    def ang(y, z):
+        a_, b_, c_ = HEAD['a'] + 1.9, HEAD['b'] + 1.9, HEAD['ctop'] + 1.9; zz = z - HEAD['cz']
+        x = a_ * (1 - abs(y / b_) ** E - abs(zz / c_) ** E) ** (1 / E)
+        return np.degrees(np.arctan2(y, x)), np.degrees(np.arctan2(zz, np.hypot(x, y)))
+    wl = [ang(22 - 16.5, 111)[0], ang(22 + 16.5, 111)[0]]; wt = [ang(22, 111 - 16.5)[1], ang(22, 111 + 16.5)[1]]
+    win_c, win_h = (np.mean(wl), np.mean(wt)), ((wl[1] - wl[0]) / 2, (wt[1] - wt[0]) / 2)
+    lab, _ = label((q < 0.85) & (np.abs(lon) < 70) & (lat > -45) & (lat < 40))
+    for s_, (elon, elat) in zip((1, -1), eyes):
+        i0, j0 = np.argmin(np.abs(lat[:, 0] - elat)), np.argmin(np.abs(lon[0] - s_ * elon))
+        m = lab == lab[i0, j0]; assert lab[i0, j0] > 0 and m.sum() < 0.05 * m.size, 'no eye hole found'
+        hc = ((lon[m].min() + lon[m].max()) / 2, (lat[m].min() + lat[m].max()) / 2)
+        hh = ((lon[m].max() - lon[m].min()) / 2, (lat[m].max() - lat[m].min()) / 2)
+        HOLES.append((hc, hh, (s_ * win_c[0], win_c[1]), (win_h[0] / hh[0], win_h[1] / hh[1])))
+        print('eye hole', np.round(hc, 1), 'half', np.round(hh, 1), '-> window', np.round((s_ * win_c[0], win_c[1]), 1), 'half', np.round(win_h, 1))
+    SX, DLAT = 1.0, win_c[1] - np.mean([h[0][1] for h in HOLES])
 print('fit', p.round(3), 'eyes at lon %.1f lat %.1f' % tuple(eye), 'ring lat %.1f -> cam %.1f' % (ring_lat, cam_lat))
 
 def remap(dirs):
@@ -52,6 +73,10 @@ def remap(dirs):
     e = (lo_ / 85) ** 2 + ((la + 5) / 55) ** 2
     w = np.clip((1 - e) / 0.4, 0, 1); w = w * w * (3 - 2 * w)
     lo2 = lo_ * (1 + (SX - 1) * w); la2 = la + DLAT * w
+    for hc, hh, tc, sc in HOLES:                                       # each eye hole onto its window
+        x, y = lo_ - hc[0], la - hc[1]; t = np.hypot(x / hh[0], y / hh[1])
+        b = np.clip((1.9 - t) / 0.75, 0, 1); b = b * b * (3 - 2 * b)
+        lo2 = lo2 + b * (tc[0] - hc[0] + x * (sc[0] - 1)); la2 = la2 + b * (tc[1] - hc[1] - DLAT + y * (sc[1] - 1))
     dr = np.hypot(lo_, la - ring_lat); wr = np.exp(-(dr / 9) ** 2)       # the ring (and what is round it) onto the camera
     la2 = la2 + (cam_lat - (ring_lat + DLAT)) * wr
     la2, lo2 = np.radians(np.clip(la2, -89.9, 89.9)), np.radians(lo2)
@@ -79,6 +104,12 @@ if LF:
     flon, fmm = map(float, LF.split(','))
     w = np.clip((flon - np.abs(lon)) / 10, 0, 1)
     lim = np.where(C[2] + rc_out * d[..., 2] < LOW_Z, lim * (1 - w) + superellipsoid_r(d, HEAD['a'], HEAD['b'], HEAD['ctop'], HEAD['cbot'], E, fmm) * w, lim)
+LS = float(os.environ.get('LOW_SMOOTH', 0))                   # mm over which the limit eases off above LOW_Z (no ledge)
+if LS:
+    zs = C[2] + rc_out * d[..., 2]
+    lo_lim = np.where(zs < LOW_Z, lim, superellipsoid_r(d, HEAD['a'], HEAD['b'], HEAD['ctop'], HEAD['cbot'], E, LOW_MAX))
+    if LF: lo_lim = lo_lim * (1 - w) + superellipsoid_r(d, HEAD['a'], HEAD['b'], HEAD['ctop'], HEAD['cbot'], E, fmm) * w
+    lim = np.minimum(lim, lo_lim + 60 * np.clip((zs - LOW_Z) / LS, 0, 1) ** 2)
 rn = rad * k
 L_ = at(lim, nd); SOFT = 1.5                                  # squash, not cut, what stands out past the limit
 rn = L_ - SOFT * np.logaddexp(0, (L_ - rn) / SOFT) + SOFT * np.log(2) * 0

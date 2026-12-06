@@ -4,14 +4,17 @@ the wall) over that superellipsoid, so paws, tail and collar keep their proporti
 are spread over what the cover shows (from the dome split up), so the paws at Meshy's floor end up on the
 cover's lower edge. What stands out more than OUT_MAX mm is squashed (not cut); the core, wheel wells, neck
 opening and everything the head skin sweeps while tilting are cut away.
-Usage: build_body_meshy.py WORK RAW.stl head_outer.stl OUTDIR   (env LMIN, default -45; OUT_MAX, default 14)"""
+Usage: build_body_meshy.py WORK RAW.stl head_outer.stl OUTDIR   (env LMIN, default -45; OUT_MAX, default 14;
+FULL=1: the cover reaches down the tub to base_openings.Z_BOTTOM instead of starting at the dome split)"""
 import sys, os, numpy as np, trimesh, manifold3d as mf
 SP, RAW, HO, OUT = sys.argv[1:5]; sys.path.insert(0, f'{SP}/skin')
 from radial import *
 from scipy.ndimage import map_coordinates
 from scipy.optimize import least_squares
 BASE = dict(cx=2.0, cz=32.0, a=55.4, b=39.57, ctop=31.66, cbot=39.57); E = 2.5
-WALL, GAP, Z0 = 1.6, 0.3, 40.0
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import base_openings
+FULL = bool(os.environ.get('FULL'))
+WALL, GAP, Z0 = 1.6, 0.3, base_openings.Z_BOTTOM if FULL else 40.0
 PIVOT = np.array([0.0, 0, 116.0]); TILT = (-9, 36)
 LMIN, OUT_MAX = float(os.environ.get('LMIN', -45)), float(os.environ.get('OUT_MAX', 14))
 def M(t):
@@ -42,7 +45,7 @@ la = np.degrees(np.arcsin(np.clip(dirs[:, 2], -1, 1))); lo_ = np.degrees(np.arct
 def se_ours(dd, g): return superellipsoid_r(dd, BASE['a'], BASE['b'], BASE['ctop'], BASE['cbot'], E, g)
 lon_s = np.radians(np.arange(0, 360, 1.0)); edge = []
 for L in lon_s:
-    ls = np.radians(np.linspace(-30, 60, 901)); dd = np.stack([np.cos(ls) * np.cos(L), np.cos(ls) * np.sin(L), np.sin(ls)], -1)
+    ls = np.radians(np.linspace(-80, 60, 1401)); dd = np.stack([np.cos(ls) * np.cos(L), np.cos(ls) * np.sin(L), np.sin(ls)], -1)
     z = C[2] + se_ours(dd, GAP + WALL) * dd[:, 2]; edge.append(np.degrees(ls[np.argmax(z >= Z0)]))
 edge = np.array(edge); ed = np.interp(lo_ % 360, np.r_[np.degrees(lon_s), 360], np.r_[edge, edge[0]])
 # Meshy's opening edge (per longitude, the lowest latitude where a ray from the middle escapes) goes onto the
@@ -83,6 +86,7 @@ for t in np.arange(TILT[0], TILT[1] + 0.1, 3.0):
     h = H.translate(-PIVOT).rotate([0, -t, 0]).translate(PIVOT); sweep = h if sweep is None else sweep + h
 keep = mf.Manifold.cube([400, 400, 300]).translate([-200, -200, Z0])
 sk = ((Bm + M(shell)) ^ keep) - M(f'{SP}/skin/ko/base_out_03.stl') - M(f'{SP}/skin/ko/wells.stl') - M(f'{SP}/skin/ko/body_neck.stl') - sweep
+if FULL: sk = sk - base_openings.openings()
 skin = T(sk); parts = skin.split(only_watertight=False); skin = trimesh.util.concatenate([c for c in parts if len(c.faces) >= 200])
 skin.export(f'{OUT}/body_skin.stl')
 print('body skin', round(skin.volume / 1000, 1), 'cm3; bounds', skin.bounds.round(1).tolist(), 'watertight', skin.is_watertight, 'parts', len(skin.split(only_watertight=False)))
