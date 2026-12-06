@@ -162,14 +162,127 @@ door_pivot = empty('door_pivot', (-2.52, 0.53, FLOOR))
 d = box('door', (0, 0.42, 1.0), (0.04, 0.84, 2.0), door_m, 0.004); d.parent = door_pivot
 k = cyl('knob', (0.04, 0.76, 0.98), 0.025, 0.05, mat('brass', (0.8, 0.6, 0.25), 0.25, metal=1), rot=(0, math.pi / 2, 0)); k.parent = door_pivot
 # coat hook with a jacket next to the door
-cyl('hook', (-2.55, 1.75, FLOOR + 1.7), 0.012, 0.08, mat('steel2', (0.15, 0.15, 0.15), 0.3, metal=0.8), rot=(0, math.pi / 2, 0))
-jk = mat('jacket', (0.12, 0.22, 0.38), 0.85)
+cyl('hook', (-2.535, 1.75, FLOOR + 1.695), 0.007, 0.08, mat('steel2', (0.15, 0.15, 0.15), 0.3, metal=0.8), rot=(0, math.pi / 2, 0))
+cyl('hook_plate', (-2.573, 1.75, FLOOR + 1.695), 0.022, 0.006, bpy.data.materials['steel2'], rot=(0, math.pi / 2, 0))
 _before_jacket = set(bpy.data.objects)
-box('jacket', (-2.5, 1.75, FLOOR + 1.32), (0.12, 0.4, 0.62), jk, 0.05)                 # body, hanging from the hook
-box('collar', (-2.5, 1.75, FLOOR + 1.64), (0.13, 0.22, 0.08), jk, 0.03)
-for dy in (-0.23, 0.23):                                                                # sleeves down the sides
-    cyl('sleeve', (-2.49, 1.75 + dy, FLOOR + 1.3), 0.055, 0.58, jk, rot=(0, 0, 0))
-box('zip', (-2.437, 1.75, FLOOR + 1.3), (0.004, 0.012, 0.58), mat('zip', (0.7, 0.7, 0.7), 0.3, metal=1))
+
+
+def leather_mat():
+    m = bpy.data.materials.new('leather'); m.use_nodes = True; nt = m.node_tree
+    b = nt.nodes['Principled BSDF']
+    tc = nt.nodes.new('ShaderNodeTexCoord')
+    def noise(scale, detail=4.0):
+        n = nt.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = scale
+        n.inputs['Detail'].default_value = detail; nt.links.new(tc.outputs['Object'], n.inputs['Vector']); return n
+    tone = noise(6); ramp = nt.nodes.new('ShaderNodeValToRGB')        # worn, uneven brown
+    ramp.color_ramp.elements[0].color = (0.004, 0.0025, 0.002, 1); ramp.color_ramp.elements[1].color = (0.022, 0.012, 0.007, 1)
+    nt.links.new(tone.outputs['Fac'], ramp.inputs['Fac']); nt.links.new(ramp.outputs['Color'], b.inputs['Base Color'])
+    rough = nt.nodes.new('ShaderNodeMapRange'); rough.inputs['To Min'].default_value = 0.32; rough.inputs['To Max'].default_value = 0.6
+    nt.links.new(noise(14).outputs['Fac'], rough.inputs['Value']); nt.links.new(rough.outputs['Result'], b.inputs['Roughness'])
+    b.inputs['Coat Weight'].default_value = 0.0; b.inputs['Specular IOR Level'].default_value = 0.3
+    bump = nt.nodes.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = 0.25; bump.inputs['Distance'].default_value = 0.0004
+    nt.links.new(noise(900, 2).outputs['Fac'], bump.inputs['Height'])  # pebbled grain
+    nt.links.new(bump.outputs['Normal'], b.inputs['Normal'])
+    return m
+
+
+def hanging_jacket(origin):
+    """A leather jacket hung by its collar loop on the hook: the collar peaks at the hook, the shoulders
+    slope down, the body falls flat against the wall with folds that radiate from the hook and straighten
+    lower down, the sleeves hang in front of the sides, bunched at the elbow."""
+    import bmesh
+    lm = leather_mat(); zipm = mat('zip', (0.22, 0.2, 0.17), 0.35, metal=1)
+    L, NT, NS = 0.66, 44, 64
+
+    def ztop(t): return -0.19 * abs(t) ** 1.35
+
+    def front_x(t, s):
+        """Distance of the front panel from the wall."""
+        sm = min(1.0, s / 0.25); sm = sm * sm * (3 - 2 * sm)
+        xb = 0.045 * (1 - s) ** 1.5 + 0.01
+        d = (0.008 + 0.045 * sm) * math.sqrt(max(0.0, 1 - t * t))
+        d -= 0.006 * math.exp(-(t / 0.035) ** 2) * sm                              # the zipped front
+        d -= 0.0025 * math.exp(-((s - 0.27) / 0.012) ** 2) * sm                     # yoke seam
+        d += 0.004 * math.exp(-((s - 0.95) / 0.04) ** 2) - 0.003 * math.exp(-((s - 0.9) / 0.008) ** 2)   # waistband
+        y = t * (0.2 + 0.03 * s); z = ztop(t) * (1 - s) - L * s
+        phi = math.atan2(y, -(z - 0.02))                                            # folds radiate from the hook
+        fold = 0.009 * math.sin(phi * 9 + 0.8) * (1 - s) ** 1.2 + \
+               (0.006 * math.sin(y * 31 + 2 * math.sin(z * 5)) + 0.004 * math.sin(y * 67 + z * 9)) * s
+        return xb + max(0.0, d + fold * math.sqrt(max(0.0, 1 - t * t)) * sm)
+
+    def body_pt(t, s, front):
+        y = t * (0.2 + 0.03 * s)
+        z = ztop(t) * (1 - s) - L * s + 0.01 * math.sin(t * 6 + 1) * s ** 4
+        return (front_x(t, s) if front else 0.045 * (1 - s) ** 1.5 + 0.01, y, z)
+
+    def mesh_obj(name, verts, faces, m, thick=0.003, sub=2):
+        me = bpy.data.meshes.new(name); me.from_pydata(verts, [], faces); me.update()
+        o = bpy.data.objects.new(name, me); sc.collection.objects.link(o); o.location = origin
+        o.data.materials.append(m)
+        bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
+        for f in me.polygons: f.use_smooth = True
+        if sub: sd = o.modifiers.new('sub', 'SUBSURF'); sd.levels = sd.render_levels = sub
+        if thick: so = o.modifiers.new('thick', 'SOLIDIFY'); so.thickness = thick
+        return o
+
+    def grid(fn, nu, nv, closed_u=False):
+        verts = [fn(i, j) for j in range(nv + 1) for i in range(nu + (0 if closed_u else 1))]
+        w = nu if closed_u else nu + 1; faces = []
+        for j in range(nv):
+            for i in range(nu):
+                i2 = (i + 1) % w if closed_u else i + 1
+                faces.append([j * w + i, j * w + i2, (j + 1) * w + i2, (j + 1) * w + i])
+        return verts, faces
+
+    vf, ff = grid(lambda i, j: body_pt(-1 + 2 * i / NT, j / NS, True), NT, NS)
+    vb, fb = grid(lambda i, j: body_pt(-1 + 2 * i / NT, j / NS, False), NT, NS)
+    mesh_obj('jacket_body', vf + vb, ff + [[v + len(vf) for v in f[::-1]] for f in fb], lm)
+
+    # collar: a strip folded down over the shoulders, opening into a V at the front
+    def collar(i, j):
+        t = -0.7 + 1.4 * i / 30; k = j / 4
+        w = 0.045 + 0.03 * math.exp(-(t / 0.12) ** 2)
+        s_ = min(0.24, (w * k) / L * 1.6)
+        p = body_pt(t, s_, True)
+        return (p[0] + 0.006 + 0.004 * math.sin(math.pi * k), p[1] + 0.01 * k * math.copysign(1, t) * math.exp(-(t / 0.12) ** 2), p[2] + 0.006 - 0.0 * k)
+    v, f = grid(collar, 30, 4); mesh_obj('jacket_collar', v, f, lm, thick=0.004)
+
+    # sleeves: tucked under the shoulder, hanging forward of the sides, irregular bunching
+    for sg in (-1, 1):
+        R, N = 20, 40
+        def sleeve(i, j):
+            s_ = j / N; a = 2 * math.pi * i / R
+            cy = sg * (0.185 - 0.025 * s_); cz = -0.2 - 0.47 * s_
+            cx = 0.035 + 0.04 * math.sin(math.pi * 0.8 * s_) + 0.012 * s_
+            r = (0.041 - 0.01 * s_ + 0.0045 * math.sin(s_ * 23 + sg) * math.exp(-((s_ - 0.5) / 0.2) ** 2)
+                 + 0.003 * math.sin(s_ * 51 + 2 * sg) * s_ + 0.002 * math.exp(-((s_ - 0.96) / 0.025) ** 2))
+            r *= 0.6 + 0.4 * min(1.0, s_ / 0.08)                                    # closes up under the shoulder
+            return (cx + 0.6 * r * math.cos(a), cy + r * math.sin(a), cz + 0.004 * math.sin(a * 2 + s_ * 11))
+        v, f = grid(sleeve, R, N, closed_u=True)
+        mesh_obj(f'jacket_sleeve{sg}', v, f, lm)
+
+    # zip down the front, two slanted pocket zips, the pull, and the hanging loop over the hook
+    def strip(name, pts, w):
+        verts, faces = [], []
+        for k, (x, y, z) in enumerate(pts):
+            verts += [(x, y - w, z), (x, y + w, z)] if name != 'pz' else [(x, y, z - w), (x, y, z + w)]
+            if k: faces.append([2 * k - 2, 2 * k - 1, 2 * k + 1, 2 * k])
+        return mesh_obj('jacket_zip', verts, faces, zipm, thick=0.0025, sub=0)
+    strip('fz', [(front_x(0, s_) + 0.0015, 0.0, ztop(0) * (1 - s_) - L * s_) for s_ in [0.07 + 0.86 * k / 60 for k in range(61)]], 0.003)
+    for sg in (-1, 1):
+        pts = []
+        for k in range(13):
+            t = sg * (0.42 + 0.14 * k / 12); s_ = 0.66 - 0.1 * k / 12
+            x, y, z = body_pt(t, s_, True); pts.append((x + 0.0015, y, z))
+        strip('pz', pts, 0.002)
+    box('zip_pull', (origin[0] + front_x(0, 0.12) + 0.004, origin[1] + 0.004, origin[2] - L * 0.12 - 0.012), (0.003, 0.009, 0.026), zipm)
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.011, minor_radius=0.002, location=(origin[0] + 0.04, origin[1], origin[2] + 0.006),
+                                     rotation=(0, math.pi / 2, 0))
+    bpy.context.active_object.data.materials.append(lm)
+
+
+hanging_jacket((-2.575, 1.75, FLOOR + 1.683))
 jacket = list(set(bpy.data.objects) - _before_jacket)
 # sofa with cushions on the right of the room
 sofa = mat('sofa', (0.55, 0.6, 0.52), 0.9)
@@ -539,7 +652,7 @@ REAL = {   # material name: (texture slot, metres covered by one texture tile, t
     'wood': ('desk', 1.2, None), 'floorwood': ('floor', 2.0, None), 'wall': ('wall', 1.0, (0.95, 0.9, 0.82)),
     'sofa': ('fabric', 0.6, (0.55, 0.62, 0.52)), 'cush1': ('fabric', 0.4, (0.9, 0.55, 0.25)),
     'cush2': ('fabric', 0.4, (0.3, 0.45, 0.65)), 'shelf': ('desk', 1.0, (0.7, 0.55, 0.4)),
-    'jacket': ('fabric', 0.4, (0.15, 0.25, 0.42)), 'notebook': ('fabric', 0.3, (0.35, 0.45, 0.65))}
+    'notebook': ('fabric', 0.3, (0.35, 0.45, 0.65))}
 
 
 def pbr(m, slot, tile, tint):
