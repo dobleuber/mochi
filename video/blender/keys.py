@@ -2,8 +2,8 @@
 python keys.py -- OUT_DIR stills [SHOTS]   renders the start frame of each shot (1280x720 PNG)
 (or blender -b --python video/blender/keys.py -- ...). Robot frame from the CAD: metres, +X forward,
 Z up, head tilts about Y at (0, 0, 0.116). The desk top is z = 0; the room behind the desk is -X."""
-import bpy, sys, math, pathlib
-from mathutils import Vector
+import bpy, sys, math, pathlib, os
+from mathutils import Vector, Matrix
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
@@ -306,10 +306,72 @@ def jacket_model(path, top, height=0.66, rot_deg=90.0):
         for m in o.data.materials:
             b = m.node_tree.nodes.get('Principled BSDF') if m and m.node_tree else None
             if b: b.inputs['Metallic'].default_value = 0
+    if os.environ.get('JACKET_DROP'): drop_sleeves(objs, top, height)
     return objs
 
 
-import os
+def drop_sleeves(objs, top, height):
+    """A model made worn (T or A pose) hung on a hook: its sleeves swing down to the sides from the shoulder
+    seams and rest a little in front of the body, and the shoulders sag. Works in world space on baked meshes."""
+    bpy.context.view_layer.update()
+    for o in objs:                                   # bake the placement into the meshes
+        o.data = o.data.copy(); mw = o.matrix_world.copy(); o.parent = None
+        o.data.transform(mw); o.matrix_world = Matrix()
+    vs = [v for o in objs for v in o.data.vertices]
+    zs = [v.co.z for v in vs]; zlo, zhi = min(zs), max(zs); H = zhi - zlo
+    y0 = top[1]
+    hem = [abs(v.co.y - y0) for v in vs if v.co.z < zlo + 0.08 * H]
+    ys = max(hem) * 0.92                              # the shoulder seam sits about over the hem's side
+    zsh = zhi - 0.17 * H
+    for side in (-1, 1):
+        arm = [v.co for v in vs if (v.co.y - y0) * side > ys + 0.02]
+        if not arm: continue
+        tip = max(arm, key=lambda c: (c.y - y0) * side)
+        dy, dz = (tip.y - (y0 + side * ys)), tip.z - zsh
+        cur = math.atan2(dz, dy * side)               # angle of the arm below the horizontal (negative = down)
+        want = -math.radians(84)                      # hanging almost straight down
+        rot = want - cur
+        for o in objs:
+            for v in o.data.vertices:
+                u = (v.co.y - y0) * side - ys
+                if u <= 0: continue
+                w = min(1.0, u / 0.05); w = w * w * (3 - 2 * w)
+                a = rot * w * side
+                py, pz = v.co.y - (y0 + side * ys), v.co.z - zsh
+                ca, sa = math.cos(a), math.sin(a)
+                v.co.y = y0 + side * ys + ca * py - sa * pz
+                v.co.z = zsh + sa * py + ca * pz
+                v.co.x += 0.03 * w                      # in front of the body, not through it
+    for o in objs:                                   # shoulders sag away from the hook
+        for v in o.data.vertices:
+            d = abs(v.co.y - y0)
+            if v.co.z > zsh - 0.05 * H: v.co.z -= 0.25 * max(0.0, d - 0.03) * min(1.0, (v.co.z - (zsh - 0.05 * H)) / (0.2 * H))
+    # empty, it hangs flat against the wall; then back to its length, top at the hook
+    xs = [v.co.x for v in vs]; xw = min(xs)
+    zs = [v.co.z for v in vs]; k = height / (max(zs) - min(zs)); zt = max(zs)
+    for v in vs:
+        v.co.x = xw + (v.co.x - xw) * 0.55 * k
+        v.co.y = y0 + (v.co.y - y0) * k
+        v.co.z = top[2] + (v.co.z - zt) * k
+    for o in objs:
+        o.data.update()
+        for m in o.data.materials:                   # worn leather, not lacquer
+            b = m.node_tree.nodes.get('Principled BSDF') if m and m.node_tree else None
+            if b and not b.inputs['Roughness'].is_linked: b.inputs['Roughness'].default_value = max(0.3, b.inputs['Roughness'].default_value)
+            elif b:
+                mr = m.node_tree.nodes.new('ShaderNodeMapRange'); mr.inputs['To Min'].default_value = 0.3
+                src = b.inputs['Roughness'].links[0].from_socket
+                m.node_tree.links.new(src, mr.inputs['Value']); m.node_tree.links.new(mr.outputs['Result'], b.inputs['Roughness'])
+            if b and os.environ.get('JACKET_TINT'):          # e.g. JACKET_TINT=0.32,0.19,0.11 for brown leather
+                nt = m.node_tree; mix = nt.nodes.new('ShaderNodeMix'); mix.data_type = 'RGBA'; mix.blend_type = 'MULTIPLY'
+                mix.inputs['Factor'].default_value = 1.0
+                mix.inputs[7].default_value = (*[float(c) for c in os.environ['JACKET_TINT'].split(',')], 1)
+                if b.inputs['Base Color'].is_linked:
+                    nt.links.new(b.inputs['Base Color'].links[0].from_socket, mix.inputs[6])
+                else: mix.inputs[6].default_value = b.inputs['Base Color'].default_value
+                nt.links.new(mix.outputs[2], b.inputs['Base Color'])
+
+
 _jk = os.environ.get('JACKET', '')          # e.g. JACKET=video/blender/props/jacket_meshy.glb; empty: drawn jacket
 if _jk:
     jacket_model(ROOT / _jk, (-2.575, 1.75, FLOOR + 1.69), float(os.environ.get('JACKET_H', '0.66')),
