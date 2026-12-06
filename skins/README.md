@@ -146,14 +146,16 @@ and floppy ears as streaky walls, a goggle round the eyes, flat cheeks). These t
   each hole alone is moved and resized onto its screen window (33 mm), so the eyes are the screens' size and the
   muzzle, whisker pads and nose keep Meshy's shape. `LOW_SMOOTH=14` eases the lower-half limit over 14 mm instead of
   a step at z 100 (no ledge on the cheeks). Cat: `EYE_HOLE=1 LOW_FRONT=50,30 LOW_SMOOTH=14`; dog as before.
-- `build_body_meshy.py WORK RAW.stl head_outer.stl OUT`: the same for the body. With `FULL=1` the cover reaches down
-  the tub to z 10 (2 mm over the floor), and Meshy's latitudes from `LMIN` (both `-60`, Meshy's floor) to its
-  opening are spread over all of it, so the paws sit low on the front as in Meshy; its opening edge goes onto ours
-  (collar). It may stand out 14 mm low, 5 mm at the top; `LIP_MAX=2.6` (cat) keeps the lip round the opening low.
-  Over each wheel the cover grows a fender (`base_openings.wheel_pods`), hollowed by the wheel's space (tire radius
-  plus 3 mm, |y| 33 to 43.5), so the wheel is covered and still meets the floor below the cover's edge. The cover is
-  also cut by `base_openings.py` (the VL53L0X field of view, 25 deg plus 2, and the power switch at the back). The TCRT windows and the casters are in the floor, which no cover reaches. The tails
-  sit where the head passes when it tilts, so they end up flat.
+- `build_body_affine.py WORK RAW.stl head_outer.stl OUT`: the body is Meshy's body as it is, only scaled (no
+  warping), turned so the side its opening leans to is the front. It is scaled along x, y and z so its bottom sits at
+  z 10 (2 mm over the floor, so the paws are on the ground), its top at z 66, and it holds the base grown by the wall
+  and the wheels with their room inside: cat `SX=70 SY=76 DX=-3` (mm per Meshy unit, almost uniform, 133 x 113 mm);
+  the dog is narrower than our base, so it is widened: `SX=70 SY=91 DX=3 COLLAR=1`. `COLLAR=1` adds a round collar
+  round the neck saddle, up to its top, so the saddle does not show. The core plus the wall fills Meshy's cup; the
+  wheel space, the neck opening, `base_openings.py` (VL53L0X field of view, power switch) and what the head sweeps
+  are cut away. The tails stay whole (the head never comes that low behind).
+  An earlier try, `build_body_meshy.py` (Meshy's latitudes spread over our dome), turned the bodies sideways and
+  put the paws on a ledge half way up; it is kept for reference only.
 - `neck_clear.py`, then `split_gen.py ... cap` (dog with `EARS=48,95,-20,40`: the floppy ears hang below the cap seam
   and go whole with the cap, which still lifts straight up), `dimples.py`. Caps print as they sit, masks face up,
   napes back up; the full chest and back print standing on their open bottom edge.
@@ -163,8 +165,8 @@ and floppy ears as streaky walls, a goggle round the eyes, flat cheeks). These t
 | Cap (with the ears) | 37 g | 48 g |
 | Mask | 36 g | 25 g |
 | Nape | 18 g | 18 g |
-| Body chest | 20 g | 22 g |
-| Body back | 23 g | 23 g |
+| Body chest | 30 g | 40 g |
+| Body back | 36 g | 36 g |
 
 No overlaps at any tilt (-8 to 35 deg) against base, neck and body skin; both screws covered. The chest and back
 slide off forward and back past the wheels (touching only in the first 2 mm, at the detents, as before); nothing

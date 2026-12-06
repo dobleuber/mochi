@@ -52,11 +52,11 @@
   "slide_hits_mm": []
  },
  "pecho": {
-  "g_printed": 21.8,
+  "g_printed": 39.5,
   "size_mm": [
-   63.6,
-   99.9,
-   52.8
+   69.3,
+   112.1,
+   58.0
   ],
   "parts": 1,
   "watertight": true,
@@ -71,11 +71,11 @@
   ]
  },
  "espalda": {
-  "g_printed": 22.8,
+  "g_printed": 35.8,
   "size_mm": [
-   60.2,
-   99.7,
-   56.6
+   63.5,
+   112.0,
+   58.0
   ],
   "parts": 1,
   "watertight": true,
