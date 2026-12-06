@@ -8,8 +8,8 @@ import subprocess, sys, pathlib, tempfile
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 K = ROOT / 'media' / 'video' / 'keys'
 OUT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else '/tmp/keys_intro.mp4')
-FILM = K / (sys.argv[2] if len(sys.argv) > 2 else 'film.mp4')
-SUBS = '--subs' in sys.argv                     # off by default: the owner does not want subtitles   # film_real.mp4 for the Cycles render
+FILM = K / (sys.argv[2] if len(sys.argv) > 2 else 'film.mp4')   # film_real.mp4 for the Cycles render
+SUBS = '--subs' in sys.argv                     # off by default: the owner does not want subtitles
 FPS, INSERT, POV_S, TITLE_S = 24, 150, 0.0, 4.0   # POV_S 0: no cut to Mochi's camera (it would show the person)
 FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 
