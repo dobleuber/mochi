@@ -1,7 +1,8 @@
 """Carry a finished body cover (chest + back, robot frame) down the base tub to the floor, for the skins fitted
 before the covers did (their raw Meshy bodies were mapped onto the dome only). The skirt follows the base grown by
 the wall; at the top it starts as thick as the cover's lower edge, so the two meet without a ledge, and eases to
-the plain wall by z 26. Cut by the core, the wheel wells and base_openings (VL53 field of view, power switch).
+the plain wall by z 26. Fenders (base_openings.wheel_pods) cover the wheels, hollowed by the wheel space; cut by the core and
+base_openings (VL53 field of view, power switch).
 Usage: full_skirt.py WORK CHEST.stl BACK.stl OUT_CHEST.stl OUT_BACK.stl"""
 import sys, os, numpy as np, trimesh, manifold3d as mf
 SP, CH, BK, OCH, OBK = sys.argv[1:6]; sys.path.insert(0, f'{SP}/skin')
@@ -40,7 +41,8 @@ s = np.clip((z - Z_EASE) / (Z_TOP - Z_EASE), 0, 1); s = s * s * (3 - 2 * s)
 r_out = se(d, GAP + WALL) + ex * s
 outer = grid_mesh(C + r_out[..., None] * d, C + [0, 0, -r_out.min()], C + [0, 0, r_out[-1].mean()])
 slab = mf.Manifold.cube([400, 400, Z_TOP + 0.4 - base_openings.Z_BOTTOM]).translate([-200, -200, base_openings.Z_BOTTOM])
-sk = (M(outer) ^ slab) - M(f'{SP}/skin/ko/base_out_03.stl') - M(f'{SP}/skin/ko/wells.stl') - base_openings.openings()
+low = mf.Manifold.cube([400, 400, 300]).translate([-200, -200, base_openings.Z_BOTTOM])
+sk = ((M(outer) ^ slab) + (base_openings.wheel_pods() ^ low)) - M(f'{SP}/skin/ko/base_out_03.stl') - base_openings.wheel_space() - base_openings.openings()
 front = mf.Manifold.cube([400, 400, 400]).translate([0, -200, -50]); back = mf.Manifold.cube([400, 400, 400]).translate([-400, -200, -50])
 for src, dst, half in ((CH, OCH, front), (BK, OBK, back)):
     t = T(M(src) + (sk ^ half)); t.export(dst)

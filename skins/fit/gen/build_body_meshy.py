@@ -5,7 +5,8 @@ are spread over what the cover shows (from the dome split up), so the paws at Me
 cover's lower edge. What stands out more than OUT_MAX mm is squashed (not cut); the core, wheel wells, neck
 opening and everything the head skin sweeps while tilting are cut away.
 Usage: build_body_meshy.py WORK RAW.stl head_outer.stl OUTDIR   (env LMIN, default -45; OUT_MAX, default 14;
-FULL=1: the cover reaches down the tub to base_openings.Z_BOTTOM instead of starting at the dome split)"""
+FULL=1: the cover reaches down the tub to base_openings.Z_BOTTOM, with fenders over the wheels, instead of
+starting at the dome split)"""
 import sys, os, numpy as np, trimesh, manifold3d as mf
 SP, RAW, HO, OUT = sys.argv[1:5]; sys.path.insert(0, f'{SP}/skin')
 from radial import *
@@ -85,8 +86,10 @@ H = M(hs); sweep = None
 for t in np.arange(TILT[0], TILT[1] + 0.1, 3.0):
     h = H.translate(-PIVOT).rotate([0, -t, 0]).translate(PIVOT); sweep = h if sweep is None else sweep + h
 keep = mf.Manifold.cube([400, 400, 300]).translate([-200, -200, Z0])
-sk = ((Bm + M(shell)) ^ keep) - M(f'{SP}/skin/ko/base_out_03.stl') - M(f'{SP}/skin/ko/wells.stl') - M(f'{SP}/skin/ko/body_neck.stl') - sweep
-if FULL: sk = sk - base_openings.openings()
+if FULL:      # down to the floor, with fenders over the wheels
+    sk = ((Bm + M(shell) + base_openings.wheel_pods()) ^ keep) - M(f'{SP}/skin/ko/base_out_03.stl') - base_openings.wheel_space() - M(f'{SP}/skin/ko/body_neck.stl') - sweep - base_openings.openings()
+else:
+    sk = ((Bm + M(shell)) ^ keep) - M(f'{SP}/skin/ko/base_out_03.stl') - M(f'{SP}/skin/ko/wells.stl') - M(f'{SP}/skin/ko/body_neck.stl') - sweep
 skin = T(sk); parts = skin.split(only_watertight=False); skin = trimesh.util.concatenate([c for c in parts if len(c.faces) >= 200])
 skin.export(f'{OUT}/body_skin.stl')
 print('body skin', round(skin.volume / 1000, 1), 'cm3; bounds', skin.bounds.round(1).tolist(), 'watertight', skin.is_watertight, 'parts', len(skin.split(only_watertight=False)))

@@ -52,10 +52,10 @@
   "slide_hits_mm": []
  },
  "pecho": {
-  "g_printed": 14.9,
+  "g_printed": 20.4,
   "size_mm": [
    66.3,
-   90.7,
+   95.9,
    50.9
   ],
   "parts": 1,
@@ -71,10 +71,10 @@
   ]
  },
  "espalda": {
-  "g_printed": 17.5,
+  "g_printed": 23.0,
   "size_mm": [
-   64.3,
-   90.3,
+   64.1,
+   95.9,
    54.4
   ],
   "parts": 1,

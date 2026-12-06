@@ -150,8 +150,9 @@ and floppy ears as streaky walls, a goggle round the eyes, flat cheeks). These t
   the tub to z 10 (2 mm over the floor), and Meshy's latitudes from `LMIN` (both `-60`, Meshy's floor) to its
   opening are spread over all of it, so the paws sit low on the front as in Meshy; its opening edge goes onto ours
   (collar). It may stand out 14 mm low, 5 mm at the top; `LIP_MAX=2.6` (cat) keeps the lip round the opening low.
-  The cover is cut by the wheel wells and by `base_openings.py` (the VL53L0X field of view, 25 deg plus 2, and the
-  power switch at the back). The TCRT windows and the casters are in the floor, which no cover reaches. The tails
+  Over each wheel the cover grows a fender (`base_openings.wheel_pods`), hollowed by the wheel's space (tire radius
+  plus 3 mm, |y| 33 to 43.5), so the wheel is covered and still meets the floor below the cover's edge. The cover is
+  also cut by `base_openings.py` (the VL53L0X field of view, 25 deg plus 2, and the power switch at the back). The TCRT windows and the casters are in the floor, which no cover reaches. The tails
   sit where the head passes when it tilts, so they end up flat.
 - `neck_clear.py`, then `split_gen.py ... cap` (dog with `EARS=48,95,-20,40`: the floppy ears hang below the cap seam
   and go whole with the cap, which still lifts straight up), `dimples.py`. Caps print as they sit, masks face up,
@@ -162,11 +163,12 @@ and floppy ears as streaky walls, a goggle round the eyes, flat cheeks). These t
 | Cap (with the ears) | 37 g | 48 g |
 | Mask | 36 g | 25 g |
 | Nape | 18 g | 18 g |
-| Body chest | 15 g | 16 g |
-| Body back | 17 g | 17 g |
+| Body chest | 20 g | 22 g |
+| Body back | 23 g | 23 g |
 
 No overlaps at any tilt (-8 to 35 deg) against base, neck and body skin; both screws covered. The chest and back
-slide off forward and back (touching only in the first 2 mm, at the detents, as before). Head skins 89 g (cat) and
+slide off forward and back past the wheels (touching only in the first 2 mm, at the detents, as before); nothing
+comes within 1 mm of a wheel. Head skins 89 g (cat) and
 88 g (dog): at most 0.1 kg cm of hold torque. Numbers in `cat_report.json` and `dog_report.json`.
 `build_head_gen.py` and `split_gen.py` also gained options from the first try (`LOW_TREND`, `FACE_SY`, `LOW_FRONT`,
 `EARS`); without them they behave as before.
@@ -178,10 +180,11 @@ slide off forward and back (touching only in the first 2 mm, at the detents, as 
 The astronaut, bat, panda, pumpkin, daifuku and snowman covers started at the dome split (z 40), leaving the tub
 bare. `full_skirt.py WORK CHEST.stl BACK.stl OUT_CHEST.stl OUT_BACK.stl` carries a finished chest and back down to
 z 10: a skirt that follows the base grown by the wall, starts as thick as the cover's lower edge (so they meet
-without a ledge) and eases to the plain wall by z 26, cut by the wheel wells and `base_openings.py`. Each half goes
+without a ledge) and eases to the plain wall by z 26, with the same fenders over the wheels, cut by
+`base_openings.py`. Each half goes
 onto its piece (seam at x = 0), so they still slide off forward and back; the dimples are untouched. Printed masses
-(chest / back): astronaut 17 / 29 g, bat 15 / 17 g, panda 13 / 14 g, pumpkin 14 / 15 g, daifuku 17 / 19 g,
-snowman 13 / 14 g.
+(chest / back): astronaut 22 / 34 g, bat 20 / 22 g, panda 18 / 20 g, pumpkin 19 / 20 g, daifuku 22 / 25 g,
+snowman 19 / 20 g. Nothing comes within 1 mm of a wheel, and the pieces slide off past the wheels.
 
 ## Paint
 
