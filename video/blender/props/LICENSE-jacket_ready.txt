@@ -1,0 +1,8 @@
+jacket_ready.glb
+Title:   "Leather Jacket"
+Author:  Zoe McCue (Sketchfab: nekozoe)
+Source:  https://sketchfab.com/3d-models/leather-jacket-e23bdddd6b1a4659a0134e5efa8ee4eb
+         (GLB fetched unmodified from the Objaverse mirror:
+          https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-137/e23bdddd6b1a4659a0134e5efa8ee4eb.glb)
+License: CC BY 4.0 - http://creativecommons.org/licenses/by/4.0/
+Credit line: "Leather Jacket" by Zoe McCue (nekozoe), CC BY 4.0, via Sketchfab
