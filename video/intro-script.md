@@ -3,7 +3,7 @@
 About 35 s, 16:9. The point: Mochi sees, listens and talks. Changing skins appears once, as a small
 gag at the end. No making-of. Mochi never moves a mouth: its voice comes from its speaker, and it shows
 feelings only with its screen eyes (shape, size, blinks), head tilt, wheels and short beeps.
-Voice: ElevenLabs, English, Spanish subtitles.
+Voice: ElevenLabs, English. No subtitles.
 
 | # | Time | Picture | Sound / voice |
 |---|---|---|---|
@@ -22,5 +22,4 @@ and the whole script is one Blender take (`video/blender/keys.py`, clip `film`) 
 (clip `pov`) cut in when it scans the desk. No PixVerse. The skin swap is shown piece by piece at the
 real seams (panda off, bare core, bat on). On the way out the person switches the light off: the last
 image is the bat Mochi's eyes glowing in the dark room ("I'll keep watch"). The voices go over the
-picture: the person's off screen, Mochi's with its screen eyes pulsing on each word. Spanish subtitles,
-cyan for Mochi. Edit: `video/edit/assemble.py`.
+picture: the person's off screen, Mochi's with its screen eyes pulsing on each word. No subtitles. Edit: `video/edit/assemble.py`.

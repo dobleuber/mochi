@@ -1,14 +1,15 @@
 """Assembles the intro video "Keys" from the Blender renders, the voice lines and the sound effects.
-python3 video/edit/assemble.py OUT.mp4 [film_real.mp4]
+python3 video/edit/assemble.py OUT.mp4 [film_real.mp4] [--subs]
 Picture: film.mp4 (the person's eyes), then a title card. pov.mp4 (Mochi's camera) can be cut in at
 film frame 150 by setting POV_S, but it is left out: from Mochi's side the person would have to be seen. Sound: the voice lines in media/video/keys/voice/ (skipped while missing), the effects in
-media/video/keys/sfx/, Spanish subtitles burned in (Mochi in cyan, the person in white)."""
+media/video/keys/sfx/, Spanish subtitles only with --subs (Mochi in cyan, the person in white)."""
 import subprocess, sys, pathlib, tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 K = ROOT / 'media' / 'video' / 'keys'
 OUT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else '/tmp/keys_intro.mp4')
-FILM = K / (sys.argv[2] if len(sys.argv) > 2 else 'film.mp4')   # film_real.mp4 for the Cycles render
+FILM = K / (sys.argv[2] if len(sys.argv) > 2 else 'film.mp4')
+SUBS = '--subs' in sys.argv                     # off by default: the owner does not want subtitles   # film_real.mp4 for the Cycles render
 FPS, INSERT, POV_S, TITLE_S = 24, 150, 0.0, 4.0   # POV_S 0: no cut to Mochi's camera (it would show the person)
 FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 
@@ -61,10 +62,10 @@ for p, _ in ins: inputs += ['-i', str(K / p)]
 if POV_S:
     v = (f"[0:v]trim=end_frame={INSERT},setpts=PTS-STARTPTS[a];[1:v]trim=duration={POV_S},setpts=PTS-STARTPTS[b];"
          f"[0:v]trim=start_frame={INSERT},setpts=PTS-STARTPTS[c];color=black:s=1280x720:r={FPS}:d={TITLE_S},{title}[d];"
-         f"[a][b][c][d]concat=n=4:v=1:a=0,format=yuv420p,subtitles={tmp / 'subs.ass'}[v]")
+         f"[a][b][c][d]concat=n=4:v=1:a=0,format=yuv420p" + (f",subtitles={tmp / 'subs.ass'}" if SUBS else '') + "[v]")
 else:
     v = (f"[0:v]setpts=PTS-STARTPTS[c];color=black:s=1280x720:r={FPS}:d={TITLE_S},{title}[d];"
-         f"[c][d]concat=n=2:v=1:a=0,format=yuv420p,subtitles={tmp / 'subs.ass'}[v]")
+         f"[c][d]concat=n=2:v=1:a=0,format=yuv420p" + (f",subtitles={tmp / 'subs.ass'}" if SUBS else '') + "[v]")
 au = []
 for i, (p, s) in enumerate(ins):
     ms = int(s * 1000); vol = 1.0 if p.startswith('voice') else 0.35
