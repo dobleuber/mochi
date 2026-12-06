@@ -36,6 +36,11 @@ base = blur_sphere(q, 15, V)
 for _ in range(12): base = blur_sphere(np.where(m, base, q), 12, V)
 base = blur_sphere(np.where(m, base, q), 6, V)
 rel = q / base
+import os
+if os.environ.get('LOW_TREND'):                              # Meshy head wider low down: take out what every side shares,
+    back = (np.abs(lon) > 75) & (np.abs(lon) < 160)            # per latitude (median of the sides), so the face relief shows
+    tr = np.array([np.median(rel[i][back[i]]) for i in range(rel.shape[0])])
+    tr = np.where(lat[:, 0] < 10, tr, 1.0); rel = rel / tr[:, None]
 # eyes: the deepest spot each side in the face
 sm = gaussian_filter(rel, 3)
 eyes = []
@@ -44,6 +49,11 @@ for s in (1, -1):
     k = np.argmin(np.where(win, sm, 9)); eyes.append((abs(lon.flat[k]), lat.flat[k]))
 eye = np.mean(eyes, 0)
 rel_face = warp_front(rel, sx=EYE_OURS[0] / eye[0], dlat=EYE_OURS[1] - eye[1])
+SY = float(os.environ.get('FACE_SY', 1))                     # squeeze the face below the eyes towards them
+if SY != 1:
+    src_lat = np.where(lat < EYE_OURS[1], EYE_OURS[1] + (lat - EYE_OURS[1]) * SY, lat)
+    src_lat = np.where(np.abs(lon) < 70, src_lat, lat)
+    rel_face = map_coordinates(np.concatenate([rel_face, rel_face[:, :1]], 1), [(src_lat + 90) / 180 * (rel.shape[0] + 1) - 1, (lon % 360) / 360 * rel.shape[1]], order=1, mode='nearest')
 win = (np.abs(lon) < 14) & (lat > EYE_OURS[1] + 14) & (lat < 60)
 wgt = np.clip(np.abs(rel_face[win] - 1) - 0.01, 0, None)
 ring_lat = (lat[win] * wgt).sum() / max(wgt.sum(), 1e-9)
@@ -55,7 +65,6 @@ fade = lambda dd: np.clip((13 - dd) / 3, 0, 1)
 do, dn = np.hypot(lon, lat - ring_lat), np.hypot(lon, lat - cam_lat)
 rel_face = rel_face * (1 - fade(do)) + fade(do)
 rel_face = rel_face * (1 - fade(dn)) + moved * fade(dn)
-import os
 NOSE = os.environ.get('CARROT')                              # "lat,lon": smooth Meshy's nose away there, a carrot goes on later
 if NOSE:
     nlat, nlon = map(float, NOSE.split(','))
@@ -68,6 +77,11 @@ rc_min = superellipsoid_r(d, HEAD['a'], HEAD['b'], HEAD['ctop'], HEAD['cbot'], E
 rc_low = superellipsoid_r(d, HEAD['a'], HEAD['b'], HEAD['ctop'], HEAD['cbot'], E, LOW_MAX)
 ro = np.maximum(rc_out * rel_face, rc_min)
 z = C[2] + ro * d[..., 2]
+LF = os.environ.get('LOW_FRONT')                             # "lon,mm": more room on the front of the lower half (muzzle)
+if LF:
+    flon, fmm = map(float, LF.split(','))
+    rc_front = superellipsoid_r(d, HEAD['a'], HEAD['b'], HEAD['ctop'], HEAD['cbot'], E, fmm)
+    w = np.clip((flon - np.abs(lon)) / 10, 0, 1); rc_low = rc_low * (1 - w) + rc_front * w
 ro = np.where(z < LOW_Z, np.minimum(ro, rc_low), ro)
 outer = grid_mesh(C + ro[..., None] * d, C + [0, 0, -rc_out.min()], C + [0, 0, ro[-1].mean()])
 def M(t):

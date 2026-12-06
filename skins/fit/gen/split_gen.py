@@ -16,6 +16,16 @@ cap_zone = mf.Manifold.extrude(mf.CrossSection([[(x, z) for x, z in zip(xs, zs)]
 front = mf.Manifold.cube([400, 400, 400]).translate([X_SEAM, -200, -50])
 back = mf.Manifold.cube([400, 400, 400]).translate([X_SEAM - 400, -200, -50])
 H = M(f'{W}/head_skin.stl'); B = M(f'{W}/body_skin.stl')
+import os
+if os.environ.get('EARS'):     # "ymin,zmin,xmin,xmax": side ears that hang below the cap seam go whole with the cap
+    ymin, zmin, xmin, xmax = map(float, os.environ['EARS'].split(','))
+    # only the relief outside the shell (core + 2.3 mm), and outside the shell's widest section carried straight
+    # down, so the cap still lifts straight up off the mask
+    sh = M(f'{SP}/skin/ko/head_out_23.stl'); zw = 118.0
+    shadow = mf.Manifold.extrude(sh.slice(zw), zw - zmin + 2).translate([0, 0, zmin - 2])
+    ears = mf.Manifold.cube([xmax - xmin, 400, 400]).translate([xmin, -200, zmin])
+    ears = ears - mf.Manifold.cube([400, 2 * ymin, 400]).translate([-200, -ymin, 0])
+    cap_zone = cap_zone + (ears - sh - shadow)
 P = {}; way = {}
 if MODE == 'cap':
     P['gorro'] = H ^ cap_zone; way['gorro'] = (0, 0, 1)

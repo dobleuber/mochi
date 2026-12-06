@@ -126,6 +126,53 @@ Printed masses at 2 perimeters and 15 % infill. No overlaps at any tilt; screws 
 heaviest head skin is the panda's (78 g, centre of mass 20 mm above the axis): 0.1 kg cm at 35 deg, well
 inside the TS90A's torque.
 
+## Cat and dog (generic fit, with options for wide-bottomed heads and side ears)
+
+| Cat | Dog |
+|---|---|
+| ![Cat](../media/skins/cat.png) | ![Dog](../media/skins/dog.png) |
+
+Generated with the Meshy CLI (text-to-3D preview, untextured, prompts in `prompts/cat_dog.md`); the raw meshes are in
+`raw/`. Both run through `fit/gen/` with options (environment variables; without them the scripts do what they did
+for the earlier four):
+
+- `LOW_TREND=1` (`build_head_gen.py`): both heads are wider low down, so a band of relief ran round the whole lower
+  half, at the 5 mm cap, and hid the face details there. The per-latitude median of the sides is divided out first.
+- `FACE_SY=1.35` (cat): squeezes the face below the eyes towards them, so the whisker pads and nose sit above z = 100
+  instead of in the capped zone.
+- `LOW_FRONT=lon,mm`: more room than 5 mm on the front of the lower half (cat `45,8`, dog `35,12` for the muzzle).
+  The tilt check passes at every angle: the front of the head moves away from the dome when it tilts up.
+- `REL_MAX=1.15` (`build_body_gen.py`, both): the tails stood up as a wall behind the backpack line.
+- `EARS=48,95,-20,40` (`split_gen.py`, dog): the floppy ears hang to z 104, below the cap seam (z 121). The cap takes
+  them whole: the relief outside the shell grown 2.3 mm, and outside the shell's widest section carried straight
+  down, so the cap still lifts straight up off the mask (sliding it up 0.5 to 15 mm touches the mask and nape by
+  0.1 mm3 or less, decimation noise).
+
+Commands (`WORK` as above, `ko/` with `head_out_23.stl` = `parts.HEAD_OUT(2.3)`, `base_out.stl` = `BASE_OUT(0)` and
+`neck.stl` = `parts.neck(0)` besides the keep-outs from `cad_keepouts.py`):
+
+```
+LOW_TREND=1 FACE_SY=1.35 LOW_FRONT=45,8 python fit/gen/build_head_gen.py WORK raw/cat_head.stl WORK/cat
+LOW_TREND=1 LOW_FRONT=35,12 python fit/gen/build_head_gen.py WORK raw/dog_head.stl WORK/dog
+python fit/gen/neck_clear.py WORK WORK/<skin>/head_skin.stl
+REL_MAX=1.15 python fit/gen/build_body_gen.py WORK raw/<skin>_body.stl WORK/<skin>/head_outer.stl WORK/<skin>
+python fit/gen/split_gen.py WORK WORK/cat cat cap
+EARS=48,95,-20,40 python fit/gen/split_gen.py WORK WORK/dog dog cap
+```
+
+| Piece | Cat | Dog |
+|---|---|---|
+| Cap (with the ears) | 37 g | 46 g |
+| Mask | 29 g | 23 g |
+| Nape | 16 g | 16 g |
+| Body chest | 10 g | 9 g |
+| Body back | 13 g | 11 g |
+
+Printed masses at 2 perimeters and 15 % infill. No overlaps at any tilt (-8 to 35 deg) against base, neck and body
+skin; both screws covered. Head skins 80 g (cat) and 82 g (dog): at most 0.06 kg cm of hold torque. Numbers in
+`cat_report.json` and `dog_report.json`. Paint rules (`paint.js`): an orange tabby with cream muzzle, chest and paws
+and pink nose and inner ears; a tan puppy with brown ears, cream muzzle, black nose and a red collar with a gold tag.
+
 ## Paint
 
 Meshy's models came without textures, so the colours are rules on each skin's shape, in `paint.js`

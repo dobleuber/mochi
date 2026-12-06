@@ -69,6 +69,35 @@ const PAINT = (() => {
       },
       body: g => g.x < -32 ? shade(0xc9ced6, g) : (g.h > 1.2 ? 0xd3d8e0 : shade(0xf3f5f8, g)),
     },
+    gato: {
+      head: g => {
+        if (g.z > 46 && g.x > 2 && Math.abs(g.y) > 18 && g.h > 1) return 0xf4a6b8;                          // inner ears
+        if (g.x > 0 && g.alon < 8 && g.lat > -31 && g.lat < -17 && g.h > 4) return 0xee8fa6;                   // nose
+        if (g.x > 0 && (ell(g, 24, -36, 15, 8) < 1 && g.h > 4.5 || g.lat < -40 && g.alon < 40)) return shade(0xfff1dc, g); // whisker pads, chin
+        return shade(0xf2a24c, g);
+      },
+      body: g => {
+        if (g.x > 34 && Math.abs(g.y) > 8 && g.z < 52 && g.h > 1.5) return 0xfff1dc;                           // paws
+        if (g.x > 20 && Math.hypot(g.y / 22, (g.z - 44) / 16) < 1) return shade(0xfff1dc, g);                 // chest
+        if (g.x < -20 && Math.floor((g.x + 60) / 8) % 2 === 0) return shade(0xd27428, g);                      // back stripes
+        return shade(0xf2a24c, g);
+      },
+    },
+    perro: {
+      head: g => {
+        if (Math.abs(g.y) > 46 && g.h > 2.5 && g.z > -14) return shade(0x8a5634, g);                           // floppy ears
+        if (g.x > 0 && g.alon < 9 && g.lat > -38 && g.lat < -26 && g.h > 9.6) return 0x24201f;                 // nose
+        if (g.x > 0 && ell(g, 0, -33, 18, 10) < 1 && g.h > 2) return shade(0xfff4e6, g);                       // muzzle
+        if (g.x > 0 && ell(g, 34, -10, 13, 15) < 1 && g.y > 0) return shade(0xb0784a, g);                      // patch round one eye
+        return shade(0xeccb9c, g);
+      },
+      body: g => {
+        if (g.x > 40 && Math.hypot(g.y, g.z - 51) < 6) return 0xf2c23c;                                        // tag
+        if (g.z > 56.5) return 0xd2343c;                                                                        // collar
+        if (g.x > 20 && Math.hypot(g.y / 22, (g.z - 44) / 12) < 1) return shade(0xfff4e6, g);                 // chest
+        return shade(0xeccb9c, g);
+      },
+    },
     murcielago: {
       head: g => {
         if (g.z > 48 && g.x > 2 && Math.abs(g.y) > 24) return 0xd99bbd;                                      // inner ears
