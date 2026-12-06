@@ -1,10 +1,10 @@
 {
  "gorro": {
-  "g_printed": 36.8,
+  "g_printed": 37.2,
   "size_mm": [
-   82.4,
+   83.8,
    130.2,
-   58.8
+   59.6
   ],
   "parts": 1,
   "watertight": true,
@@ -16,11 +16,11 @@
   "slide_hits_mm": []
  },
  "mascara": {
-  "g_printed": 28.8,
+  "g_printed": 37.7,
   "size_mm": [
-   50.5,
+   55.3,
    132.0,
-   75.8
+   76.4
   ],
   "parts": 1,
   "watertight": true,
@@ -36,11 +36,11 @@
   ]
  },
  "nuca": {
-  "g_printed": 16.1,
+  "g_printed": 18.0,
   "size_mm": [
-   39.4,
+   40.3,
    131.4,
-   51.8
+   51.2
   ],
   "parts": 1,
   "watertight": true,
@@ -52,11 +52,11 @@
   "slide_hits_mm": []
  },
  "pecho": {
-  "g_printed": 9.7,
+  "g_printed": 8.8,
   "size_mm": [
-   58.1,
-   86.4,
-   24.5
+   65.8,
+   91.3,
+   20.9
   ],
   "parts": 1,
   "watertight": true,
@@ -71,11 +71,11 @@
   ]
  },
  "espalda": {
-  "g_printed": 12.8,
+  "g_printed": 11.0,
   "size_mm": [
-   54.8,
-   86.4,
-   27.2
+   62.5,
+   90.4,
+   24.4
   ],
   "parts": 1,
   "watertight": true,
@@ -87,16 +87,16 @@
   "slide_hits_mm": []
  },
  "head": {
-  "g_printed": 80.1,
+  "g_printed": 90.6,
   "com": [
-   5.8,
-   -0.3,
-   127.0
+   10.2,
+   -0.2,
+   121.4
   ],
   "torque_kgcm": {
-   "-8": 0.058,
-   "0": 0.046,
-   "35": 0.012
+   "-8": 0.099,
+   "0": 0.093,
+   "35": 0.048
   }
  },
  "tilt_overlap_mm3": {
