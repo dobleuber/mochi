@@ -282,7 +282,40 @@ def hanging_jacket(origin):
     bpy.context.active_object.data.materials.append(lm)
 
 
-hanging_jacket((-2.575, 1.75, FLOOR + 1.683))
+def jacket_model(path, top, height=0.66, rot_deg=90.0):
+    """Hangs a ready-made jacket model (GLB/OBJ/FBX) on the hook: scaled to its length, turned so its front
+    faces the room (+X), its top at the hook, its back against the wall."""
+    before = set(bpy.data.objects); ext = path.suffix.lower()
+    if ext in ('.glb', '.gltf'): bpy.ops.import_scene.gltf(filepath=str(path))
+    elif ext == '.obj': bpy.ops.wm.obj_import(filepath=str(path))
+    elif ext == '.fbx': bpy.ops.import_scene.fbx(filepath=str(path))
+    else: bpy.ops.wm.stl_import(filepath=str(path))
+    objs = [o for o in set(bpy.data.objects) - before if o.type == 'MESH']
+    root = empty('jacket_model')
+    for o in set(bpy.data.objects) - before:
+        if o.parent is None and o != root:
+            mw = o.matrix_world.copy(); o.parent = root; o.matrix_world = mw
+    root.rotation_euler = (0, 0, math.radians(rot_deg)); bpy.context.view_layer.update()
+    pts = [o.matrix_world @ Vector(c) for o in objs for c in o.bound_box]
+    lo = Vector([min(p[i] for p in pts) for i in range(3)]); hi = Vector([max(p[i] for p in pts) for i in range(3)])
+    k = height / (hi.z - lo.z); root.scale = (k, k, k); bpy.context.view_layer.update()
+    pts = [o.matrix_world @ Vector(c) for o in objs for c in o.bound_box]
+    lo = Vector([min(p[i] for p in pts) for i in range(3)]); hi = Vector([max(p[i] for p in pts) for i in range(3)])
+    root.location += Vector((top[0] + 0.004 - lo.x, top[1] - (lo.y + hi.y) / 2, top[2] - hi.z))
+    for o in objs:
+        for m in o.data.materials:
+            b = m.node_tree.nodes.get('Principled BSDF') if m and m.node_tree else None
+            if b: b.inputs['Metallic'].default_value = 0
+    return objs
+
+
+import os
+_jk = os.environ.get('JACKET', '')          # e.g. JACKET=video/blender/props/jacket_meshy.glb; empty: drawn jacket
+if _jk:
+    jacket_model(ROOT / _jk, (-2.575, 1.75, FLOOR + 1.69), float(os.environ.get('JACKET_H', '0.66')),
+                 float(os.environ.get('JACKET_ROT', '90')))
+else:
+    hanging_jacket((-2.575, 1.75, FLOOR + 1.683))
 jacket = list(set(bpy.data.objects) - _before_jacket)
 # sofa with cushions on the right of the room
 sofa = mat('sofa', (0.55, 0.6, 0.52), 0.9)
