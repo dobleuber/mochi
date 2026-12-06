@@ -4,7 +4,7 @@ the wall) and the wheel space inside; SX and SY are the smallest that do that (c
 is narrower than our base, so it is widened, 70 x 91). The core plus the wall fills what Meshy leaves open (its
 cup); the core, the wheel space, the neck opening, base_openings and what the head sweeps are cut away.
 Usage: build_body_affine.py WORK RAW.stl head_outer.stl OUTDIR   (env SX, SY: mm per Meshy unit; DX: shift, mm;
-Z_TOP, default 66; COLLAR=1: a round collar that covers the neck saddle up to its top)"""
+Z_TOP, default 66; FRONT: Meshy's front axis, -x (default) or -y; COLLAR=1: a round collar that covers the neck saddle up to its top)"""
 import sys, os, numpy as np, trimesh, manifold3d as mf
 SP, RAW, HO, OUT = sys.argv[1:5]; sys.path.insert(0, f'{SP}/skin')
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import base_openings as bo
@@ -19,7 +19,10 @@ def M(t):
 def T(m):
     g = m.to_mesh(); return trimesh.Trimesh(g.vert_properties[:, :3], g.tri_verts, process=False)
 raw = trimesh.load(RAW)
-raw.apply_transform(np.diag([-1.0, -1.0, 1.0, 1.0]))          # Meshy's front (the side its opening leans to) onto +x
+if os.environ.get('FRONT', '-x') == '-y':                     # Meshy's front: -x (the first cat and the dog) or -y
+    raw.apply_transform(np.array([[0, -1.0, 0, 0], [1.0, 0, 0, 0], [0, 0, 1.0, 0], [0, 0, 0, 1.0]]))
+else:
+    raw.apply_transform(np.diag([-1.0, -1.0, 1.0, 1.0]))      # ... onto +x
 lo, hi = raw.bounds; SZ = (Z_TOP - bo.Z_BOTTOM) / (hi[2] - lo[2])
 v = (raw.vertices - [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2]]) * [SX, SY, SZ] + [DX, 0, bo.Z_BOTTOM]
 body = trimesh.Trimesh(v, raw.faces, process=False)

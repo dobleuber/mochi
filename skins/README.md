@@ -149,7 +149,8 @@ and floppy ears as streaky walls, a goggle round the eyes, flat cheeks). These t
 - `build_body_affine.py WORK RAW.stl head_outer.stl OUT`: the body is Meshy's body as it is, only scaled (no
   warping), turned so the side its opening leans to is the front. It is scaled along x, y and z so its bottom sits at
   z 10 (2 mm over the floor, so the paws are on the ground), its top at z 66, and it holds the base grown by the wall
-  and the wheels with their room inside: cat `SX=70 SY=76 DX=-3` (mm per Meshy unit, almost uniform, 133 x 113 mm);
+  and the wheels with their room inside. The cat uses its second Meshy body (`raw/cat_body2.stl`, paws at the front;
+  the first lay on its side): `FRONT=-y SX=72 SY=88 DX=8` (mm per Meshy unit, 137 x 108 mm);
   the dog is narrower than our base, so it is widened: `SX=70 SY=91 DX=3 COLLAR=1`. `COLLAR=1` adds a round collar
   round the neck saddle, up to its top, so the saddle does not show. The core plus the wall fills Meshy's cup; the
   wheel space, the neck opening, `base_openings.py` (VL53L0X field of view, power switch) and what the head sweeps
@@ -165,8 +166,8 @@ and floppy ears as streaky walls, a goggle round the eyes, flat cheeks). These t
 | Cap (with the ears) | 37 g | 48 g |
 | Mask | 36 g | 25 g |
 | Nape | 18 g | 18 g |
-| Body chest | 30 g | 40 g |
-| Body back | 36 g | 36 g |
+| Body chest | 37 g | 40 g |
+| Body back | 34 g | 36 g |
 
 No overlaps at any tilt (-8 to 35 deg) against base, neck and body skin; both screws covered. The chest and back
 slide off forward and back past the wheels (touching only in the first 2 mm, at the detents, as before); nothing
