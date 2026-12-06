@@ -1,0 +1,4 @@
+out/
+meshy.json
+blender.log
+render_*.png
