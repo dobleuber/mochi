@@ -406,8 +406,17 @@ box('monitor_foot', (-0.22, -0.35, 0.004), (0.16, 0.22, 0.008), mon_m, 0.003)
 box('keyboard', (0.12, -0.35, 0.008), (0.14, 0.42, 0.016), mat('kbd', (0.85, 0.85, 0.82), 0.5), 0.004)
 MUG = (0.16, 0.06)
 cyl('mug', (*MUG, 0.0475), 0.04, 0.095, mat('mug', (0.85, 0.55, 0.12), 0.3))
-bpy.ops.mesh.primitive_torus_add(major_radius=0.025, minor_radius=0.006, location=(MUG[0], MUG[1] - 0.045, 0.05), rotation=(math.pi / 2, 0, 0))
-bpy.context.active_object.data.materials.append(bpy.data.materials['mug'])
+# the handle: an upright loop standing out from the side (its plane holds the mug's axis), cut at the wall
+bpy.ops.mesh.primitive_torus_add(major_radius=0.024, minor_radius=0.0058, major_segments=48, minor_segments=16,
+                                 location=(MUG[0], MUG[1] - 0.042, 0.05), rotation=(0, math.pi / 2, 0))
+_h = bpy.context.active_object; _h.name = 'mug_handle'; _h.scale = (1, 1, 1.2)
+bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+import bmesh
+_bm = bmesh.new(); _bm.from_mesh(_h.data)
+bmesh.ops.bisect_plane(_bm, geom=_bm.verts[:] + _bm.edges[:] + _bm.faces[:], plane_co=(0, 0.042 - 0.037, 0),
+                       plane_no=(0, 1, 0), clear_outer=True)   # drop the half inside the cup (local y > -0.037 from the axis)
+_bm.to_mesh(_h.data); _bm.free()
+_h.data.materials.append(bpy.data.materials['mug']); bpy.ops.object.shade_smooth()
 cyl('coffee', (*MUG, 0.088), 0.036, 0.004, mat('coffee', (0.12, 0.06, 0.03), 0.15))
 book_m = mat('notebook', (0.2, 0.3, 0.45), 0.7)
 box('notebook', (0.12, 0.48, 0.006), (0.15, 0.21, 0.012), book_m, 0.002, rot=(0, 0, 0.25))
