@@ -150,3 +150,53 @@ if __name__ == '__main__':
     write(K / 'music' / 'theme_marimba.wav', None, theme(style='marimba'))
     write(K / 'music' / 'theme_8bit.wav', None, theme(style='8bit'))
     print('themes ok')
+
+
+def happy(total=53.0, bpm=128):
+    """A brighter take: 128 bpm, bouncy staccato bass, ukulele-like strums on the offbeats, handclaps on
+    2 and 4, a glockenspiel tune that jumps up, Mochi bloops. The last bars calm down for the night."""
+    beat = 60 / bpm; bar = 4 * beat
+    out = np.zeros((int(total * SR), 2))
+    prog = [(48, [60, 64, 67]), (43, [59, 62, 67]), (45, [60, 64, 69]), (41, [60, 65, 69]),
+            (48, [60, 64, 67]), (43, [59, 62, 67]), (41, [60, 65, 69]), (43, [59, 62, 65])]
+    tune = [[76, 79, 84, None, 83, 79, 76, None], [74, 79, 83, None, 81, 79, 74, None],
+            [76, 81, 84, None, 86, 84, 81, None], [77, 81, 84, 86, 84, None, 81, None],
+            [76, 79, 84, None, 88, 86, 84, None], [83, None, 79, 81, 83, None, 86, None],
+            [84, 81, 77, None, 81, 84, 86, None], [84, None, None, None, 79, 83, 86, None]]
+    def strum(ch, at, g):
+        for i, m in enumerate(ch + [ch[0] + 12]):
+            _add(out, _pluck(hz(m), 0.25, 14, ((1, 1), (2, 0.5), (3, 0.25))), at + i * 0.012, g, 0.3)
+    def clap(at, g):
+        n = int(0.08 * SR); x = rng.standard_normal(n) * np.exp(-np.arange(n) / 500)
+        x = x - lowpass(x, 900)                                   # bright, hand-like
+        for d in (0, 0.009, 0.018): _add(out, x, at + d, g, 0.5)
+    nbars = int(total / bar)
+    for b in range(nbars):
+        t0 = b * bar; bass, ch = prog[b % 8]
+        night = b >= nbars - 4
+        for e in range(8):
+            if not night or e % 4 == 0:
+                bn = bass if e % 4 != 3 else bass + 7
+                if e % 2 == 0 or e == 3: _add(out, _pluck(hz(bn), 0.22, 12, ((1, 1), (2, 0.4))), t0 + e * beat / 2, 0.2)
+            if e % 2 == 1: strum(ch, t0 + e * beat / 2, 0.03 if not night else 0.015)
+        if not night:
+            clap(t0 + beat, 0.05); clap(t0 + 3 * beat, 0.05)
+            if b >= 1:
+                for e, m in enumerate(tune[b % 8]):
+                    if m is not None:
+                        _add(out, _pluck(hz(m), 0.9, 4, ((1, 1), (2.76, 0.35), (5.4, 0.12))), t0 + e * beat / 2, 0.1, 0.6)
+            if b % 4 == 3:
+                n = int(0.14 * SR); tt = np.arange(n) / SR; f = 1000 + 1400 * tt / 0.14
+                _add(out, np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-tt * 12), t0 + 3.5 * beat, 0.05, 0.65)
+        else:
+            m = tune[0][(b * 3) % 3 * 2]
+            _add(out, _pluck(hz(m), 1.6, 2.5, ((1, 1), (2.76, 0.3))), t0, 0.07, 0.6)
+    out[:, 0], out[:, 1] = reverb(out[:, 0], 1.0, 0.15, 5), reverb(out[:, 1], 1.0, 0.15, 6)
+    t = np.arange(len(out)) / SR
+    out *= (np.minimum(1, t / 0.3) * np.minimum(1, (total - t) / 3.0))[:, None]
+    return out / np.abs(out).max() * 0.6
+
+
+if __name__ == '__main__':
+    write(K / 'music' / 'theme_happy.wav', None, happy())
+    print('happy ok')
