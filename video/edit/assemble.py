@@ -85,8 +85,8 @@ mi = len(ins) + 2   # the music input
 a = (';'.join(au) + ';' + ''.join(vo) + f'amix=inputs={len(vo)}:normalize=0,apad,asplit=2[vo][key];'
      + ''.join(fx_) + f'amix=inputs={len(fx_)}:normalize=0,apad[fx];'
      # soft synthesized pad under everything (video/edit/make_audio.py), ducking while someone speaks
-     + f'[{mi}:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=0.08,apad[mu];'
-     + '[mu][key]sidechaincompress=threshold=0.015:ratio=8:attack=30:release=600:makeup=1[md];'
+     + f'[{mi}:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=0.3,apad[mu];'
+     + '[mu][key]sidechaincompress=threshold=0.03:ratio=3:attack=40:release=700:makeup=1[md];'
      + f'[vo][fx][md]amix=inputs=3:normalize=0,atrim=end={total},alimiter=limit=0.95[au]')
 inputs += ['-i', str(K / 'music' / 'ambient.wav')]
 subprocess.run(['ffmpeg', '-v', 'error', '-y', *inputs, '-filter_complex', v + ';' + a, '-map', '[v]', '-map', '[au]',
