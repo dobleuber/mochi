@@ -24,17 +24,19 @@ def dur(p):
 
 
 FILM_END = round(dur(FILM) * FPS)
-SWAP, WINGS = 570, 570 + 168 + 2
+SWAP, WINGS = 680, 680 + 168 + 2   # film frames, after shot D grew by 110 (keys.py S)
 # (file, film frame, Spanish subtitle, speaker): frames match LINES in video/blender/keys.py
 VOICE = [('person_keys', 14, '¿Dónde están mis llaves...?', 'p'),
          ('mochi_behind_the_mug', 196, '¡Detrás de la taza!', 'm'),
          ('person_thanks', 286, '¡Gracias, Mochi!', 'p'),
-         ('person_back_late', 420, 'Vuelvo tarde esta noche.', 'p'),
-         ('mochi_wait_up', 470, 'Entonces te espero despierto.', 'm'),
-         ('person_night_shift', 566, 'Turno de noche, entonces.', 'p'),
+         ('person_back_late', 340, 'Vuelvo tarde esta noche.', 'p'),
+         ('mochi_forecast', 404, 'El pronóstico dice que esta noche hará frío. Lleva tu chaqueta.', 'm'),
+         ('person_good_call', 494, 'Bien pensado, Mochi.', 'p'),
+         ('mochi_wait_up', 580, 'Te espero despierto.', 'm'),
+         ('person_night_shift', 676, 'Turno de noche, entonces.', 'p'),
          ('mochi_keep_watch', FILM_END - 100, 'Yo vigilo.', 'm')]
 SFX = [('power_on', 46), ('curious', 150), ('found_it', 178), ('whirr', 198), ('happy', 276),
-       ('sad', 446), ('whirr', 540)]
+       ('sad', 556), ('whirr', 650)]
 SFX += [('snap', SWAP + f + 12) for f in (18, 30, 42, 50)] + [('snap', SWAP + f + 10) for f in (100, 110, 122, 134)]
 SFX += [('happy', WINGS + 66), ('whirr', WINGS + 68), ('snap', FILM_END - 50)]   # last: the light switch
 ins = [(f'sfx/{n}.wav', t(f)) for n, f in SFX]

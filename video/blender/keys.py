@@ -644,8 +644,10 @@ def clip(name, fresh=True):
 EYE = FLOOR + 1.62                # standing eye height
 INSERT_POV = 150                  # film frame after which the edit cuts to Mochi's camera
 LINES = {                         # film frame each line starts at (the edit places the audio here)
-    'person_keys': 14, 'mochi_behind_the_mug': 196, 'person_thanks': 286, 'person_back_late': 420,
-    'mochi_wait_up': 470, 'person_night_shift': 566, 'mochi_keep_watch': 940}
+    'person_keys': 14, 'mochi_behind_the_mug': 196, 'person_thanks': 286, 'person_back_late': 340,
+    'mochi_forecast': 404, 'person_good_call': 494, 'mochi_wait_up': 580, 'person_night_shift': 676,
+    'mochi_keep_watch': 1050}
+S = 110                           # shot D grew by this many frames (Mochi's forecast line): later shots shift
 
 
 def k_cam(f, loc, look, lens=30):
@@ -672,9 +674,9 @@ def film():
     for ps in pieces.values():
         for o in ps.values(): o.animation_data_clear(); o.hide_render = True
     for o in skins['bat']: o.hide_render = True
-    k_hide(skins['panda'], 0, False); k_hide(skins['panda'], 570, True)      # the pieces take over at the swap
+    k_hide(skins['panda'], 0, False); k_hide(skins['panda'], 570 + S, True)      # the pieces take over at the swap
     k_hide([*keys.children_recursive], 0, False); k_hide([*keys.children_recursive], 262, True)
-    k_hide(jacket, 0, False); k_hide(jacket, 384, True)
+    k_hide(jacket, 0, False); k_hide(jacket, 510, True)
     cam.data.dof.aperture_fstop = 2.8
     cam.data.dof.focus_object = head
     x, y = MOCHI; H = Vector((x, y, 0.11))
@@ -704,26 +706,34 @@ def film():
     k_eyes(262, WIDE); k_eyes(276, HAPPY, (0, 0.002)); k_pose(276, 0.03, 0.27, -60, 18)
     k_pose(292, 0.03, 0.27, -50, -6)
     k_eyes(300, HAPPY, (0, 0.002)); k_eyes(308, OPEN)
-    # D: to the door, the jacket on, a word over the shoulder; Mochi droops, answers
+    # D: straight to the door, past the jacket, a word over the shoulder; Mochi checks the forecast and
+    # says to take the jacket; the person goes back for it; Mochi droops, answers
     k_cam(300, (0.6, -0.15, EYE - 0.4), (0.0, 0.6, 0.2))
-    k_cam(330, (0.5, 1.0, EYE), (-1.5, 1.5, EYE - 0.1))
-    k_cam(366, (-1.5, 1.45, EYE), (-2.5, 1.75, FLOOR + 1.35))           # the jacket on the hook
-    k_cam(384, (-1.9, 1.5, EYE - 0.08), (-2.5, 1.75, FLOOR + 1.2))
-    k_cam(396, (-1.85, 1.45, EYE), (-2.5, 1.2, EYE - 0.1))
-    k_cam(420, (-1.95, 1.25, EYE), (x, y, 0.1), 45)                    # turns back to the desk
-    k_cam(470, (-1.95, 1.25, EYE), (x, y, 0.1), 70)                    # a slow push in, as eyes focus
-    k_pose(330, 0.03, 0.27, -50, -6); k_pose(396, x, y, -194, -14)       # turns to watch the person go
-    k_eyes(396, OPEN); k_eyes(436, OPEN); k_eyes(446, (1, 0.95, 0.55), (0, -0.004))   # eyes droop
-    talk(470, 1.2, (1, 0.95, 0.55))
-    k_eyes(500, (1, 0.95, 0.55), (0, -0.004))
+    k_cam(330, (0.5, 1.0, EYE), (-1.5, 1.2, EYE - 0.15))
+    k_cam(366, (-1.6, 1.2, EYE), (-2.48, 1.29, FLOOR + 1.05))            # heads for the door knob, the jacket at the edge
+    k_cam(390, (-2.0, 1.2, EYE - 0.05), (-2.48, 1.29, FLOOR + 1.0))      # at the door
+    k_cam(404, (-2.0, 1.2, EYE - 0.05), (-2.48, 1.29, FLOOR + 1.0))
+    k_cam(424, (-2.0, 1.2, EYE), (x, y, 0.1), 45)                      # turns at Mochi's voice
+    k_cam(478, (-2.0, 1.2, EYE), (x, y, 0.1), 50)
+    k_cam(494, (-1.9, 1.45, EYE), (-2.5, 1.75, FLOOR + 1.35))           # back to the jacket on the hook
+    k_cam(510, (-1.9, 1.5, EYE - 0.08), (-2.5, 1.75, FLOOR + 1.2))
+    k_cam(522, (-1.85, 1.45, EYE), (-2.5, 1.2, EYE - 0.1))
+    k_cam(546, (-1.95, 1.25, EYE), (x, y, 0.1), 45)                    # turns back to the desk
+    k_cam(590, (-1.95, 1.25, EYE), (x, y, 0.1), 70)                    # a slow push in, as eyes focus
+    k_pose(330, 0.03, 0.27, -50, -6); k_pose(380, x, y, -194, -14)       # turns to watch the person go
+    k_eyes(380, OPEN); k_eyes(398, OPEN); talk(404, 3.1)                 # the forecast, eyes on the person
+    k_eyes(500, HAPPY, (0, 0.002)); k_eyes(530, OPEN)                    # "Good call"
+    k_eyes(546, OPEN); k_eyes(556, (1, 0.95, 0.55), (0, -0.004))        # eyes droop
+    talk(580, 1.0, (1, 0.95, 0.55))
+    k_eyes(610, (1, 0.95, 0.55), (0, -0.004))
     # E: the person comes back to the desk, grinning: the bat skin
-    k_cam(500, (-1.95, 1.25, EYE), (x, y, 0.1), 45)
-    k_cam(530, (-0.6, 1.2, EYE - 0.3), (x, y, 0.1), 35)
-    k_cam(566, (0.42, 0.62, 0.36), (x, y, 0.08), 38)                   # close, looking down at Mochi
-    k_pose(520, x, y, -194, -14); k_pose(560, x, y, 25, -16); k_eyes(540, OPEN); k_eyes(556, WIDE)
+    k_cam(500 + S, (-1.95, 1.25, EYE), (x, y, 0.1), 45)
+    k_cam(530 + S, (-0.6, 1.2, EYE - 0.3), (x, y, 0.1), 35)
+    k_cam(566 + S, (0.42, 0.62, 0.36), (x, y, 0.08), 38)               # close, looking down at Mochi
+    k_pose(520 + S, x, y, -194, -14); k_pose(560 + S, x, y, 25, -16); k_eyes(540 + S, OPEN); k_eyes(556 + S, WIDE)
     # F, G: the swap and the wings, as in their clips, from the person's eyes
-    OFF = 570; n = clip('swap', fresh=False); OFF = 570 + n + 2; m = clip('wings', fresh=False); OFF = 0
-    end = 570 + n + 2 + m
+    OFF = 570 + S; n = clip('swap', fresh=False); OFF = 570 + S + n + 2; m = clip('wings', fresh=False); OFF = 0
+    end = 570 + S + n + 2 + m
     k_cam(end, (0.42, 0.62, 0.36), (x, y, 0.08), 38)
     # H: out the door; at the doorway a last look; Mochi keeps watch; the door closes on it
     k_cam(end + 20, (0.3, 0.9, EYE - 0.3), (-1.0, 1.0, 0.3), 30)
