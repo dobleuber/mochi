@@ -87,3 +87,66 @@ if __name__ == '__main__':
     write(K / 'music' / 'ambient.wav', None, music())
     write(K / 'sfx' / 'soft_whirr.wav', soft_whirr())
     print('ok')
+
+
+# --- Mochi's theme: small, bouncy and warm, a little robotic --------------------------------------
+BPM = 104
+
+
+def _pluck(f, secs, decay, partials=((1, 1.0), (4, 0.25), (10, 0.06))):
+    t = np.arange(int(secs * SR)) / SR
+    v = sum(a * np.sin(2 * np.pi * f * m * t) * np.exp(-t * decay * (1 + m / 4)) for m, a in partials)
+    return v * np.minimum(1, t / 0.004)
+
+
+def _square(f, secs, decay):
+    t = np.arange(int(secs * SR)) / SR
+    v = sum(np.sin(2 * np.pi * f * k * t) / k for k in (1, 3, 5, 7))   # a rounded square: soft 8-bit
+    return v * np.exp(-t * decay) * np.minimum(1, t / 0.003)
+
+
+def _add(buf, x, at, gain, pan=0.5):
+    a = int(at * SR); b = min(len(buf), a + len(x))
+    if a >= len(buf): return
+    buf[a:b, 0] += x[:b - a] * gain * (1 - pan) * 2; buf[a:b, 1] += x[:b - a] * gain * pan * 2
+
+
+def theme(total=53.0, style='marimba'):
+    """I-vi-IV-V in C at 104 bpm: a marimba (or soft 8-bit) melody, plucked bass, offbeat shaker,
+    and now and then a little rising 'bloop' like Mochi's beeps. The last bars thin out for the night."""
+    beat = 60 / BPM; bar = 4 * beat
+    out = np.zeros((int(total * SR), 2))
+    prog = [(48, [60, 64, 67]), (45, [57, 60, 64]), (41, [57, 60, 65]), (43, [55, 59, 62])]
+    mel = [[72, None, 76, 79, 76, None, 74, 72], [72, None, 69, 72, 76, None, 74, None],
+           [77, None, 76, 74, 72, None, 69, 72], [74, None, 71, 74, 79, None, None, None]]
+    mel2 = [[79, 76, None, 79, 81, None, 79, 76], [76, None, 72, 76, 74, None, 72, None],
+            [77, 81, None, 77, 76, None, 74, 72], [71, None, 74, 77, 79, None, None, None]]
+    lead = (lambda f: _pluck(f, 0.6, 7)) if style == 'marimba' else (lambda f: _square(f, 0.35, 9) * 0.5)
+    nbars = int(total / bar)
+    for b in range(nbars):
+        t0 = b * bar; bass, ch = prog[b % 4]
+        quiet = b >= nbars - 4                                    # the night: just the chords, softer
+        for q in range(4):                                        # bass on 1 and 3, chord stabs on 2 and 4
+            if q % 2 == 0: _add(out, _pluck(hz(bass), 0.5, 5, ((1, 1), (2, 0.3))), t0 + q * beat, 0.16)
+            else:
+                for m in ch: _add(out, _pluck(hz(m), 0.35, 9), t0 + q * beat, 0.035, 0.35)
+        if not quiet:
+            for e in range(8):                                    # shaker on the offbeats
+                if e % 2: _add(out, lowpass(rng.standard_normal(int(0.05 * SR)), 6000) * np.exp(-np.arange(int(0.05 * SR)) / 300), t0 + e * beat / 2, 0.02, 0.7)
+        if b >= 2 and not quiet:                                  # melody from bar 3
+            ph = mel if (b // 8) % 2 == 0 else mel2
+            for e, m in enumerate(ph[b % 4]):
+                if m is not None: _add(out, lead(hz(m)), t0 + e * beat / 2, 0.11, 0.55)
+        if b % 8 == 5 and not quiet:                              # a small rising bloop, Mochi-like
+            n = int(0.18 * SR); tt = np.arange(n) / SR; f = 900 + 900 * tt / 0.18
+            _add(out, np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-tt * 10), t0 + 3.5 * beat, 0.05, 0.6)
+    out[:, 0], out[:, 1] = reverb(out[:, 0], 1.2, 0.18, 3), reverb(out[:, 1], 1.2, 0.18, 4)
+    t = np.arange(len(out)) / SR
+    out *= (np.minimum(1, t / 0.5) * np.minimum(1, (total - t) / 3.0))[:, None]
+    return out / np.abs(out).max() * 0.6
+
+
+if __name__ == '__main__':
+    write(K / 'music' / 'theme_marimba.wav', None, theme(style='marimba'))
+    write(K / 'music' / 'theme_8bit.wav', None, theme(style='8bit'))
+    print('themes ok')
