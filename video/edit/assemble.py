@@ -2,7 +2,7 @@
 python3 video/edit/assemble.py OUT.mp4 [film_real.mp4] [--subs]
 Picture: film.mp4 (the person's eyes), then a title card. pov.mp4 (Mochi's camera) can be cut in at
 film frame 150 by setting POV_S, but it is left out: from Mochi's side the person would have to be seen. Sound: the voice lines in media/video/keys/voice/ (skipped while missing), the effects in
-media/video/keys/sfx/, Spanish subtitles only with --subs (Mochi in cyan, the person in white)."""
+media/video/keys/sfx/, a soft synthesized music bed (media/video/keys/music/, from make_audio.py) ducked under the voices, Spanish subtitles only with --subs (Mochi in cyan, the person in white)."""
 import subprocess, sys, pathlib, tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -35,10 +35,10 @@ VOICE = [('person_keys', 14, '¿Dónde están mis llaves...?', 'p'),
          ('mochi_wait_up', 580, 'Te espero despierto.', 'm'),
          ('person_night_shift', 676, 'Turno de noche, entonces.', 'p'),
          ('mochi_keep_watch', FILM_END - 100, 'Yo vigilo.', 'm')]
-SFX = [('power_on', 46), ('curious', 150), ('found_it', 178), ('whirr', 198), ('happy', 276),
-       ('sad', 556), ('whirr', 650)]
+SFX = [('power_on', 46), ('curious', 150), ('found_it', 178), ('soft_whirr', 198), ('happy', 276),
+       ('sad', 556), ('soft_whirr', 650)]
 SFX += [('snap', SWAP + f + 12) for f in (18, 30, 42, 50)] + [('snap', SWAP + f + 10) for f in (100, 110, 122, 134)]
-SFX += [('happy', WINGS + 66), ('whirr', WINGS + 68), ('snap', FILM_END - 50)]   # last: the light switch
+SFX += [('happy', WINGS + 66), ('soft_whirr', WINGS + 68), ('snap', FILM_END - 50)]   # last: the light switch
 ins = [(f'sfx/{n}.wav', t(f)) for n, f in SFX]
 ins += [(f'voice/{n}.mp3', t(f)) for n, f, _, _ in VOICE if (K / 'voice' / f'{n}.mp3').exists()]
 
@@ -70,10 +70,25 @@ else:
          f"[c][d]concat=n=2:v=1:a=0,format=yuv420p" + (f",subtitles={tmp / 'subs.ass'}" if SUBS else '') + "[v]")
 au = []
 for i, (p, s) in enumerate(ins):
-    ms = int(s * 1000); vol = 1.0 if p.startswith('voice') else 0.35
-    fx = ',highpass=f=180,lowpass=f=7000' if p.startswith('voice/mochi') else ''   # a small speaker
+    ms = int(s * 1000)
+    if p.startswith('voice'):
+        # each line eases in and sits in the room: a short fade-in and a faint early reflection
+        fx = ',highpass=f=180,lowpass=f=7000' if p.startswith('voice/mochi') else ''   # a small speaker
+        fx += ',afade=t=in:d=0.06,aecho=0.9:0.6:28|47:0.14|0.08'
+        vol = 1.0
+    else:
+        fx = ''; vol = 0.07 if 'whirr' in p else 0.28                  # the wheel motor stays in the background
     au.append(f'[{i + 2}:a]aformat=sample_rates=44100:channel_layouts=stereo,volume={vol}{fx},adelay={ms}|{ms}[s{i}]')
-a = ';'.join(au) + ';' + ''.join(f'[s{i}]' for i in range(len(ins))) + f'amix=inputs={len(ins)}:normalize=0,apad,atrim=end={total}[au]'
+vo = [f'[s{i}]' for i, (p, _) in enumerate(ins) if p.startswith('voice')]
+fx_ = [f'[s{i}]' for i, (p, _) in enumerate(ins) if not p.startswith('voice')]
+mi = len(ins) + 2   # the music input
+a = (';'.join(au) + ';' + ''.join(vo) + f'amix=inputs={len(vo)}:normalize=0,apad,asplit=2[vo][key];'
+     + ''.join(fx_) + f'amix=inputs={len(fx_)}:normalize=0,apad[fx];'
+     # soft synthesized pad under everything (video/edit/make_audio.py), ducking while someone speaks
+     + f'[{mi}:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=0.08,apad[mu];'
+     + '[mu][key]sidechaincompress=threshold=0.015:ratio=8:attack=30:release=600:makeup=1[md];'
+     + f'[vo][fx][md]amix=inputs=3:normalize=0,atrim=end={total},alimiter=limit=0.95[au]')
+inputs += ['-i', str(K / 'music' / 'ambient.wav')]
 subprocess.run(['ffmpeg', '-v', 'error', '-y', *inputs, '-filter_complex', v + ';' + a, '-map', '[v]', '-map', '[au]',
                 '-c:v', 'libx264', '-crf', '20', '-c:a', 'aac', '-b:a', '160k', '-t', f'{total:.2f}', str(OUT)], check=True)
 print(OUT, f'{total:.1f} s', 'voices:', sum(1 for p, _ in ins if p.startswith('voice')))
