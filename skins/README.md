@@ -238,3 +238,8 @@ Panda and pumpkin redone with `skins/fit/texture_skin.sh` (skill `texture-skin`)
 01a240f1-7572-75cc-8ad8-5051fcec7e1a (panda) and 01a240ee-c13a-7578-9bd7-06e4c82afdf1 (pumpkin), 10 credits each.
 All six together: `blender -b --python skins/fit/lineup.py -- OUT.png panda pumpkin daifuku snowman astronaut bat`
 (`media/skins/lineup_meshy.png`).
+
+Cat, dog, panda and bat with the floor-length bodies and fenders (2026-12-07), `texture_skin.sh` on
+`skins/fitted/<name>/skin.glb`, 10 credits each: cat 01a24ddf-cf80-769e-a3cb-6ad27ac6ed44, dog
+01a24ddf-cf1d-725a-87b5-e12758ebd507, panda 01a24ddf-d2c9-74e0-adfe-9295256b1e3e, bat
+01a24ddf-d137-7121-98f9-cee0c21efde2 (panda and bat replace the earlier textures).
