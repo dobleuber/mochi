@@ -14,20 +14,21 @@ skins you can swap in seconds. It exists as a working robot with eight AI-textur
 
 ## The idea
 
-I wanted a robot that feels like a small friend on the desk rather than a gadget: it hears you looking
-for your keys and tells you they are behind the mug, checks the forecast and reminds you to take a
-jacket, and waits for you to come back. Mochi has no mouth. It shows how it feels only with its two round
-screen eyes, a head that tilts, its wheels and short beeps, and it speaks through a voice I designed for
-it.
+I wanted a robot that is easy to build and easy to make your own, and that is more than a toy: a
+small companion on the desk that keeps you company and helps with simple things. So Mochi is made from
+common parts (a Raspberry Pi, a Crickit HAT, small gear motors and a hobby servo), prints on a home
+printer and goes together with a handful of screws. Mochi has no mouth: it shows how it feels with its
+two round screen eyes, a head that tilts, its wheels and short beeps, and it speaks with a voice I
+designed for it.
 
 The shape is a "dango": a round base on two wheels and a big round head on top. The head tilts about its
 own centre of mass, so a tiny servo can move it, and the linkage that tilts it sits behind the axis and
 under the head, so nothing mechanical shows from the front. The camera sits on the forehead above the
 eyes, so when Mochi looks at you, it really is looking at you.
 
-The skins are how one robot becomes many characters. The robot inside is always the same skeleton; each
-skin is a character made with Meshy and fitted to that skeleton, so changing Mochi from a panda into a
-bat for the night shift takes a few clicks, not a new robot.
+Skins are how you make it yours. The robot inside is always the same skeleton; each skin is a character
+made with Meshy that snaps onto it without glue or tools, so one robot can be a panda today and a bat
+tonight, and anyone can add a new character without touching the robot.
 
 ## How you made it
 
