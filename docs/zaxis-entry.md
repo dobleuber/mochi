@@ -111,6 +111,22 @@ moving robot.
 **Codex.** OpenAI's Codex painted my screenshots of each fitted skin, without inventing new geometry,
 and those painted views became the reference Meshy used to texture it.
 
+## Workflow
+
+Meshy came in wherever Mochi needed character. I designed the robot's skeleton in CAD, then used Meshy
+to generate the shape of each skin (panda, bat, cat, dog, pumpkin, daifuku, snowman and astronaut) from
+text and image prompts. From there I took over: scripts fit each generated shape around the real
+skeleton, keep it within 5 mm where the head passes the body so the head still tilts freely, and cut it
+into snap-on pieces, moving the cuts or giving a detail its own piece so ears or wings never get split.
+For color, I took screenshots of each fitted skin, had them painted without changing the geometry, and
+gave those back to Meshy as the reference to texture the final mesh. Meshy also made props for the
+film, like the jacket by the door.
+
+What it changed: skins stopped being the expensive part of the project. Instead of sculpting and
+painting one character over several weeks, I could try a new idea in an afternoon, print it, and keep
+only the ones that worked. That is what turned Mochi from one robot into a robot with eight
+personalities.
+
 ## Anything else
 
 I'm a technology enthusiast who loves 3D printing, robotics and AI, and Mochi was the perfect excuse to
