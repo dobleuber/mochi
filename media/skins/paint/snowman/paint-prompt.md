@@ -11,8 +11,9 @@ already exist.
 
 - Head: bright snow white with a faint blue shade. The cone on the face is an orange carrot with its
   grooves. Small pink blush cheeks below the eye holes. The round caps on the sides of the head stay white.
-- Lower body shell (the lower piece): snow white. The raised fringed piece on the front right is the end
-  of a red knitted scarf. A red knitted band runs along the outer top edge of this shell, all the way
+- Lower body (the whole lower piece the head sits on, down to the floor, with the rounded bumps over the wheels on
+  the sides): snow white. The raised fringed piece on the front right is the end
+  of a red knitted scarf. A red knitted band runs along the outer top edge of this body, all the way
   round, joining that fringed end. The small round bumps down the front are black coal buttons.
 - The dark holes stay dark. Plain grey background as in the input.
 

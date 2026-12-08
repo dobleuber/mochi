@@ -6,7 +6,8 @@ remove, move or reshape anything. Only colour the surfaces that already exist.
 
 - Head: warm bright orange, with slightly darker orange in the grooves between the ribs. The stem on top
   is green-brown. The round caps on the sides of the head are dark orange. No carved face.
-- Lower body shell (the lower piece): the same bright orange, evenly coloured, darker orange only in its
+- Lower body (the whole lower piece the head sits on, down to the floor, with the rounded bumps over the wheels on
+  the sides): the same bright orange, evenly coloured, darker orange only in its
   grooves. No dark or burnt patches.
 - The dark holes stay dark. Plain grey background as in the input.
 
