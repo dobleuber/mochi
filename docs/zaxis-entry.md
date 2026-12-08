@@ -59,11 +59,15 @@ tonight, and anyone can add a new character without touching the robot.
    the body, so it still tilts without rubbing, with windows left open for the eyes, camera, speaker, mic,
    sensors and wheels. Every skin is checked against the robot at five tilt angles, then cut into
    pieces that snap onto small bumps on the skeleton, with no glue or magnets.
-7. **Software.** Python on the Pi drives the two eyes, follows your face with the camera, drives the
-   motors and the head servo through the Crickit, and watches the edge and distance sensors. The edge
-   stop runs on the robot itself, so Mochi stops at the desk edge even without Wi-Fi. For conversation,
-   an ElevenLabs voice agent listens through the microphone, answers in Mochi's voice and calls tools the
-   Pi runs, such as looking through the camera, moving, and remembering what you told it.
+7. **Software and behaviour.** Python on the Pi drives the two eyes, follows your face with the camera,
+   drives the motors and the head servo through the Crickit, and watches the edge and distance sensors.
+   The edge stop runs on the robot itself, so Mochi stops at the desk edge even without Wi-Fi. Mochi's
+   behaviour has two speeds, like fast and slow thinking. GPT Terra does the slow thinking: it holds the
+   conversation, understands what Mochi sees and plans what to do. Jev, a decision model, makes the quick
+   choices in a fraction of a second, such as whether to react, where to look or which tool to use, so
+   Mochi feels alive between conversations. An ElevenLabs voice agent listens through the microphone
+   and answers in Mochi's voice, and the actions run as tools on the Pi, such as looking through the
+   camera, moving, and remembering what you told it.
 8. **Film.** I made the short film in Blender with Cycles, with the textured Meshy skins on the real CAD
    model, Mochi's ElevenLabs voice, and a theme I synthesized in code.
 
@@ -119,8 +123,10 @@ Interactive 3D viewer of Mochi and its skins: <!-- paste the shared artifact lin
 Lines written for the finished robot that still depend on work in progress (as of 8 Dec 2026):
 
 - "What it is" and step 4-5: nothing is printed or assembled yet; parts were ordered 30 Nov.
-- Step 7 (software): planned in `docs/proposal.md`, not written yet. Check the tool names (look, move,
-  remember) and face tracking against the real code.
+- Step 7 (software): not written yet. Decided (8 Dec): GPT Terra for thinking, Jev for fast decisions.
+  Check the tool names (look, move, remember), face tracking and how the ElevenLabs agent, GPT Terra and
+  Jev connect against the real code.
+- Navigation: not decided yet. Add it to step 7 once it is.
 - "What went wrong": add the real problems from printing, assembly and software as they happen.
 - Film: if the final video uses real footage of the robot, say so in "What it is" and step 8.
 - The experience link: the skins viewer artifact, once it is shared publicly.
