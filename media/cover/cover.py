@@ -1,4 +1,4 @@
-"""Submission cover: four Mochis in their textured skins on a desk, one Cycles render, no text.
+"""Submission cover: eight Mochis in their textured skins on a desk, one Cycles render, no text.
 blender -b --python media/cover/cover.py -- OUT.png [WIDTH HEIGHT SAMPLES]   (default 3840 2160 256)
 The title goes on afterwards with media/cover/title.py. Robot frame as in video/blender/keys.py: metres,
 +X forward, Z up, head tilts about Y at (0, 0, 0.116); negative tilt looks up."""
@@ -77,15 +77,18 @@ def mochi(theme, x, y, yaw, tilt=0.0, look=(0.0, 0.0)):
     return robot
 
 
-# --- the four skins: panda and cat chat in front, bat and dog lean in from behind --------------------
-mochi('bat', -0.12, -0.27, 18, tilt=-6, look=(0.003, 0.002))
-mochi('panda', 0.07, -0.085, 32, tilt=-3, look=(0.006, 0.0))
-mochi('cat', 0.07, 0.085, -32, tilt=-3, look=(-0.006, 0.0))
-mochi('dog', -0.12, 0.27, -20, tilt=-6, look=(-0.004, 0.002))
+# --- all eight skins in a shallow arc, the ends a little closer to the camera; each turns to a neighbour or to us
+ROW = [  # skin, yaw (deg, + turns to its left = screen right), tilt (deg, - looks up), pupils (y, z on the screen)
+    ('daifuku', 24, -4, (0.004, 0.001)), ('pumpkin', 30, -2, (0.006, 0.0)), ('bat', 8, -8, (0.002, 0.003)),
+    ('panda', 26, -3, (0.006, 0.0)), ('cat', -26, -3, (-0.006, 0.0)), ('dog', -8, -8, (-0.002, 0.003)),
+    ('astronaut', -30, -2, (-0.006, 0.0)), ('snowman', -24, -4, (-0.004, 0.001))]
+for i, (skin, yaw, tilt, look) in enumerate(ROW):
+    y = -0.42 + 0.12 * i
+    mochi(skin, -0.12 + 0.30 * (y / 0.42) ** 2, y, yaw - 50 * y, tilt, look)
 
 # --- desk --------------------------------------------------------------------------------------------
 bpy.ops.mesh.primitive_cube_add(size=1, location=(0.15, 0, -0.02)); desk = bpy.context.active_object
-desk.scale = (1.3, 2.4, 0.04); bpy.ops.object.transform_apply(scale=True)
+desk.scale = (1.6, 3.0, 0.04); bpy.ops.object.transform_apply(scale=True)
 bv = desk.modifiers.new('bevel', 'BEVEL'); bv.width = 0.004; bv.segments = 4
 wood = mat('wood', (0.55, 0.36, 0.2), 0.45); desk.data.materials.append(wood)
 nt = wood.node_tree; b = nt.nodes['Principled BSDF']
@@ -135,11 +138,11 @@ light('AREA', (-0.7, 0.1, 0.6), 60, (0.7, 0.78, 1.0), 0.6)     # rim from behind
 
 # --- camera ------------------------------------------------------------------------------------------
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam
-cam.location = (0.85, 0.0, 0.36); look_at = Vector((0, 0, 0.13))
+cam.location = (1.15, 0.0, 0.40); look_at = Vector((0, 0, 0.11))
 cam.rotation_euler = (look_at - cam.location).to_track_quat('-Z', 'Y').to_euler()
-cam.data.lens = 38
-cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = 5.6
-cam.data.dof.focus_distance = (cam.location - Vector((0.07, 0, 0.09))).length
+cam.data.lens = 35
+cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = 8
+cam.data.dof.focus_distance = (cam.location - Vector((-0.06, 0, 0.09))).length
 
 sc.render.engine = 'CYCLES'; sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 8
 try:
