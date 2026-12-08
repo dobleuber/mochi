@@ -82,11 +82,17 @@ for i, (p, s) in enumerate(ins):
 vo = [f'[s{i}]' for i, (p, _) in enumerate(ins) if p.startswith('voice')]
 fx_ = [f'[s{i}]' for i, (p, _) in enumerate(ins) if not p.startswith('voice')]
 mi = len(ins) + 2   # the music input
-a = (';'.join(au) + ';' + ''.join(vo) + f'amix=inputs={len(vo)}:normalize=0,apad,asplit=2[vo][key];'
+# the music dips BEFORE each line starts (0.5 s ahead, a 0.4 s ramp) and comes back after it ends
+MUSIC, UNDER, LEAD, RAMP = 0.38, 0.3, 0.5, 0.4      # bed level, fraction kept under a voice, lead, ramp (s)
+win = [f"clip(min((t-{s - LEAD - RAMP:.3f})/{RAMP},({s + dur(K / p) + 0.25 + RAMP:.3f}-t)/{RAMP}),0,1)"
+       for p, s in ins if p.startswith('voice')]
+duck = win[0]
+for w in win[1:]: duck = f'max({duck},{w})'
+gain = f"{MUSIC}*(1-{1 - UNDER}*{duck})"
+a = (';'.join(au) + ';' + ''.join(vo) + f'amix=inputs={len(vo)}:normalize=0,apad[vo];'
      + ''.join(fx_) + f'amix=inputs={len(fx_)}:normalize=0,apad[fx];'
-     # soft synthesized pad under everything (video/edit/make_audio.py), ducking while someone speaks
-     + f'[{mi}:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=0.65,apad[mu];'
-     + '[mu][key]sidechaincompress=threshold=0.03:ratio=3:attack=40:release=700:makeup=1[md];'
+     # the Mochi theme (video/edit/make_audio.py), lowered ahead of every line
+     + f"[{mi}:a]aformat=sample_rates=44100:channel_layouts=stereo,volume='{gain}':eval=frame,apad[md];"
      + f'[vo][fx][md]amix=inputs=3:normalize=0,atrim=end={total},alimiter=limit=0.95[au]')
 inputs += ['-i', str(K / 'music' / 'theme_happy.wav')]
 subprocess.run(['ffmpeg', '-v', 'error', '-y', *inputs, '-filter_complex', v + ';' + a, '-map', '[v]', '-map', '[au]',
