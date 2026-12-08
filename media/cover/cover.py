@@ -28,7 +28,7 @@ def empty(name, loc=(0, 0, 0), parent=None):
     e = bpy.data.objects.new(name, None); sc.collection.objects.link(e); e.location = loc; e.parent = parent; return e
 
 
-white, black, grey = mat('white', (0.85, 0.85, 0.83)), mat('tire', (0.02, 0.02, 0.02), 0.8), mat('grey', (0.3, 0.3, 0.32))
+white, black, grey = mat('white', (0.85, 0.85, 0.83)), mat('tire', (0.02, 0.02, 0.02), 0.8), mat('neck', (0.8, 0.8, 0.78))   # neck in white PLA: no grey tabs
 screen = mat('screen', (0.003, 0.004, 0.01), 0.2)
 iris = mat('iris', (0.25, 0.85, 1.0), emit=5.0)
 glint = mat('glint', (1, 1, 1), emit=10.0)
@@ -78,10 +78,10 @@ def mochi(theme, x, y, yaw, tilt=0.0, look=(0.0, 0.0)):
 
 
 # --- the four skins: panda and cat chat in front, bat and dog lean in from behind --------------------
-mochi('bat', -0.11, -0.19, 22, tilt=-6, look=(0.003, 0.002))
-mochi('panda', 0.07, -0.10, 38, tilt=-3, look=(0.006, 0.0))
-mochi('cat', 0.07, 0.10, -38, tilt=-3, look=(-0.006, 0.0))
-mochi('dog', -0.11, 0.20, -24, tilt=-6, look=(-0.004, 0.002))
+mochi('bat', -0.12, -0.27, 18, tilt=-6, look=(0.003, 0.002))
+mochi('panda', 0.07, -0.085, 32, tilt=-3, look=(0.006, 0.0))
+mochi('cat', 0.07, 0.085, -32, tilt=-3, look=(-0.006, 0.0))
+mochi('dog', -0.12, 0.27, -20, tilt=-6, look=(-0.004, 0.002))
 
 # --- desk --------------------------------------------------------------------------------------------
 bpy.ops.mesh.primitive_cube_add(size=1, location=(0.15, 0, -0.02)); desk = bpy.context.active_object
@@ -135,9 +135,9 @@ light('AREA', (-0.7, 0.1, 0.6), 60, (0.7, 0.78, 1.0), 0.6)     # rim from behind
 
 # --- camera ------------------------------------------------------------------------------------------
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam
-cam.location = (0.80, 0.0, 0.27); look_at = Vector((0, 0, 0.125))
+cam.location = (0.85, 0.0, 0.36); look_at = Vector((0, 0, 0.13))
 cam.rotation_euler = (look_at - cam.location).to_track_quat('-Z', 'Y').to_euler()
-cam.data.lens = 42
+cam.data.lens = 38
 cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = 5.6
 cam.data.dof.focus_distance = (cam.location - Vector((0.07, 0, 0.09))).length
 
