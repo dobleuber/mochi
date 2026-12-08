@@ -77,20 +77,26 @@ def mochi(theme, x, y, yaw, tilt=0.0, look=(0.0, 0.0)):
     return robot
 
 
-# --- all eight skins in a shallow arc, the ends a little closer to the camera; each turns to a neighbour or to us
-ROW = [  # skin, yaw (deg, + turns to its left = screen right), tilt (deg, - looks up), pupils (y, z on the screen)
-    ('daifuku', 24, -4, (0.004, 0.001)), ('pumpkin', 30, -2, (0.006, 0.0)), ('bat', 8, -8, (0.002, 0.003)),
-    ('panda', 26, -3, (0.006, 0.0)), ('cat', -26, -3, (-0.006, 0.0)), ('dog', -8, -8, (-0.002, 0.003)),
-    ('astronaut', -30, -2, (-0.006, 0.0)), ('snowman', -24, -4, (-0.004, 0.001))]
-for i, (skin, yaw, tilt, look) in enumerate(ROW):
-    y = -0.42 + 0.12 * i
-    mochi(skin, -0.12 + 0.30 * (y / 0.42) ** 2, y, yaw - 50 * y, tilt, look)
+# --- like the first cover: two Mochis up front chatting, the other six in an arc behind them, all faces visible
+FRONT = [('panda', 0.13, -0.12, 48, -4, (0.006, 0.0)), ('cat', 0.13, 0.12, -48, -4, (-0.006, 0.0))]
+BACK = [('daifuku', 14, -6), ('pumpkin', 10, -6), ('bat', 4, -8), ('dog', -4, -8), ('astronaut', -10, -6), ('snowman', -14, -6)]
+for skin, x, y, yaw, tilt, look in FRONT:
+    mochi(skin, x, y, yaw, tilt, look)
+for i, (skin, yaw, tilt) in enumerate(BACK):
+    y = -0.36 + 0.144 * i
+    mochi(skin, -0.20 + 0.22 * abs(y) / 0.36, y, yaw - 35 * y, tilt, (0.0, 0.002))
+
+# a blue notebook lying on the desk by the back left robot, as in the first cover
+bpy.ops.mesh.primitive_cube_add(size=1, location=(-0.26, -0.30, 0.011), rotation=(0, 0, 0.35))
+book = bpy.context.active_object; book.scale = (0.21, 0.15, 0.022); bpy.ops.object.transform_apply(scale=True)
+bk = book.modifiers.new('bevel', 'BEVEL'); bk.width = 0.002; bk.segments = 3
+book.data.materials.append(mat('book', (0.05, 0.2, 0.55), 0.6))
 
 # --- desk --------------------------------------------------------------------------------------------
 bpy.ops.mesh.primitive_cube_add(size=1, location=(0.15, 0, -0.02)); desk = bpy.context.active_object
 desk.scale = (1.6, 3.0, 0.04); bpy.ops.object.transform_apply(scale=True)
 bv = desk.modifiers.new('bevel', 'BEVEL'); bv.width = 0.004; bv.segments = 4
-wood = mat('wood', (0.55, 0.36, 0.2), 0.45); desk.data.materials.append(wood)
+wood = mat('wood', (0.75, 0.55, 0.36), 0.62); desk.data.materials.append(wood)
 nt = wood.node_tree; b = nt.nodes['Principled BSDF']
 if (TEX / 'desk' / 'diff.jpg').exists():
     tc = nt.nodes.new('ShaderNodeTexCoord'); mp = nt.nodes.new('ShaderNodeMapping')
@@ -101,7 +107,13 @@ if (TEX / 'desk' / 'diff.jpg').exists():
         t.projection = 'BOX'; t.projection_blend = 0.2
         if not color: t.image.colorspace_settings.name = 'Non-Color'
         nt.links.new(mp.outputs['Vector'], t.inputs['Vector'])
-        if inp: nt.links.new(t.outputs['Color'], b.inputs[inp])
+        if inp == 'Base Color':
+            bw = nt.nodes.new('ShaderNodeRGBToBW'); rp = nt.nodes.new('ShaderNodeValToRGB')   # grain only, recoloured
+            rp.color_ramp.elements[0].position = 0.004; rp.color_ramp.elements[1].position = 0.03     # the dark texture's own range
+            rp.color_ramp.elements[0].color = (0.45, 0.2, 0.06, 1); rp.color_ramp.elements[1].color = (0.9, 0.52, 0.22, 1)
+            nt.links.new(t.outputs['Color'], bw.inputs['Color']); nt.links.new(bw.outputs['Val'], rp.inputs['Fac'])
+            nt.links.new(rp.outputs['Color'], b.inputs[inp])                 # light honey maple, like the first cover
+        elif inp: continue                                               # matte: no glossy streaks from the rough map
         else:
             nm = nt.nodes.new('ShaderNodeNormalMap'); nm.inputs['Strength'].default_value = 0.6
             nt.links.new(t.outputs['Color'], nm.inputs['Color']); nt.links.new(nm.outputs['Normal'], b.inputs['Normal'])
@@ -114,7 +126,7 @@ nt.links.new(tc.outputs['Generated'], sep.inputs['Vector'])
 mr = nt.nodes.new('ShaderNodeMapRange'); mr.inputs['From Min'].default_value = -0.05; mr.inputs['From Max'].default_value = 0.35
 nt.links.new(sep.outputs['Z'], mr.inputs['Value'])
 ramp = nt.nodes.new('ShaderNodeValToRGB')
-ramp.color_ramp.elements[0].color = (0.045, 0.06, 0.16, 1); ramp.color_ramp.elements[1].color = (0.012, 0.016, 0.06, 1)
+ramp.color_ramp.elements[0].color = (0.075, 0.085, 0.26, 1); ramp.color_ramp.elements[1].color = (0.012, 0.016, 0.07, 1)
 nt.links.new(mr.outputs['Result'], ramp.inputs['Fac']); nt.links.new(ramp.outputs['Color'], bg_cam.inputs['Color'])
 bg_light = nt.nodes.new('ShaderNodeBackground'); bg_light.inputs['Strength'].default_value = 0.5
 if (TEX / 'sky.hdr').exists():
@@ -138,11 +150,11 @@ light('AREA', (-0.7, 0.1, 0.6), 60, (0.7, 0.78, 1.0), 0.6)     # rim from behind
 
 # --- camera ------------------------------------------------------------------------------------------
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam
-cam.location = (1.15, 0.0, 0.40); look_at = Vector((0, 0, 0.11))
+cam.location = (0.80, 0.0, 0.42); look_at = Vector((-0.05, 0, 0.10))
 cam.rotation_euler = (look_at - cam.location).to_track_quat('-Z', 'Y').to_euler()
-cam.data.lens = 35
-cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = 8
-cam.data.dof.focus_distance = (cam.location - Vector((-0.06, 0, 0.09))).length
+cam.data.lens = 32
+cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = 11
+cam.data.dof.focus_distance = (cam.location - Vector((0.02, 0, 0.10))).length
 
 sc.render.engine = 'CYCLES'; sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 8
 try:
@@ -155,7 +167,7 @@ try:
                 sc.cycles.device = 'GPU'; break
         except TypeError: continue
 except Exception: pass
-sc.view_settings.look = 'AgX - Base Contrast'
+sc.view_settings.look = 'AgX - Punchy'
 sc.render.resolution_x, sc.render.resolution_y = W, H
 sc.render.filepath = OUT
 bpy.ops.render.render(write_still=True)
