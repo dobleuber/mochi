@@ -8,10 +8,9 @@ lines still depend on work that is not done yet.
 
 ## What it is
 
-Mochi is a small desk companion robot, about 11 × 12 × 16.5 cm, that sees you, listens to you and talks
-back, and wears snap-on 3D-printed skins you can swap in seconds. It exists as a working robot printed on
-a Bambu Lab P1P, with eight Meshy-made skins (panda, bat, cat, dog, pumpkin, daifuku, snowman and
-astronaut), an interactive 3D viewer of the skins and a short film.
+Mochi is a palm-sized desk companion robot that sees, listens and talks, and wears snap-on 3D-printed
+skins you can swap in seconds. It exists as a working robot with eight AI-textured skins, an interactive
+3D viewer and a short film.
 
 ## The idea
 
