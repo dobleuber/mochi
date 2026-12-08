@@ -113,9 +113,9 @@ and those painted views became the reference Meshy used to texture it.
 
 ## Anything else
 
-Mochi is a one-person project, built and documented in public with a weekly devlog. The design files,
-skins and scripts are in one repository, and every skin snaps onto the same robot, so new characters
-can keep coming after the awards.
+I'm a technology enthusiast who loves 3D printing, robotics and AI, and Mochi was the perfect excuse to
+bring all three together and put my skills to the test. Building it in public, one devlog a week, has
+been half the fun.
 
 ## Experience link
 
