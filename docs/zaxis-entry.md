@@ -59,15 +59,16 @@ tonight, and anyone can add a new character without touching the robot.
    the body, so it still tilts without rubbing, with windows left open for the eyes, camera, speaker, mic,
    sensors and wheels. Every skin is checked against the robot at five tilt angles, then cut into
    pieces that snap onto small bumps on the skeleton, with no glue or magnets.
-7. **Software and behaviour.** Python on the Pi drives the two eyes, follows your face with the camera,
-   drives the motors and the head servo through the Crickit, and watches the edge and distance sensors.
-   The edge stop runs on the robot itself, so Mochi stops at the desk edge even without Wi-Fi. Mochi's
-   behaviour has two speeds, like fast and slow thinking. GPT Terra does the slow thinking: it holds the
-   conversation, understands what Mochi sees and plans what to do. Jev, a decision model, makes the quick
-   choices in a fraction of a second, such as whether to react, where to look or which tool to use, so
-   Mochi feels alive between conversations. An ElevenLabs voice agent listens through the microphone
-   and answers in Mochi's voice, and the actions run as tools on the Pi, such as looking through the
-   camera, moving, and remembering what you told it.
+7. **Software and behaviour.** Python on the Pi runs the body: the two eyes, face tracking with the
+   camera, the motors and the head servo through the Crickit, and the edge and distance sensors. The
+   edge stop runs on the robot itself, so Mochi stops at the desk edge even without Wi-Fi. Mochi's mind
+   has two speeds, like fast and slow thinking. GPT Terra is the slow, deep part: it reasons about what
+   you said and what Mochi sees, writes every reply and decides what to do, calling tools that the Pi
+   runs, such as looking through the camera, moving, and remembering what you told it. Jev is the fast
+   part: a decision model that, in a fraction of a second, makes the small choices that keep Mochi alive
+   between conversations, such as whether to react to a sound, where to look or when to get GPT Terra
+   involved. ElevenLabs is Mochi's ears and voice: its voice agent turns what the microphone hears into
+   text for GPT Terra and speaks GPT Terra's replies in the voice I designed for Mochi.
 8. **Film.** I made the short film in Blender with Cycles, with the textured Meshy skins on the real CAD
    model, Mochi's ElevenLabs voice, and a theme I synthesized in code.
 
@@ -124,8 +125,9 @@ Lines written for the finished robot that still depend on work in progress (as o
 
 - "What it is" and step 4-5: nothing is printed or assembled yet; parts were ordered 30 Nov.
 - Step 7 (software): not written yet. Decided (8 Dec): GPT Terra for thinking, Jev for fast decisions.
-  Check the tool names (look, move, remember), face tracking and how the ElevenLabs agent, GPT Terra and
-  Jev connect against the real code.
+  GPT Terra thinks and writes the replies; ElevenLabs only listens and speaks (its agent with GPT Terra
+  as the LLM); Jev is TypeSafe AI's hosted decision model. Check tool names (look, move, remember)
+  and face tracking against the real code.
 - Navigation: not decided yet. Add it to step 7 once it is.
 - "What went wrong": add the real problems from printing, assembly and software as they happen.
 - Film: if the final video uses real footage of the robot, say so in "What it is" and step 8.
