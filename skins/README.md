@@ -28,6 +28,8 @@ Run with Python 3.13 and `bpy`, `trimesh`, `manifold3d`, `rtree`, `embreex`, `sc
    pieces (the detent centres come from `parts.detent_centres`; sphere radius 1.75 mm).
 8. `orient.py SRC DST ...`: picks a print orientation per piece (least overhang with a real bed contact);
    skin pieces are laid on their seam instead, so the edge that has to fit prints flat.
+9. `repair.py SRC DST` (needs `pymeshfix`): closes a finished piece for the slicer. The skirt booleans and the bat's
+   ear cap leave a few edges shared by four faces; MeshFix removes them without moving the surface.
 
 The skins snap onto the head shell and the dome, which are the skeleton: no separate frame.
 
@@ -188,6 +190,15 @@ without a ledge) and eases to the plain wall by z 26, with the same fenders over
 onto its piece (seam at x = 0), so they still slide off forward and back; the dimples are untouched. Printed masses
 (chest / back): astronaut 22 / 34 g, bat 20 / 22 g, panda 18 / 20 g, pumpkin 19 / 20 g, daifuku 22 / 25 g,
 snowman 19 / 20 g. Nothing comes within 1 mm of a wheel, and the pieces slide off past the wheels.
+
+## Print files (2026-12-08)
+
+The printable set is the eight skins with the floor-length bodies, as fitted on 2026-12-06 (each piece matches
+`fitted/<name>/skin.glb`). Checked on all eight from those GLBs: the head clears the body cover by at least 1.2 mm
+(dog, at -8 deg) from -8 to 35 deg, the covers reach z 10 and stay 2.3 mm off the tires. Nine pieces were not closed
+(astronaut, pumpkin, daifuku and panda chest and back, bat ear cap) and went through `repair.py`; all 40 are now
+watertight, one body each, at most 150 mm long (the P1P bed is 256 mm). The dog's cap rests on its two ear tips:
+print it with tree supports and a brim.
 
 ## Paint
 
