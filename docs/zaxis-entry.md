@@ -114,8 +114,7 @@ and those painted views became the reference Meshy used to texture it.
 ## Anything else
 
 I'm a technology enthusiast who loves 3D printing, robotics and AI, and Mochi was the perfect excuse to
-bring all three together and put my skills to the test. Building it in public, one devlog a week, has
-been half the fun.
+bring all three together and put my skills to the test.
 
 ## Experience link
 
