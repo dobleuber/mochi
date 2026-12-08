@@ -386,13 +386,10 @@ box('sofa_back', (-2.3, -1.3, FLOOR + 0.55), (0.25, 1.7, 0.8), sofa, 0.05)
 box('sofa_arm', (-1.9, -2.1, FLOOR + 0.4), (0.85, 0.2, 0.6), sofa, 0.05)
 box('cushion1', (-2.05, -1.0, FLOOR + 0.62), (0.18, 0.42, 0.4), mat('cush1', (0.85, 0.55, 0.25), 0.9), 0.06, rot=(0.2, -0.25, 0))
 box('cushion2', (-2.05, -1.65, FLOOR + 0.62), (0.18, 0.42, 0.4), mat('cush2', (0.3, 0.45, 0.6), 0.9), 0.06, rot=(-0.15, -0.25, 0.1))
-# bookshelf and a plant at the back
+# bookshelf at the back (the potted plant by the door was taken out: the owner found it ugly)
 box('shelf', (-2.4, -0.3, FLOOR + 0.9), (0.3, 0.6, 1.8), mat('shelf', (0.5, 0.36, 0.22), 0.6), 0.01)
 for i, c in enumerate([(0.7, 0.2, 0.2), (0.2, 0.4, 0.6), (0.85, 0.75, 0.3), (0.3, 0.55, 0.35)]):
     box(f'book{i}', (-2.33, -0.52 + i * 0.13, FLOOR + 1.35), (0.22, 0.1, 0.28), mat(f'book{i}', c, 0.7))
-cyl('pot', (-2.3, 0.2, FLOOR + 0.18), 0.15, 0.36, mat('pot', (0.75, 0.45, 0.3), 0.7))
-bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3, radius=0.32, location=(-2.3, 0.2, FLOOR + 0.62))
-bpy.context.active_object.data.materials.append(mat('leaves', (0.15, 0.4, 0.15), 0.7))
 # window on the left wall, the morning sun comes through it
 glow = mat('window', (1.0, 0.95, 0.85), emit=0.7)
 box('window', (-1.0, 2.27, 0.75), (1.2, 0.02, 1.1), glow)
