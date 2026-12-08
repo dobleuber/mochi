@@ -96,9 +96,10 @@ from the command line straight into my fitting scripts, plus props for the film,
 door. Sculpting and painting eight characters by hand, each fitted to a moving robot, would have taken
 me weeks; with Meshy I could try a new character in an afternoon and keep the ones that worked.
 
-**Voice.** ElevenLabs gives Mochi a voice I designed for it with Voice Design, and a real-time voice
-agent that listens, sees through Mochi's camera and acts through its tools, so a desk robot with a
-Raspberry Pi can hold a real conversation.
+**Voice and mind.** ElevenLabs gives Mochi a voice I designed for it with Voice Design, and the voice
+agent that hears you and speaks back in real time. GPT Terra thinks and writes everything Mochi says,
+and Jev makes the quick decisions in between, so a desk robot with a Raspberry Pi can hold a real
+conversation and still react in a fraction of a second.
 
 **Claude.** Claude Code, Anthropic's coding agent, was my partner through the whole build. It wrote
 the CAD of the skeleton, the collision checks and the MuJoCo simulation, the scripts that fit each Meshy
