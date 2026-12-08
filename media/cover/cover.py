@@ -9,6 +9,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 A = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 OUT = A[0] if A else '/tmp/cover.png'
 W, H, SAMPLES = (int(x) for x in (A[1:4] if len(A) >= 4 else (3840, 2160, 256)))
+SHOW = A[4] if len(A) > 4 else 'cover'   # 'cover', a skin name (one Mochi), or 'exploded:SKIN' (its printed pieces apart)
 TEX = ROOT / 'video' / 'blender' / 'textures'
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
@@ -58,13 +59,14 @@ def mochi(theme, x, y, yaw, tilt=0.0, look=(0.0, 0.0)):
             o = stl(n, m, w, side); o.location = (0, 0.037 if side else -0.037, -0.02)
     for n in ('head_back', 'head_face'):
         o = stl(n, white, head); o.location = (0, 0, -0.116)
-    before = set(bpy.data.objects)
+    before = set(bpy.data.objects); skin_objs = []
     bpy.ops.import_scene.gltf(filepath=str(ROOT / 'skins' / 'textured' / f'{theme}.glb'))
     for o in set(bpy.data.objects) - before:
         if o.type != 'MESH': continue
         zmin = min((o.matrix_world @ Vector(c)).z for c in o.bound_box)
         if zmin > 0.066: o.parent = head; o.location = (0, 0, -0.116)
         else: o.parent = robot
+        skin_objs.append(o)
         for s in o.data.materials:
             b = s.node_tree.nodes.get('Principled BSDF') if s and s.node_tree else None
             if b: b.inputs['Metallic'].default_value = 0; b.inputs['Roughness'].default_value = 0.55
@@ -74,23 +76,47 @@ def mochi(theme, x, y, yaw, tilt=0.0, look=(0.0, 0.0)):
         p = empty('pupil', (0, look[0], look[1]), e)
         disk('iris', 0.0085, iris, p, 0.0302)
         g = disk('glint', 0.0024, glint, p, 0.0306); g.location = (0.0306, -0.003, 0.003)
-    return robot
+    return robot, head, skin_objs
 
 
-# --- like the first cover: two Mochis up front chatting, the other six in an arc behind them, all faces visible
-FRONT = [('panda', 0.13, -0.12, 48, -4, (0.006, 0.0)), ('cat', 0.13, 0.12, -48, -4, (-0.006, 0.0))]
-BACK = [('daifuku', 14, -6), ('pumpkin', 10, -6), ('bat', 4, -8), ('dog', -4, -8), ('astronaut', -10, -6), ('snowman', -14, -6)]
-for skin, x, y, yaw, tilt, look in FRONT:
-    mochi(skin, x, y, yaw, tilt, look)
-for i, (skin, yaw, tilt) in enumerate(BACK):
-    y = -0.36 + 0.144 * i
-    mochi(skin, -0.20 + 0.22 * abs(y) / 0.36, y, yaw - 35 * y, tilt, (0.0, 0.002))
+def explode(objs, head, gap):
+    """Cuts the skin at its printed seams (head x = -3 mm: mask / hood, body x = 0: chest / back) and pulls the
+    front pieces forward and the back pieces backward by gap."""
+    import bmesh
+    for o in objs:
+        is_head = o.parent == head; cut = -0.003 if is_head else 0.0
+        for keep_front in (True, False):
+            c = o.copy(); c.data = o.data.copy(); sc.collection.objects.link(c)
+            bm = bmesh.new(); bm.from_mesh(c.data)
+            bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(cut, 0, 0),
+                                   plane_no=(1, 0, 0), clear_inner=keep_front, clear_outer=not keep_front)
+            bm.to_mesh(c.data); bm.free()
+            c.location.x += gap if keep_front else -gap
+            if is_head: c.location.z += 0.02
+        o.hide_render = True
 
-# a blue notebook lying on the desk by the back left robot, as in the first cover
-bpy.ops.mesh.primitive_cube_add(size=1, location=(-0.26, -0.30, 0.011), rotation=(0, 0, 0.35))
-book = bpy.context.active_object; book.scale = (0.21, 0.15, 0.022); bpy.ops.object.transform_apply(scale=True)
-bk = book.modifiers.new('bevel', 'BEVEL'); bk.width = 0.002; bk.segments = 3
-book.data.materials.append(mat('book', (0.05, 0.2, 0.55), 0.6))
+
+if SHOW == 'cover':
+    # --- like the first cover: two Mochis up front chatting, the other six in an arc behind them, all faces visible
+    FRONT = [('panda', 0.13, -0.12, 48, -4, (0.006, 0.0)), ('cat', 0.13, 0.12, -48, -4, (-0.006, 0.0))]
+    BACK = [('daifuku', 14, -6), ('pumpkin', 10, -6), ('bat', 4, -8), ('dog', -4, -8), ('astronaut', -10, -6), ('snowman', -14, -6)]
+    for skin, x, y, yaw, tilt, look in FRONT:
+        mochi(skin, x, y, yaw, tilt, look)
+    for i, (skin, yaw, tilt) in enumerate(BACK):
+        y = -0.36 + 0.144 * i
+        mochi(skin, -0.20 + 0.22 * abs(y) / 0.36, y, yaw - 35 * y, tilt, (0.0, 0.002))
+
+    # a blue notebook lying on the desk by the back left robot, as in the first cover
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(-0.26, -0.30, 0.011), rotation=(0, 0, 0.35))
+    book = bpy.context.active_object; book.scale = (0.21, 0.15, 0.022); bpy.ops.object.transform_apply(scale=True)
+    bk = book.modifiers.new('bevel', 'BEVEL'); bk.width = 0.002; bk.segments = 3
+    book.data.materials.append(mat('book', (0.05, 0.2, 0.55), 0.6))
+elif SHOW.startswith('exploded:'):
+    r, h, objs = mochi(SHOW.split(':')[1], 0, 0, 0)
+    explode(objs, h, 0.11)
+    for m in (white, grey): m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.32, 0.33, 0.36, 1)   # grey core: skin pieces stand out
+else:
+    mochi(SHOW, 0, 0, 22, -4, (0.002, 0.002))
 
 # --- desk --------------------------------------------------------------------------------------------
 bpy.ops.mesh.primitive_cube_add(size=1, location=(0.15, 0, -0.02)); desk = bpy.context.active_object
@@ -150,11 +176,15 @@ light('AREA', (-0.7, 0.1, 0.6), 60, (0.7, 0.78, 1.0), 0.6)     # rim from behind
 
 # --- camera ------------------------------------------------------------------------------------------
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam
-cam.location = (0.80, 0.0, 0.42); look_at = Vector((-0.05, 0, 0.10))
+if SHOW == 'cover':
+    cam.location = (0.80, 0.0, 0.42); look_at = Vector((-0.05, 0, 0.10)); cam.data.lens = 32; focus = Vector((0.02, 0, 0.10))
+elif SHOW.startswith('exploded:'):   # three-quarter view from the side, so the pieces apart front to back all show
+    cam.location = (0.24, -0.52, 0.22); look_at = Vector((0, 0, 0.10)); cam.data.lens = 34; focus = look_at
+else:
+    cam.location = (0.46, -0.08, 0.21); look_at = Vector((0, 0, 0.088)); cam.data.lens = 38; focus = Vector((0.03, 0, 0.1))
 cam.rotation_euler = (look_at - cam.location).to_track_quat('-Z', 'Y').to_euler()
-cam.data.lens = 32
 cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = 11
-cam.data.dof.focus_distance = (cam.location - Vector((0.02, 0, 0.10))).length
+cam.data.dof.focus_distance = (cam.location - focus).length
 
 sc.render.engine = 'CYCLES'; sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 8
 try:
