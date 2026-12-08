@@ -100,12 +100,15 @@ me weeks; with Meshy I could try a new character in an afternoon and keep the on
 agent that listens, sees through Mochi's camera and acts through its tools, so a desk robot with a
 Raspberry Pi can hold a real conversation.
 
-**Code.** AI coding assistants helped me write the CAD, the simulation and checks, the skin-fitting
-scripts, the robot's software and the render pipeline. That is what made it possible for one person to
-take a character from an idea to a printed skin that fits a moving robot.
+**Claude.** Claude Code, Anthropic's coding agent, was my partner through the whole build. It wrote
+the CAD of the skeleton, the collision checks and the MuJoCo simulation, the scripts that fit each Meshy
+skin to the robot and cut it into snap-on pieces, the robot's software, and the Blender pipeline that
+renders the film, down to its music, and it kept the project organized from one week to the next. That
+is what made it possible for one person to take a character from an idea to a printed skin that fits a
+moving robot.
 
-**Painting references.** An AI image model painted my screenshots of each fitted skin, which became the
-reference Meshy used to texture it.
+**Codex.** OpenAI's Codex painted my screenshots of each fitted skin, without inventing new geometry,
+and those painted views became the reference Meshy used to texture it.
 
 ## Anything else
 
