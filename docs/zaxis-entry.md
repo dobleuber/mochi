@@ -1,0 +1,126 @@
+# Z-Axis Awards entry: description (living draft)
+
+The text for the entry form's "Description" fields. It describes the finished robot, as it will be on
+submission day (planned 22 Jan 2027). Update it as the build goes on; the notes at the end say which
+lines still depend on work that is not done yet.
+
+---
+
+## What it is
+
+Mochi is a small desk companion robot, about 11 × 12 × 16.5 cm, that sees you, listens to you and talks
+back, and wears snap-on 3D-printed skins you can swap in seconds. It exists as a working robot printed on
+a Bambu Lab P1P, with eight Meshy-made skins (panda, bat, cat, dog, pumpkin, daifuku, snowman and
+astronaut), an interactive 3D viewer of the skins and a short film.
+
+## The idea
+
+I wanted a robot that feels like a small friend on the desk rather than a gadget: it hears you looking
+for your keys and tells you they are behind the mug, checks the forecast and reminds you to take a
+jacket, and waits for you to come back. Mochi has no mouth. It shows how it feels only with its two round
+screen eyes, a head that tilts, its wheels and short beeps, and it speaks through a voice I designed for
+it.
+
+The shape is a "dango": a round base on two wheels and a big round head on top. The head tilts about its
+own centre of mass, so a tiny servo can move it, and the linkage that tilts it sits behind the axis and
+under the head, so nothing mechanical shows from the front. The camera sits on the forehead above the
+eyes, so when Mochi looks at you, it really is looking at you.
+
+The skins are how one robot becomes many characters. The robot inside is always the same skeleton; each
+skin is a character made with Meshy and fitted to that skeleton, so changing Mochi from a panda into a
+bat for the night shift takes a few clicks, not a new robot.
+
+## How you made it
+
+1. **Concepts and CAD.** I sketched three body concepts (a pebble, a dango and an egg), chose the dango
+   and designed the skeleton in code with build123d, around parts I already had: a Raspberry Pi 4 with an
+   Adafruit Crickit HAT, a Pi camera and a TS90A servo. Every dimension lives in one parameter file, so
+   the whole robot rebuilds from it.
+2. **Simulation before printing.** I checked every part for collisions across the head's full travel
+   (−8° to +35°) and simulated the robot in MuJoCo with the real motor and servo numbers: weight on each
+   wheel, top speed, spinning in place, stopping, and how fast it can drive near a desk edge and still
+   stop in time. The answer (0.15 m/s near an edge, braking by reversing the motors) became a rule in the
+   software.
+3. **Test prints.** Before the big parts I printed short test pieces on the P1P: a band of the head shell
+   with the skin snaps at three different gaps, the wing pins in three hole sizes, the servo and motor
+   cradles and the Pi posts, and kept the fits that worked.
+4. **Printing.** The shells, neck and wheel rims are PLA; the tyres are TPU, printed on the same P1P, so
+   the wheels grip the desk. The skins are PLA too, each one cut into a few pieces (mask, cap or hood,
+   chest, back, and wings or ears where the character has them).
+5. **Assembly.** The base holds the two N20 gear motors on a centre axle, two ball casters, a 2S 18650
+   battery with its BMS on a shelf over the motors, and a 5 V buck regulator that feeds the Crickit,
+   which feeds the Pi. Two TCRT5000 sensors look down through the floor for the edge of the desk and a
+   VL53L0X looks ahead for obstacles. The head holds the Pi and Crickit standing upright, the two GC9A01
+   round displays as eyes, the camera on the forehead, a 3 W speaker at the back, a USB microphone on the
+   side and the servo at the bottom, which tilts the head through a small printed link to a pin on the
+   neck. The head turns on two M3 screws through the neck arms.
+6. **Skins.** I generated each character in Meshy, then fitted it to the real skeleton with scripts: the
+   mesh is wrapped onto the head and body with less than 5 mm of extra thickness where the head passes
+   the body, so it still tilts without rubbing, with windows left open for the eyes, camera, speaker, mic,
+   sensors and wheels. Every skin is checked against the robot at five tilt angles, then cut into
+   pieces that snap onto small bumps on the skeleton, with no glue or magnets.
+7. **Software.** Python on the Pi drives the two eyes, follows your face with the camera, drives the
+   motors and the head servo through the Crickit, and watches the edge and distance sensors. The edge
+   stop runs on the robot itself, so Mochi stops at the desk edge even without Wi-Fi. For conversation,
+   an ElevenLabs voice agent listens through the microphone, answers in Mochi's voice and calls tools the
+   Pi runs, such as looking through the camera, moving, and remembering what you told it.
+8. **Film.** I made the short film in Blender with Cycles, with the textured Meshy skins on the real CAD
+   model, Mochi's ElevenLabs voice, and a theme I synthesized in code.
+
+What went wrong and how I fixed it:
+
+- My first head design put the tilt linkage in front, where it looked odd; I moved it behind the axis and
+  under the head, and re-searched the linkage so it never jams over the whole travel.
+- When a detail of a skin crossed a cut line (the bat's ears, an antenna), splitting it looked bad, so I
+  moved the cut or gave the detail its own piece. The bat gets a cap with both ears that lifts straight
+  up, and wings that pin into the body cover and also hold its two halves together.
+- My first fitting method kept only the "relief" of each Meshy model on a standard head, and the cat and
+  dog stopped looking like themselves, so I changed it to keep Meshy's models as they are and only adapt
+  them to the skeleton.
+- The first skins covered only the upper body; I rebuilt all eight to cover the whole robot down to the
+  floor, with guards over the wheels.
+- The first textures had missing or smeared details. I switched to taking screenshots of the real fitted
+  mesh, painting them as a reference without inventing new geometry, and using those images to guide
+  Meshy's texturing.
+- AI video turned out to deform the robot, so the film uses real 3D renders instead.
+
+## What AI made possible
+
+**3D assets.** Meshy made all eight skins: their 3D shapes and their textures, generated and textured
+from the command line straight into my fitting scripts, plus props for the film, like the jacket by the
+door. Sculpting and painting eight characters by hand, each fitted to a moving robot, would have taken
+me weeks; with Meshy I could try a new character in an afternoon and keep the ones that worked.
+
+**Voice.** ElevenLabs gives Mochi a voice I designed for it with Voice Design, and a real-time voice
+agent that listens, sees through Mochi's camera and acts through its tools, so a desk robot with a
+Raspberry Pi can hold a real conversation.
+
+**Code.** AI coding assistants helped me write the CAD, the simulation and checks, the skin-fitting
+scripts, the robot's software and the render pipeline. That is what made it possible for one person to
+take a character from an idea to a printed skin that fits a moving robot.
+
+**Painting references.** An AI image model painted my screenshots of each fitted skin, which became the
+reference Meshy used to texture it.
+
+## Anything else
+
+Mochi is a one-person project, built and documented in public with a weekly devlog. The design files,
+skins and scripts are in one repository, and every skin snaps onto the same robot, so new characters
+can keep coming after the awards.
+
+## Experience link
+
+Interactive 3D viewer of Mochi and its skins: <!-- paste the shared artifact link here -->
+
+---
+
+## Update notes (not part of the form)
+
+Lines written for the finished robot that still depend on work in progress (as of 8 Dec 2026):
+
+- "What it is" and step 4-5: nothing is printed or assembled yet; parts were ordered 30 Nov.
+- Step 7 (software): planned in `docs/proposal.md`, not written yet. Check the tool names (look, move,
+  remember) and face tracking against the real code.
+- "What went wrong": add the real problems from printing, assembly and software as they happen.
+- Film: if the final video uses real footage of the robot, say so in "What it is" and step 8.
+- The experience link: the skins viewer artifact, once it is shared publicly.
