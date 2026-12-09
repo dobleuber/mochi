@@ -11,8 +11,9 @@ Run from the repository root:  python3 src/coupons.py [NAME ...]   (writes stl/t
   printed 2.6 / 2.8 / 2.9 mm on the P1P, about 0.9 mm under, while the pins came out exact: small vertical
   holes print much smaller than drawn. Then 4.3 to 4.8 mm and 4.3 down to 3.8 mm were loose on every hole, so this
   set goes on down to 3.6 mm in 0.1 mm (engraved in tenths: 39 = 3.9 mm).
-- servo_cradle_{20,30}: the head's servo cradle and the floor under it, with the tab blocks 2 and 3 mm taller
-  than the servo's face (the first, flush with it, left the tabs standing 2 to 3 mm past the blocks).
+- servo_cradle_20: the head's servo cradle and the floor under it, with the tab blocks 2 mm taller than the
+  modelled servo face and the M2 holes 2 mm along with them (the first, flush with the face, left the real tabs
+  standing past the blocks; 2 mm covers them).
 - n20_cradle: one motor cradle, its well wall with the shaft hole and the floor under it (use a real
   motor_clamp on it).
 - pi_posts: the four Pi standoffs (M2.5 self-tapping) on a thin plate, at the board's hole spacing.
@@ -76,7 +77,7 @@ def pin_holes(ds=(4.3, 4.2, 4.1, 4.0, 3.9, 3.8, 3.7, 3.6), pitch=10.0, depth=4.5
 
 
 # The first cradle's tab blocks ended flush with the servo's face, and the tabs stood 2 to 3 mm past them.
-SERVO_EXTRAS = (2.0, 3.0)
+SERVO_EXTRAS = (2.0,)   # 2 mm was enough (3 mm also printed); the screw holes move with the tabs
 
 
 def servo_cradle(extra=0.0):
