@@ -95,6 +95,7 @@ SPEAKER_Z = 118.0
 SERVO_L, SERVO_W, SERVO_H = 22.5, 11.8, 22.7
 SERVO_TAB_L, SERVO_TAB_T, SERVO_TAB_Z = 4.7, 2.5, 15.9
 SERVO_SHAFT_X = 5.9      # shaft from the servo's end
+SERVO_BLOCK_EXTRA = 0.0  # the tab blocks reach this far past the servo's face (test prints try more)
 SERVO_SPLINE = 4.0
 SERVO_SHAFT = (-12.0, 82.0)        # x, z of the servo shaft, head level
 SERVO_BODY = 1                    # the case runs from the shaft towards +X (1) or -X (-1)

@@ -425,7 +425,7 @@ def head_shell():
     x0, x1 = servo_x()
     ty = p.SERVO_Y0 + p.SERVO_TAB_Z
     for x in (x0 - p.SERVO_TAB_L / 2, x1 + p.SERVO_TAB_L / 2):
-        blk = box(x - 3, x + 3, ty, ty + 8, 50, sz + p.SERVO_W / 2) - servo(0.2)
+        blk = box(x - 3, x + 3, ty, ty + 8, 50, sz + p.SERVO_W / 2 + p.SERVO_BLOCK_EXTRA) - servo(0.2)
         blk -= ycyl(x, ty - 1, ty + 9, sz, hole(1.8))
         h += blk & keep
     h -= servo(0.3)                                   # relief where a tab corner meets the curved floor
