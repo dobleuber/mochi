@@ -67,9 +67,9 @@ seam, so it only rides over a bump for a few mm while it slides on (0.3 mm of in
 ### Test prints first
 
 `src/coupons.py` writes short test prints to `stl/test/`, to settle the fits on the printer before the
-big parts: a 16 mm band of the head shell with the detents at three skin gaps (0.2 / 0.3 / 0.4 mm, told
+big parts: a 24 mm band of the head shell (z 88 to 112, from below the eye windows so it is one piece) with the detents at three skin gaps (0.2 / 0.3 / 0.4 mm, told
 apart by 1-3 notches on the back edge; the matching skin bands, `prueba_skin_mascara` and `prueba_skin_capucha`, are cut from the astronaut mask
-and hood by `skins/fit/test_band.py`; the mask band runs from z 88, below the eye windows, so it is one piece),
+and hood by `skins/fit/test_band.py`, over the same z 88 to 112),
 the wing pins against holes drawn 4.3 down to 3.6 mm (the first set, 3.6 / 3.7 / 3.8 mm without the mouth
 chamfer, measured about 0.9 mm under, but later sets from 3.8 to 4.8 mm with the chamfer were all loose; the other holes wait for this result), the servo cradle, one N20 cradle with its well wall, and
 the four Pi posts. The face half of the head (eyes and camera mounts) is small enough to print as its own

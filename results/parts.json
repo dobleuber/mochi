@@ -2,8 +2,8 @@
   "base_tub": {
     "material": "PLA",
     "qty": 1,
-    "volume_cm3": 58.3,
-    "mass_g": 72.3,
+    "volume_cm3": 58.2,
+    "mass_g": 72.2,
     "size_mm": [
       110.8,
       75.9,
@@ -13,8 +13,8 @@
   "base_dome": {
     "material": "PLA",
     "qty": 1,
-    "volume_cm3": 25.5,
-    "mass_g": 31.6,
+    "volume_cm3": 25.4,
+    "mass_g": 31.5,
     "size_mm": [
       109.0,
       76.3,
@@ -24,8 +24,8 @@
   "neck": {
     "material": "PLA",
     "qty": 1,
-    "volume_cm3": 21.6,
-    "mass_g": 16.1,
+    "volume_cm3": 21.5,
+    "mass_g": 16.0,
     "size_mm": [
       56.0,
       100.0,
@@ -69,7 +69,7 @@
     "material": "PLA",
     "qty": 1,
     "volume_cm3": 28.8,
-    "mass_g": 35.8,
+    "mass_g": 35.7,
     "size_mm": [
       18.1,
       105.4,
@@ -79,8 +79,8 @@
   "head_back": {
     "material": "PLA",
     "qty": 1,
-    "volume_cm3": 59.1,
-    "mass_g": 73.3,
+    "volume_cm3": 55.3,
+    "mass_g": 68.5,
     "size_mm": [
       64.1,
       117.3,
@@ -99,17 +99,17 @@
     ]
   },
   "_sim": {
-    "base_g": 122.2,
+    "base_g": 121.9,
     "base_com": [
       2.56,
       -0.01,
-      38.47
+      38.45
     ],
-    "head_shell_g": 109.0,
+    "head_shell_g": 106.5,
     "head_shell_com": [
-      2.27,
-      -0.21,
-      118.98
+      2.95,
+      -0.22,
+      119.03
     ],
     "rim_g": 4.7,
     "tire_g": 3.8,

@@ -4,7 +4,7 @@ PIECE.stl is a finished, print-oriented skin piece; FITTED.glb is that skin join
 (skins/fitted/<name>/skin.glb). The piece is put back in the robot frame (the axis rotation that matches one
 of the GLB's head pieces, then ICP), cut to Z0..Z1 and laid on Z0, centred.
 The mask band must reach below the eye windows (z 94.5): a band inside them falls apart into three bits
-(astronaut: mask 88..112, hood 96..112, the ring's own height)."""
+(astronaut: mask and hood 88..112, the height of the fit rings)."""
 import sys, itertools, numpy as np, trimesh, manifold3d as mf
 from scipy.spatial.transform import Rotation as Rot
 from scipy.spatial import cKDTree

@@ -28,6 +28,11 @@ DETENTS_DOME = [(6.0, 47.0), (-6.0, 47.0)]
 DETENT_R, DETENT_H = 1.6, 0.6     # bump sphere radius; height over the shell (the skin gap is 0.3)
 DIMPLE_CLEAR = 0.15               # dimples in the skins: same sphere, this much bigger
 
+# Small round holes print about this much under their drawn diameter on the P1P (PLA): a 3.5 mm pin that was
+# drawn into a 3.7 mm hole only fitted, snug, in one drawn 4.1 mm (stl/test/pin_holes, 2026-12-09).
+# parts.hole(d) adds it to every screw, pin and shaft hole; windows and grilles keep their size.
+HOLE_COMP = 0.4
+
 # ------------------------------------------------------------------ wheels and drive
 WHEEL_D = 40.0          # outside of the TPU tire
 TIRE_T = 3.0

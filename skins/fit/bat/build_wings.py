@@ -8,7 +8,7 @@ from importlib import util
 ns = {}
 exec(open(f'{SP}/bat/wing_fit.py').read().split("if __name__")[0].replace("SP = sys.argv[1]", f"SP = '{SP}'"), ns)
 CFG = dict(s=22.6, stretch=1.4, alpha=4, xc=-8, zb=42.5, y_in=42.8)
-PIN_D, HOLE_D, PIN_Z, PIN_X, DEPTH = 3.5, 3.7, 51.0, (-22.0, 10.0), 4.0
+PIN_D, HOLE_D, PIN_Z, PIN_X, DEPTH = 3.5, 4.1, 51.0, (-22.0, 10.0), 4.0   # 4.1: what a 3.5 pin fits on the P1P (was 3.7)
 raw = trimesh.load(f'{SP}/bat/wing_raw.stl')
 def M(t):
     return mf.Manifold(mf.Mesh(vert_properties=np.asarray(t.vertices, np.float32), tri_verts=np.asarray(t.faces, np.uint32)))

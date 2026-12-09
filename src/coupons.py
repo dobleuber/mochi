@@ -2,7 +2,7 @@
 
 Run from the repository root:  python3 src/coupons.py [NAME ...]   (writes stl/test/; names pick coupons)
 
-- fit_ring_gap{20,30,40}: a 16 mm band of the head shell (z 96..112) with the mask and hood detents, at
+- fit_ring_gap{20,30,40}: a 24 mm band of the head shell (z 88..112, from below the eye windows) with the mask and hood detents, at
   three skin gaps: the shell is grown so the skin, made for a 0.3 mm gap, sits 0.2, 0.3 or 0.4 mm off it.
   Notches on the back edge tell them apart (1 = 0.2, 2 = 0.3, 3 = 0.4). The matching skin bands are cut
   from the skin pieces by skins/fit (fit_ring_skin_*.stl).
@@ -37,10 +37,10 @@ def fit_ring(gap):
     shell += P.detents(p.HEAD, p.DETENTS_HEAD) - P.HEAD_IN()
     for s in (1, -1):
         shell -= P.xcyl(0, 60, s * p.EYE_Y, p.EYE_Z, p.EYE_WINDOW_D)
-    ring = shell & P.box(-80, 80, -80, 80, 96, 112)
+    ring = shell & P.box(-80, 80, -80, 80, 88, 112)     # from below the eye windows, so it stays one piece
     n = round(gap * 10) - 1                          # 1, 2, 3 notches
     for i in range(n):
-        ring -= P.box(-60, -30, -9 + 6 * i, -6 + 6 * i, 95, 98)
+        ring -= P.box(-60, -30, -9 + 6 * i, -6 + 6 * i, 87, 90)
     return ring
 
 
@@ -97,7 +97,7 @@ def main():
     posts = bd.Part()
     base = P.box(-p.PI_L / 2, -p.PI_L / 2 + 66, p.PI_Z0 - 2, p.PI_Z0 + 58, 0, 2)
     for y, z in P.pi_holes():
-        base += P.zcyl(y, z, 1.9, 10, 6.5) - P.zcyl(y, z, 2, 10.1, 2.2)
+        base += P.zcyl(y, z, 1.9, 10, 6.5) - P.zcyl(y, z, 2, 10.1, P.hole(2.2))
     base -= P.box(-p.PI_L / 2 + 10, -p.PI_L / 2 + 56, p.PI_Z0 + 8, p.PI_Z0 + 48, -1, 3)   # save plastic
     export(base, "pi_posts")
 
