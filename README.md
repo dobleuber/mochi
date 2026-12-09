@@ -52,7 +52,7 @@ Shells print solid; the neck, clamps and rims at about 60 % fill.
 | wheel_rim | PLA | 2 | 34 × 10 × 34 | 5 |
 | tire | TPU | 2 | 40 × 8 × 40 | 4 |
 | head_face | PLA | 1 | 18 × 105 × 84 | 36 |
-| head_back | PLA | 1 | 64 × 117 × 94 | 74 |
+| head_back | PLA | 1 | 64 × 117 × 94 | 69 |
 | link | PLA | 1 | 14 × 3 × 18 | 0.4 |
 
 The head shell is where the Meshy design goes (see the Meshy plan): its outside can change as long as
