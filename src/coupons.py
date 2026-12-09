@@ -1,18 +1,22 @@
 """Short test prints, before the big parts: skin fit, wing pins, servo cradle, N20 cradle, Pi posts.
 
-Run from the repository root:  python3 src/coupons.py   (writes stl/test/)
+Run from the repository root:  python3 src/coupons.py [NAME ...]   (writes stl/test/; names pick coupons)
 
 - fit_ring_gap{20,30,40}: a 16 mm band of the head shell (z 96..112) with the mask and hood detents, at
   three skin gaps: the shell is grown so the skin, made for a 0.3 mm gap, sits 0.2, 0.3 or 0.4 mm off it.
   Notches on the back edge tell them apart (1 = 0.2, 2 = 0.3, 3 = 0.4). The matching skin bands are cut
   from the skin pieces by skins/fit (fit_ring_skin_*.stl).
-- pin_holes / pins: the wing pins (3.5 mm) against 3.6, 3.7 and 3.8 mm holes, 4 mm deep.
+- pin_holes / pins: the wing pins (3.5 mm) against 4.3 to 4.8 mm holes, 4.5 mm deep, with a 0.3 mm chamfer
+  at the mouth and the drawn diameter engraved beside each hole (43 = 4.3 mm). The first set (3.6 / 3.7 / 3.8 mm)
+  printed 2.6 / 2.8 / 2.9 mm on the P1P, about 0.9 mm under, while the pins came out exact: small vertical
+  holes print much smaller than drawn. This set brackets the drawn size that gives a real 3.5-3.8 mm hole.
 - servo_cradle: the head's servo cradle and the floor under it.
 - n20_cradle: one motor cradle, its well wall with the shaft hole and the floor under it (use a real
   motor_clamp on it).
 - pi_posts: the four Pi standoffs (M2.5 self-tapping) on a thin plate, at the board's hole spacing.
 """
 import pathlib
+import sys
 import build123d as bd
 import params as p
 import parts as P
@@ -39,15 +43,45 @@ def fit_ring(gap):
     return ring
 
 
+# 7-segment digits engraved on the top face: segments a-g of a 2.4 x 4 mm cell, 0.5 mm strokes
+SEGS = {'a': (0, 1, 1, 1), 'b': (1, 0.5, 1, 1), 'c': (1, 0, 1, 0.5), 'd': (0, 0, 1, 0), 'e': (0, 0, 0, 0.5),
+        'f': (0, 0.5, 0, 1), 'g': (0, 0.5, 1, 0.5)}
+DIGITS = {'0': 'abcdef', '1': 'bc', '2': 'abged', '3': 'abgcd', '4': 'fgbc', '5': 'afgcd', '6': 'afgedc',
+          '7': 'abc', '8': 'abcdefg', '9': 'abcdfg'}
+
+
+def digits(text, x, y, ztop, w=2.4, h=4.0, t=0.5, depth=0.4):
+    cut = bd.Part()
+    for i, ch in enumerate(text):
+        x0 = x + i * (w + 1.0)
+        for sname in DIGITS[ch]:
+            u0, v0, u1, v1 = SEGS[sname]
+            cut += P.box(x0 + u0 * w - t / 2, x0 + u1 * w + t / 2, y + v0 * h - t / 2, y + v1 * h + t / 2,
+                         ztop - depth, ztop + 0.1)
+    return cut
+
+
+def pin_holes(ds=(4.3, 4.4, 4.5, 4.6, 4.7, 4.8), pitch=10.0, depth=4.5, th=6.0, chamfer=0.3):
+    n = len(ds)
+    plate = P.box(0, pitch * n, 0, 17, 0, th)
+    for i, d in enumerate(ds):
+        x = pitch / 2 + pitch * i
+        plate -= P.zcyl(x, 5.5, th - depth, th + 1, d)
+        plate -= bd.Pos(x, 5.5, th - chamfer) * bd.Cone(d / 2, d / 2 + chamfer + 0.1, chamfer + 0.1, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
+        plate -= digits(f"{round(d * 10)}", x - 2.9, 10.8, th)
+    return plate
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
+    only = set(sys.argv[1:])
+    if only:
+        for name in only:
+            export(globals()[name](), name)
+        return
     for gap in (0.2, 0.3, 0.4):
         export(fit_ring(gap), f"fit_ring_gap{round(gap * 100)}")
-    plate = P.box(0, 36, 0, 12, 0, 6)
-    for i, d in enumerate((3.6, 3.7, 3.8)):
-        plate -= P.zcyl(6 + 12 * i, 6, 2, 7, d)
-        plate -= P.box(3 + 12 * i, 3 + 12 * i + 0.6 * (i + 1), 0, 0.6, 0, 6.1)  # 1-3 marks on the edge
-    export(plate, "pin_holes")
+    export(pin_holes(), "pin_holes")
     pins = P.box(0, 36, 0, 12, 0, 2)
     for i in range(3):
         pins += P.zcyl(6 + 12 * i, 6, 1.9, 6, 3.5)
