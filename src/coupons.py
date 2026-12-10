@@ -2,9 +2,10 @@
 
 Run from the repository root:  python3 src/coupons.py [NAME ...]   (writes stl/test/; names pick coupons)
 
-- fit_ring_gap{20,30,40}: a 24 mm band of the head shell (z 88..112, from below the eye windows) with the mask and hood detents, at
-  three skin gaps: the shell is grown so the skin, made for a 0.3 mm gap, sits 0.2, 0.3 or 0.4 mm off it.
-  Notches on the back edge tell them apart (1 = 0.2, 2 = 0.3, 3 = 0.4). The matching skin bands are cut
+- fit_ring_gap{10,20,30}: a 24 mm band of the head shell (z 88..112, from below the eye windows) with bigger
+  mask and hood detents (DETENT_TEST), at three skin gaps: the shell is grown so the skin, made for a 0.3 mm gap,
+  sits 0.1, 0.2 or 0.3 mm off it. Notches on the back edge tell them apart (1 = 0.1, 2 = 0.2, 3 = 0.3). The first
+  set (0.2 / 0.3 / 0.4 with the small detents) gave no click. detents_test.json has the matching dimples. The matching skin bands are cut
   from the skin pieces by skins/fit (fit_ring_skin_*.stl).
 - pin_holes / pins: the wing pins (3.5 mm) against holes drawn 4.3 down to 3.6 mm, 4.5 mm deep, with a 0.3 mm chamfer
   at the mouth and the drawn diameter engraved beside each hole. The first set (3.6 / 3.7 / 3.8 mm)
@@ -33,17 +34,42 @@ def export(part, name):
     print(name, round(part.volume / 1000, 2), "cm3", [round(v, 1) for v in (bb.size.X, bb.size.Y, bb.size.Z)])
 
 
-def fit_ring(gap):
-    g = 0.3 - gap                                    # skin inner surface is HEAD_OUT(0.3)
-    shell = P.HEAD_OUT(g) - P.HEAD_IN()
-    shell += P.detents(p.HEAD, p.DETENTS_HEAD) - P.HEAD_IN()
+# Second detent try: the first bumps (sphere 1.6 mm standing 0.6 mm out, 2.5 mm across, 0.3 mm interference)
+# gave no click at any gap. These stand 1.0 mm out on a 2.5 mm sphere: 4 mm across, 0.7 mm interference.
+DETENT_TEST = (2.5, 1.0)
+RING_GAPS = (0.1, 0.2, 0.3)
+
+
+def fit_ring(gap, detent=DETENT_TEST):
+    """A band of the head shell with the detents, grown so a skin made for a 0.3 mm gap sits `gap` off it.
+    1-3 notches on the back edge tell them apart (1 = 0.1 mm, 2 = 0.2, 3 = 0.3)."""
+    old = p.DETENT_R, p.DETENT_H
+    p.DETENT_R, p.DETENT_H = detent
+    try:
+        g = 0.3 - gap                                    # skin inner surface is HEAD_OUT(0.3)
+        shell = (P.HEAD_OUT(g) + P.detents(p.HEAD, p.DETENTS_HEAD)) - P.HEAD_IN()
+    finally:
+        p.DETENT_R, p.DETENT_H = old
     for s in (1, -1):
         shell -= P.xcyl(0, 60, s * p.EYE_Y, p.EYE_Z, p.EYE_WINDOW_D)
     ring = shell & P.box(-80, 80, -80, 80, 88, 112)     # from below the eye windows, so it stays one piece
-    n = round(gap * 10) - 1                          # 1, 2, 3 notches
-    for i in range(n):
+    for i in range(round(gap * 10)):
         ring -= P.box(-60, -30, -9 + 6 * i, -6 + 6 * i, 87, 90)
     return ring
+
+
+def detents_json(path, detent=DETENT_TEST):
+    """Sphere centres and dimple radius for skins/fit/dimples.py, for a detent (R, H)."""
+    import json
+    old = p.DETENT_R, p.DETENT_H
+    p.DETENT_R, p.DETENT_H = detent
+    try:
+        head = [list(map(float, c)) for c in P.detent_centres(p.HEAD, p.DETENTS_HEAD)]
+        dome = [list(map(float, c)) for c in P.detent_centres(p.BASE, p.DETENTS_DOME)]
+    finally:
+        p.DETENT_R, p.DETENT_H = old
+    pathlib.Path(path).write_text(json.dumps({"head": head, "dome": dome, "r": detent[0] + p.DIMPLE_CLEAR}, indent=1))
+
 
 
 # 7-segment digits engraved on the top face: segments a-g of a 2.4 x 4 mm cell, 0.5 mm strokes
@@ -99,8 +125,9 @@ def servo_cradle(extra=0.0):
         for name in only:
             export(globals()[name](), name)
         return
-    for gap in (0.2, 0.3, 0.4):
-        export(fit_ring(gap), f"fit_ring_gap{round(gap * 100)}")
+    for gap in RING_GAPS:
+        export(fit_ring(gap), f"fit_ring_gap{round(gap * 100):02d}")
+    detents_json(OUT / "detents_test.json")
     export(pin_holes(), "pin_holes")
     pins = P.box(0, 36, 0, 12, 0, 2)
     for i in range(3):
