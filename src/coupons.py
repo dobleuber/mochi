@@ -17,6 +17,7 @@ Run from the repository root:  python3 src/coupons.py [NAME ...]   (writes stl/t
   standing past the blocks; 2 mm covers them).
 - n20_cradle: one motor cradle, its well wall with the shaft hole and the floor under it (use a real
   motor_clamp on it).
+- magnet_pockets: 6 x 2 mm magnets in pockets drawn 6.2, 6.4 and 6.6 mm, for the magnet option of the skins.
 - pi_posts: the four Pi standoffs (M2.5 self-tapping) on a thin plate, at the board's hole spacing.
 """
 import pathlib
@@ -119,6 +120,19 @@ def servo_cradle(extra=0.0):
         p.SERVO_BLOCK_EXTRA = old
 
 
+def magnet_pockets(ds=(6.2, 6.4, 6.6), pitch=12.0, depth=2.3, th=4.0):
+    """Pockets for 6 x 2 mm disc magnets, drawn 6.2 / 6.4 / 6.6 mm (engraved 62 / 64 / 66), 2.3 mm deep:
+    the one that holds a magnet pressed in without glue is the size for the skins and the skeleton."""
+    plate = P.box(0, pitch * len(ds), 0, 17, 0, th)
+    for i, d in enumerate(ds):
+        x = pitch / 2 + pitch * i
+        plate -= P.zcyl(x, 6.0, th - depth, th + 1, d)
+        label = f"{round(d * 10)}"
+        plate -= digits(label, x - (3.4 * len(label) - 1.0) / 2, 11.5, th)
+    return plate
+
+
+def main():
     OUT.mkdir(parents=True, exist_ok=True)
     only = set(sys.argv[1:])
     if only:
