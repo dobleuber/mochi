@@ -17,9 +17,11 @@ Run from the repository root:  python3 src/coupons.py [NAME ...]   (writes stl/t
   standing past the blocks; 2 mm covers them).
 - n20_cradle: one motor cradle, its well wall with the shaft hole and the floor under it (use a real
   motor_clamp on it).
+- snap_wall / snap_slider: the snap hook for the skins, three hook heights (see SNAP).
 - magnet_pockets: 6 x 2 mm magnets in pockets drawn 6.2, 6.4 and 6.6 mm, for the magnet option of the skins.
 - pi_posts: the four Pi standoffs (M2.5 self-tapping) on a thin plate, at the board's hole spacing.
 """
+import math
 import pathlib
 import sys
 import build123d as bd
@@ -130,6 +132,63 @@ def magnet_pockets(ds=(6.2, 6.4, 6.6), pitch=12.0, depth=2.3, th=4.0):
         label = f"{round(d * 10)}"
         plate -= digits(label, x - (3.4 * len(label) - 1.0) / 2, 11.5, th)
     return plate
+
+
+# Snap hooks for the skins (the detents gave no click): a tongue cut free in the skin (1.6 mm, like the skin wall)
+# with a hook at its tip, that drops into a window in the 2 mm skeleton wall. The ramp leads (30 deg) so it slides
+# on; the catch is 50 deg so a firm pull takes the piece off again.
+SNAP_HOOKS = (0.8, 1.0, 1.2)       # hook heights to try, one per tongue
+SNAP = dict(L=12.0, W=5.0, slit=0.8, t=1.6, wall=2.0, ramp=30.0, catch=50.0, top=0.6)
+
+
+def _hook(x_tip, y0, y1, z0, h, up=1):
+    """Hook profile in XZ on a face at z0 (growing towards +z if up), tip at x_tip, ramp towards +x."""
+    s = SNAP
+    xr = x_tip - h / math.tan(math.radians(s["ramp"]))
+    xc = xr - s["top"]
+    xb = xc - h / math.tan(math.radians(s["catch"]))
+    pts = [(xb, z0), (x_tip, z0), (xr, z0 + up * h), (xc, z0 + up * h)]
+    face = bd.make_face(bd.Plane.XZ * bd.Polyline(*[(x, z) for x, z in pts], close=True))
+    return bd.Pos(0, y1, 0) * bd.extrude(face, amount=y1 - y0), xb
+
+
+def snap_slider():
+    """The skin side, printed hooks up (flip it onto the wall): a 50 x 22 x 1.6 plate with three tongues, hooks
+    0.8 / 1.0 / 1.2 mm high, engraved 08 / 10 / 12 beside them. It slides into snap_wall's channel, tongue tips first."""
+    s = SNAP
+    plate = P.box(0, 50, 0, 22, 0, s["t"])
+    x_root, x_tip = 30.0, 30.0 + s["L"]
+    for i, h in enumerate(SNAP_HOOKS):
+        yc = 4 + 7 * i
+        y0, y1 = yc - s["W"] / 2, yc + s["W"] / 2
+        plate -= P.box(x_root, x_tip + s["slit"], y0 - s["slit"], y0, -1, s["t"] + 1)
+        plate -= P.box(x_root, x_tip + s["slit"], y1, y1 + s["slit"], -1, s["t"] + 1)
+        plate -= P.box(x_tip, x_tip + s["slit"], y0, y1, -1, s["t"] + 1)
+        hook, _ = _hook(x_tip, y0, y1, s["t"] - 0.01, h)
+        plate += hook
+        plate -= digits(f"{round(h * 10):02d}", 4, yc - 2, s["t"], w=1.6, h=3.0, t=0.4, depth=0.4)
+    return plate
+
+
+def snap_wall():
+    """The skeleton side: a 2 mm wall with a channel (rails with lips over the slider's edges, a stop at the end)
+    and a window under each hook where it drops in when the slider is all the way in."""
+    s = SNAP
+    gap = 0.4                                         # slider in the channel, each side and over it
+    off = 4.0                                         # slider x = 0 sits at wall x = off when it is all the way in
+    y_in0, y_in1 = 3.0, 3.0 + 22 + 2 * gap
+    wall = P.box(0, off + 50 + 2, 0, y_in1 + 3, 0, s["wall"])
+    z_top = s["wall"] + s["t"] + gap
+    for ya, yb, lip0, lip1 in ((0, y_in0, y_in0, y_in0 + 1.2), (y_in1, y_in1 + 3, y_in1 - 1.2, y_in1)):
+        wall += P.box(0, off + 52, ya, yb, 0, z_top + 1.2)
+        wall += P.box(0, off + 52, lip0, lip1, z_top, z_top + 1.2)
+    wall += P.box(off + 50, off + 52, 0, y_in1 + 3, 0, z_top + 1.2)        # stop
+    x_tip = 30.0 + s["L"]
+    for i, h in enumerate(SNAP_HOOKS):
+        yc = y_in0 + gap + 4 + 7 * i
+        _, xb = _hook(x_tip, 0, 1, 0, h)
+        wall -= P.box(off + xb - 0.2, off + x_tip + 0.6, yc - s["W"] / 2 - 0.4, yc + s["W"] / 2 + 0.4, -1, s["wall"] + 1)
+    return wall
 
 
 def main():
