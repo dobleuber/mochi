@@ -17,7 +17,9 @@ Run from the repository root:  python3 src/coupons.py [NAME ...]   (writes stl/t
   standing past the blocks; 2 mm covers them).
 - n20_cradle: one motor cradle, its well wall with the shaft hole and the floor under it (use a real
   motor_clamp on it).
-- snap_wall / snap_slider: the snap hook for the skins, three hook heights (see SNAP).
+- latch_wall / latch_skin: the spring latch for the skins: a tongue in the skeleton wall with a square tooth,
+  a square pocket in the skin, three tooth reaches (see LATCH). The fixed detents and the hooks in the skin did
+  not work out (see LATCH).
 - magnet_pockets: 6 x 2 mm magnets in pockets drawn 6.2, 6.4 and 6.6 mm, for the magnet option of the skins.
 - pi_posts: the four Pi standoffs (M2.5 self-tapping) on a thin plate, at the board's hole spacing.
 """
@@ -47,10 +49,11 @@ def fit_ring(gap, detent=DETENT_TEST):
     """A band of the head shell with the detents, grown so a skin made for a 0.3 mm gap sits `gap` off it.
     1-3 notches on the back edge tell them apart (1 = 0.1 mm, 2 = 0.2, 3 = 0.3)."""
     old = p.DETENT_R, p.DETENT_H
-    p.DETENT_R, p.DETENT_H = detent
+    if detent:
+        p.DETENT_R, p.DETENT_H = detent
     try:
         g = 0.3 - gap                                    # skin inner surface is HEAD_OUT(0.3)
-        shell = (P.HEAD_OUT(g) + P.detents(p.HEAD, p.DETENTS_HEAD)) - P.HEAD_IN()
+        shell = (P.HEAD_OUT(g) + P.detents(p.HEAD, p.DETENTS_HEAD)) - P.HEAD_IN() if detent else P.HEAD_OUT(g) - P.HEAD_IN()
     finally:
         p.DETENT_R, p.DETENT_H = old
     for s in (1, -1):
@@ -134,61 +137,73 @@ def magnet_pockets(ds=(6.2, 6.4, 6.6), pitch=12.0, depth=2.3, th=4.0):
     return plate
 
 
-# Snap hooks for the skins (the detents gave no click): a tongue cut free in the skin (1.6 mm, like the skin wall)
-# with a hook at its tip, that drops into a window in the 2 mm skeleton wall. The ramp leads (30 deg) so it slides
-# on; the catch is 50 deg so a firm pull takes the piece off again.
-SNAP_HOOKS = (0.8, 1.0, 1.2)       # hook heights to try, one per tongue
-SNAP = dict(L=12.0, W=5.0, slit=0.8, t=1.6, wall=2.0, ramp=30.0, catch=50.0, top=0.6)
+# Spring latch for the skins. The FEA of whole masks (astronaut, panda) says a skin will not open: spreading it
+# 1 mm at a detent takes 240 to 800 N, so no fixed bump can ever click. The spring goes in the skeleton instead:
+# a U-cut tongue in the 2 mm head wall, hidden under the skin, carries a square tooth (30 deg lead-in, 45 deg back
+# face); the skin only has a shallow square pocket on its inside. Tongue 15 x 8 x 2 mm, its tooth 11 mm from the
+# root. FEA of latch_wall (P2 tets, E = 3500 MPa, 1 N spread over the tooth top): pressing the tooth in by its reach
+# d = 0.4 / 0.6 / 0.8 mm takes 8.4 / 13.2 / 18.4 N, peak strain 1.0 / 1.2 / 1.7 % at the slit corners. Sliding on
+# takes about F tan(30 + 17) = 9 / 14 / 20 N, pulling off F tan(45 + 17) = 16 / 25 / 35 N per latch.
+# The pocket is d + 0.1 deep, so 0.5 mm of a 1.4 mm skin stays over the deepest one.
+LATCH_DS = (0.4, 0.6, 0.8)       # tooth reach into the skin pocket, one per tongue
+LATCH = dict(L=15.0, W=8.0, slit=1.0, wall=2.0, skin=1.4, gap=0.3, tw=6.0, top=2.0, lead=30.0, back=45.0,
+             pocket_clear=0.2)
 
 
-def _hook(x_tip, y0, y1, z0, h, up=1):
-    """Hook profile in XZ on a face at z0 (growing towards +z if up), tip at x_tip, ramp towards +x."""
-    s = SNAP
-    xr = x_tip - h / math.tan(math.radians(s["ramp"]))
-    xc = xr - s["top"]
-    xb = xc - h / math.tan(math.radians(s["catch"]))
-    pts = [(xb, z0), (x_tip, z0), (xr, z0 + up * h), (xc, z0 + up * h)]
-    face = bd.make_face(bd.Plane.XZ * bd.Polyline(*[(x, z) for x, z in pts], close=True))
-    return bd.Pos(0, y1, 0) * bd.extrude(face, amount=y1 - y0), xb
+def _tooth(x0, yc, z0, h):
+    """Square tooth on a face at z0, h tall and LATCH tw wide in y: back face (the catch) rising from x0, flat top,
+    lead-in ramp down towards +x, the side the skin comes from. Returns the solid and the ramp's foot."""
+    s = LATCH
+    x1 = x0 + h / math.tan(math.radians(s["back"]))
+    x2 = x1 + s["top"]
+    xr = x2 + h / math.tan(math.radians(s["lead"]))
+    pts = [(x0, z0), (xr, z0), (x2, z0 + h), (x1, z0 + h)]
+    face = bd.make_face(bd.Plane.XZ * bd.Polyline(*pts, close=True))
+    return bd.Pos(0, yc + s["tw"] / 2, 0) * bd.extrude(face, amount=s["tw"]), xr
 
 
-def snap_slider():
-    """The skin side, printed hooks up (flip it onto the wall): a 50 x 22 x 1.6 plate with three tongues, hooks
-    0.8 / 1.0 / 1.2 mm high, engraved 08 / 10 / 12 beside them. It slides into snap_wall's channel, tongue tips first."""
-    s = SNAP
-    plate = P.box(0, 50, 0, 22, 0, s["t"])
-    x_root, x_tip = 30.0, 30.0 + s["L"]
-    for i, h in enumerate(SNAP_HOOKS):
-        yc = 4 + 7 * i
+def latch_wall():
+    """The skeleton side, printed flat: a 2 mm wall with a channel (rails, lips over the skin piece's edges, a stop at
+    x = 0) and three U-cut tongues, their teeth reaching 0.4 / 0.6 / 0.8 mm into the skin (they stand gap + d over the
+    wall), engraved 04 / 06 / 08 by the root. Hold it in the hand to try it: the tongues bend down."""
+    s = LATCH
+    side = 0.3                                        # skin piece in the channel, each side
+    y_in0, y_in1 = 3.0, 3.0 + 40 + 2 * side
+    length = 56.0
+    wall = P.box(0, length, 0, y_in1 + 3, 0, s["wall"])
+    z_top = s["wall"] + s["gap"] + s["skin"]
+    for ya, yb, l0, l1 in ((0, y_in0, y_in0, y_in0 + 1.5), (y_in1, y_in1 + 3, y_in1 - 1.5, y_in1)):
+        wall += P.box(0, length, ya, yb, 0, z_top + 1.2)
+        wall += P.box(0, length, l0, l1, z_top, z_top + 1.2)
+    wall += P.box(-2, 0, 0, y_in1 + 3, 0, z_top + 1.2)                      # stop
+    x_free, x_root = 6.0, 6.0 + s["L"]
+    for i, d in enumerate(LATCH_DS):
+        yc = y_in0 + side + 20 + (i - 1) * 13
         y0, y1 = yc - s["W"] / 2, yc + s["W"] / 2
-        plate -= P.box(x_root, x_tip + s["slit"], y0 - s["slit"], y0, -1, s["t"] + 1)
-        plate -= P.box(x_root, x_tip + s["slit"], y1, y1 + s["slit"], -1, s["t"] + 1)
-        plate -= P.box(x_tip, x_tip + s["slit"], y0, y1, -1, s["t"] + 1)
-        hook, _ = _hook(x_tip, y0, y1, s["t"] - 0.01, h)
-        plate += hook
-        plate -= digits(f"{round(h * 10):02d}", 4, yc - 2, s["t"], w=1.6, h=3.0, t=0.4, depth=0.4)
-    return plate
-
-
-def snap_wall():
-    """The skeleton side: a 2 mm wall with a channel (rails with lips over the slider's edges, a stop at the end)
-    and a window under each hook where it drops in when the slider is all the way in."""
-    s = SNAP
-    gap = 0.4                                         # slider in the channel, each side and over it
-    off = 4.0                                         # slider x = 0 sits at wall x = off when it is all the way in
-    y_in0, y_in1 = 3.0, 3.0 + 22 + 2 * gap
-    wall = P.box(0, off + 50 + 2, 0, y_in1 + 3, 0, s["wall"])
-    z_top = s["wall"] + s["t"] + gap
-    for ya, yb, lip0, lip1 in ((0, y_in0, y_in0, y_in0 + 1.2), (y_in1, y_in1 + 3, y_in1 - 1.2, y_in1)):
-        wall += P.box(0, off + 52, ya, yb, 0, z_top + 1.2)
-        wall += P.box(0, off + 52, lip0, lip1, z_top, z_top + 1.2)
-    wall += P.box(off + 50, off + 52, 0, y_in1 + 3, 0, z_top + 1.2)        # stop
-    x_tip = 30.0 + s["L"]
-    for i, h in enumerate(SNAP_HOOKS):
-        yc = y_in0 + gap + 4 + 7 * i
-        _, xb = _hook(x_tip, 0, 1, 0, h)
-        wall -= P.box(off + xb - 0.2, off + x_tip + 0.6, yc - s["W"] / 2 - 0.4, yc + s["W"] / 2 + 0.4, -1, s["wall"] + 1)
+        wall -= P.box(x_free - s["slit"], x_root, y0 - s["slit"], y0, -1, s["wall"] + 1)
+        wall -= P.box(x_free - s["slit"], x_root, y1, y1 + s["slit"], -1, s["wall"] + 1)
+        wall -= P.box(x_free - s["slit"], x_free, y0, y1, -1, s["wall"] + 1)
+        tooth, _ = _tooth(x_free + 1.0, yc, s["wall"] - 0.01, s["gap"] + d + 0.01)
+        wall += tooth
+        wall -= digits(f"{round(d * 10):02d}", x_root + 3, yc - 2, s["wall"], w=1.6, h=3.0, t=0.4, depth=0.4)
     return wall
+
+
+def latch_skin():
+    """The skin side: a 1.4 mm plate (the thinnest skins are 1.3 to 1.5 mm at the latches), 40 mm wide, with a
+    square pocket on its underside over each tooth when it is pushed home against the stop, d + 0.1 deep. It goes
+    into latch_wall's channel pockets down, from the open end, and clicks at the end."""
+    s = LATCH
+    side = 0.3
+    plate = P.box(0, 54, 0, 40, 0, s["skin"])
+    x_free = 6.0
+    for i, d in enumerate(LATCH_DS):
+        yc = 20 + (i - 1) * 13
+        _, xr = _tooth(x_free + 1.0, yc, 0, s["gap"] + d)
+        c = s["pocket_clear"]
+        plate -= P.box(x_free + 1.0 - c, xr + c, yc - s["tw"] / 2 - c, yc + s["tw"] / 2 + c, -1, d + 0.1)
+        plate -= digits(f"{round(d * 10):02d}", 30, yc - 2, s["skin"], w=1.6, h=3.0, t=0.4, depth=0.4)
+    return plate
 
 
 def main():
