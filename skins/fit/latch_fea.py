@@ -10,7 +10,7 @@ from skfem import *
 from skfem.models.elasticity import linear_elasticity, lame_parameters
 import pyamg
 yc=float(sys.argv[1]); d=float(sys.argv[2])
-w=trimesh.load('str(pathlib.Path(__file__).resolve().parents[2] / 'stl' / 'test' / 'latch_wall.stl')')
+w=trimesh.load(str(pathlib.Path(__file__).resolve().parents[2] / 'stl' / 'test' / 'latch_wall.stl'))
 W=mf.Manifold(mf.Mesh(w.vertices.astype(np.float32),w.faces.astype(np.uint32)))
 W=W^mf.Manifold.cube([30,14,4]).translate([0,yc-7,0])
 o=W.to_mesh(); t=trimesh.Trimesh(o.vert_properties[:,:3],o.tri_verts)
