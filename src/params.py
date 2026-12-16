@@ -28,6 +28,30 @@ DETENTS_DOME = [(6.0, 47.0), (-6.0, 47.0)]
 DETENT_R, DETENT_H = 1.6, 0.6     # bump sphere radius; height over the shell (the skin gap is 0.3)
 DIMPLE_CLEAR = 0.15               # dimples in the skins: same sphere, this much bigger
 
+# Skin screws (2026-12-16; the detents never clicked: a whole skin is far too stiff to spread over a bump, FEA):
+# M2.5 countersunk (ISO 10642) x 6 mm, threaded straight into the plastic like the Pi posts. Each skin piece has a
+# tab or pad with a countersunk hole, the skeleton a boss. All of them are underneath, out of sight.
+# Head: (x, y) on the underside, both sides; the neck sweeps through everything nearer the middle.
+# 15 = mask (front of the seam at x = -3), -9 = nape / hood. Base: (x, y) on the floor's underside, the pad sits
+# in a recess so the screw head is flush with the floor; 49 = chest piece (between the TCRT windows), -44 = back.
+SKIN_SCREWS_HEAD = [(15.0, 42.0), (-9.0, 42.0)]
+SKIN_SCREWS_BASE = [(49.0, 7.0), (-44.0, 12.0)]
+SKIN_SCREW_TAP = 2.2              # drawn before HOLE_COMP, as the Pi posts (validated)
+SKIN_SCREW_BOSS_D, SKIN_SCREW_BOSS_L = 6.5, 5.0
+SKIN_TAB_T = 2.0                  # skin pad under the head, under the countersunk head (head height 1.5)
+SKIN_BASE_TAB_T = 1.8             # skin tab under the floor, in a recess 0.2 deeper (the floor is 2.5)
+SKIN_BASE_TAB_W, SKIN_BASE_TAB_IN = 10.0, 5.0   # tab width; how far it reaches past the screw, inwards
+# Ears-cap tongues: the cap has no edge underneath, so it has four tongues that hang down at the sides into
+# vertical slots in the head wall, under the mask's and the nape's edge (the cap seam is at z 121 there). The cap
+# goes on first, then mask and nape cover the tongues and their screws hold everything. (x centre, z bottom);
+# the cap seam is at z 121 behind x = 0 and climbs to 129 at x = 15.
+CAP_TONGUES = [(12.0, 114.0), (-15.0, 112.0)]   # clear of the pivot boss (x 0 +- 6)
+CAP_TONGUE_W, CAP_TONGUE_T = 8.0, 1.0
+# A lip at each tongue's foot reaches out under the mask / nape, into a groove in its inner face that runs from
+# the piece's edge (x = -3) past the tongue, so the piece slides on over the lip; then the cap cannot lift.
+CAP_LIP_H, CAP_LIP_DEPTH = 2.0, 0.6     # lip height; how far it reaches into the skin (past its 0.3 gap)
+CAP_TONGUE_Y_OUT = 0.5            # tongue's outer face this far inside the head's widest section (at cz)
+
 # Small round holes print about this much under their drawn diameter on the P1P (PLA): a 3.5 mm pin that was
 # drawn into a 3.7 mm hole only fitted, snug, in one drawn 4.1 mm (stl/test/pin_holes, 2026-12-09).
 # parts.hole(d) adds it to every screw, pin and shaft hole; windows and grilles keep their size.

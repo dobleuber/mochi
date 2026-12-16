@@ -56,6 +56,17 @@ def superellipsoid(cx, cz, a, b, ctop, cbot, grow=0.0, floor=None, nsec=34, npts
     return bd.Solid.make_loft(wires, ruled=False)
 
 
+def head_prism(grow, z0, z1, npts=144):
+    """Vertical prism of the head's widest section (at cz) grown by `grow`, from z0 to z1: the cap tongues and
+    their slots are straight in z, so the cap can come down onto them, and follow the head's curve along x."""
+    h = p.HEAD
+    a, b = h["a"] + grow, h["b"] + grow
+    u = np.linspace(0, 2 * math.pi, npts, endpoint=False)
+    pts = [bd.Vector(h["cx"] + a * _sp(math.cos(t), 2 / p.E), b * _sp(math.sin(t), 2 / p.E), z0) for t in u]
+    face = bd.Face(bd.Wire([bd.Edge.make_spline(pts, periodic=True)]))
+    return bd.extrude(face, amount=z1 - z0)
+
+
 def inside(shell, x, y, z, grow=0.0):
     """True where (x, y, z) is inside the shell dict grown by `grow` (numeric test, for placing things)."""
     a, b = shell["a"] + grow, shell["b"] + grow
@@ -73,6 +84,135 @@ def surface_point(shell, x, z, side):
                   np.sign(y) * abs(y / shell["b"]) ** (p.E - 1) / shell["b"],
                   np.sign(z - shell["cz"]) * abs((z - shell["cz"]) / c) ** (p.E - 1) / c])
     return np.array([x, y, z]), g / np.linalg.norm(g)
+
+
+
+def underside_point(shell, x, y):
+    """Point on a shell dict's outer surface below its centre at (x, y), and its outward normal."""
+    c = shell["cbot"]
+    w = 1 - abs((x - shell["cx"]) / shell["a"]) ** p.E - abs(y / shell["b"]) ** p.E
+    z = shell["cz"] - c * w ** (1 / p.E)
+    q = np.array([x, y, z])
+    g = np.array([np.sign(x - shell["cx"]) * abs((x - shell["cx"]) / shell["a"]) ** (p.E - 1) / shell["a"],
+                  np.sign(y) * abs(y / shell["b"]) ** (p.E - 1) / shell["b"],
+                  -abs((z - shell["cz"]) / c) ** (p.E - 1) / c])
+    return q, g / np.linalg.norm(g)
+
+
+def axis_cyl(p0, n, length, d):
+    """Cylinder of diameter d from point p0 along unit vector n for length."""
+    return bd.Solid.make_cylinder(d / 2, length, bd.Plane(origin=tuple(map(float, p0)), z_dir=tuple(map(float, n))))
+
+
+def head_skin_screws():
+    """(boss solids, hole solids) for the skin screws under the head, along the surface normal."""
+    bosses, holes = bd.Part(), bd.Part()
+    for x, y in p.SKIN_SCREWS_HEAD:
+        for s in (1, -1):
+            q, n = underside_point(p.HEAD, x, s * y)
+            inner = q - n * p.HEAD_WALL
+            bosses += axis_cyl(inner + n * 0.5, -n, p.SKIN_SCREW_BOSS_L + 0.5, p.SKIN_SCREW_BOSS_D)
+            holes += axis_cyl(q + n * 3, -n, 3 + p.HEAD_WALL + p.SKIN_SCREW_BOSS_L - 0.8, hole(p.SKIN_SCREW_TAP))
+    return bosses, holes
+
+
+def cap_tongue_slots():
+    """(slot cuts, backing plates) in the head wall for the ears-cap tongues: vertical, open upwards."""
+    cuts, backs = bd.Part(), bd.Part()
+    w = p.CAP_TONGUE_W
+    face_in = -p.CAP_TONGUE_Y_OUT - p.CAP_TONGUE_T - 0.2          # the slot's inner face, from the surface
+    for x, z0 in p.CAP_TONGUES:
+        for s in (1, -1):
+            y0, y1 = sorted((s * 20, s * 80))
+            cuts += box(x - w / 2 - 0.3, x + w / 2 + 0.3, y0, y1, z0 - 0.5, 150) - head_prism(face_in, z0 - 1, 151)
+            backs += (box(x - w / 2 - 2.5, x + w / 2 + 2.5, y0, y1, z0 - 3, z0 + 26)
+                      & head_prism(face_in + 0.5, z0 - 3, z0 + 26)) - head_prism(face_in - 2.4, z0 - 4, z0 + 27)
+    return cuts, backs
+
+
+
+# --- the skin side of the skin screws (skins/fit/screws.py adds these to the printed skin pieces) ---
+CSK_D, CSK_HOLE = 5.4, 3.4            # M2.5 countersunk head seat (head 5.0) and the clearance hole, drawn
+
+
+def _countersink(p0, n, depth):
+    """Cut for an M2.5 countersunk screw going in along -n: seat at p0 + n * depth (the outer face of the pad),
+    90 deg cone down to the clearance hole, the hole on through the pad."""
+    top = p0 + n * depth
+    cone = bd.Solid.make_cone(CSK_D / 2, CSK_HOLE / 2 - 0.01, (CSK_D - CSK_HOLE) / 2,
+                              bd.Plane(origin=tuple(map(float, top)), z_dir=tuple(map(float, -n))))
+    return cone + axis_cyl(top + n * 0.01, -n, depth + 2.0, CSK_HOLE)
+
+
+def skin_head_pads(x):
+    """(add, cut) for a head skin piece whose screws are at x (p.SKIN_SCREWS_HEAD): a 10 mm pad under the head,
+    SKIN_TAB_T thick over the skin's inner face (0.3 off the shell), and the countersunk hole; where the skin is
+    thicker, a 6.5 mm well from outside down to the seat."""
+    add, cut = bd.Part(), bd.Part()
+    for xx, y in p.SKIN_SCREWS_HEAD:
+        if xx != x:
+            continue
+        for s in (1, -1):
+            q, n = underside_point(p.HEAD, xx, s * y)
+            base = q + n * 0.3
+            add += axis_cyl(base, n, p.SKIN_TAB_T, 10.0)
+            cut += _countersink(base, n, p.SKIN_TAB_T)
+            cut += axis_cyl(base + n * p.SKIN_TAB_T, n, 30, 6.5)
+    return add, cut
+
+
+def skin_base_tabs(x):
+    """(add, cut) for a body skin piece whose screws are at x (p.SKIN_SCREWS_BASE): a tab from the skin's lower
+    edge in under the floor, into the tub's recess, flush with the floor, and the countersunk hole from below."""
+    add, cut = bd.Part(), bd.Part()
+    out = 1 if x > 0 else -1
+    skin = superellipsoid(**p.BASE, grow=1.5, floor=p.FLOOR_Z) - superellipsoid(**p.BASE, grow=0.3, floor=p.FLOOR_Z)
+    for xx, y in p.SKIN_SCREWS_BASE:
+        if xx != x:
+            continue
+        for s in (1, -1):
+            x0, x1 = sorted((x - out * (p.SKIN_BASE_TAB_IN - 0.3), out * 80))
+            y0, y1 = s * y - p.SKIN_BASE_TAB_W / 2, s * y + p.SKIN_BASE_TAB_W / 2
+            low = box(x0, x1, y0, y1, p.FLOOR_Z, p.FLOOR_Z + p.SKIN_BASE_TAB_T)
+            low &= superellipsoid(**p.BASE, grow=1.5, floor=p.FLOOR_Z - 1)
+            high = box(x0, x1, y0, y1, p.FLOOR_Z + p.SKIN_BASE_TAB_T - 0.01, p.FLOOR_Z + 5) & skin
+            add += low + high
+            cut += _countersink(np.array([x, s * y, p.FLOOR_Z + p.SKIN_BASE_TAB_T]), np.array([0, 0, -1.0]),
+                                p.SKIN_BASE_TAB_T)
+    return add, cut
+
+
+def cap_tongues(seams):
+    """The ears-cap's tongues: a 1 mm plate hanging down into each slot of cap_tongue_slots, joined to the cap
+    above its seam by a block that fills the slot up to the cap's inner face. seams[i] = the cap's lower edge
+    (z) at CAP_TONGUES[i]."""
+    add = bd.Part()
+    w = p.CAP_TONGUE_W
+    out, inn = -p.CAP_TONGUE_Y_OUT, -p.CAP_TONGUE_Y_OUT - p.CAP_TONGUE_T
+    for (x, z0), zs in zip(p.CAP_TONGUES, seams):
+        for s in (1, -1):
+            y0, y1 = sorted((s * 20, s * 80))
+            plate = box(x - w / 2, x + w / 2, y0, y1, z0 + 0.3, 145) & head_prism(out, z0, 146)
+            plate -= head_prism(inn, z0, 146)
+            block = box(x - w / 2, x + w / 2, y0, y1, max(zs, z0) + 1.0, 145) - head_prism(inn, z0, 146)
+            lip = box(x - w / 2, x + w / 2, y0, y1, z0 + 0.3, z0 + 0.3 + p.CAP_LIP_H) - head_prism(inn, z0, 146)
+            add += (plate + block) & HEAD_OUT(1.0)
+            add += lip & HEAD_OUT(0.3 + p.CAP_LIP_DEPTH)
+    return add
+
+def cap_lip_groove(x_edge, x_far):
+    """Cut for the mask's / nape's inner face: a groove the cap tongue's lip slides along (from the piece's edge at
+    x_edge to past the lip at x_far) as the piece goes on, so the lip stays under it and the cap cannot lift."""
+    cut = bd.Part()
+    x0, x1 = sorted((x_edge, x_far))
+    for x, z0 in p.CAP_TONGUES:
+        if not (x0 <= x <= x1):
+            continue
+        for s in (1, -1):
+            y0, y1 = sorted((s * 20, s * 80))
+            cut += (box(x0, x1, y0, y1, z0 + 0.1, z0 + 0.5 + p.CAP_LIP_H)
+                    & HEAD_OUT(0.3 + p.CAP_LIP_DEPTH + 0.2)) - HEAD_OUT(0.0)
+    return cut
 
 
 def detent_centres(shell, pts, h=None):
@@ -174,6 +314,15 @@ def _base_body():
     body -= zcyl(-12, 0, 50, 80, 12)
     # charge/switch: a 12 mm hole at the back for the switch
     body -= xcyl(-70, -40, 0, 36, 12)
+    # skin screws under the floor: a recess for each skin tab, a boss on the floor above it
+    for x, y in p.SKIN_SCREWS_BASE:
+        out = 1 if x > 0 else -1                      # the tab runs from the skin's edge (outwards) to past the screw
+        for s in (1, -1):
+            x0, x1 = sorted((x - out * p.SKIN_BASE_TAB_IN, out * 80))
+            body -= box(x0, x1, s * y - p.SKIN_BASE_TAB_W / 2 - 0.3, s * y + p.SKIN_BASE_TAB_W / 2 + 0.3,
+                        -1, p.FLOOR_Z + p.SKIN_BASE_TAB_T + 0.2)
+            body += zcyl(x, s * y, FLOOR_TOP - 0.5, FLOOR_TOP + p.SKIN_SCREW_BOSS_L, p.SKIN_SCREW_BOSS_D) & keep_in
+            body -= zcyl(x, s * y, -1, FLOOR_TOP + p.SKIN_SCREW_BOSS_L - 0.8, hole(p.SKIN_SCREW_TAP))
     return body
 
 
@@ -187,7 +336,7 @@ def base_parts():
     lip = lip & box(-80, 80, -80, 80, p.SPLIT_Z - 1, p.SPLIT_Z + 3) - wells(p.WALL)
     tub += lip
     dome -= superellipsoid(**p.BASE, grow=-p.WALL + 0.25, floor=p.FLOOR_Z) & box(-80, 80, -80, 80, p.SPLIT_Z - 1, p.SPLIT_Z + 3.2)
-    dome += detents(p.BASE, p.DETENTS_DOME) - BASE_IN()                              # skin detents
+    # (no skin detents: see SKIN_SCREWS_BASE)
     return tub, dome
 
 
@@ -444,7 +593,14 @@ def head_shell():
     h -= horn_sweep()
     # mic: the USB mic in the top USB port pokes out of the left side
     h -= ycyl(p.PI_BOARD_X - 8, 40, 70, p.PI_Z0 + p.PI_W - 9, 10)
-    h += detents(p.HEAD, p.DETENTS_HEAD) - HEAD_IN()                                   # skin detents
+    # (the skin detents are gone: they never clicked; the skins are screwed on, see SKIN_SCREWS_HEAD)
+    # skin screws underneath, and the slots for the ears-cap tongues
+    bosses, holes = head_skin_screws()
+    h += bosses & keep
+    cuts, backs = cap_tongue_slots()
+    h += backs & keep
+    h -= cuts
+    h -= holes
     return h
 
 
