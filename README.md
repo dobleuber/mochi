@@ -52,17 +52,20 @@ Shells print solid; the neck, clamps and rims at about 60 % fill.
 | wheel_rim | PLA | 2 | 34 × 10 × 34 | 5 |
 | tire | TPU | 2 | 40 × 8 × 40 | 4 |
 | head_face | PLA | 1 | 18 × 105 × 84 | 36 |
-| head_back | PLA | 1 | 64 × 117 × 94 | 69 |
+| head_back | PLA | 1 | 64 × 117 × 94 | 71 |
 | link | PLA | 1 | 14 × 3 × 18 | 0.4 |
 
 The head shell is where the Meshy design goes (see the Meshy plan): its outside can change as long as
 the mounts, windows and slots stay.
 
-The head shell and the dome are also the skeleton the skins (`skins/`) snap onto: three pairs of
-detents on the head (mask, hood or nape, ears cap) and two on the dome (chest, back), 0.6 mm bumps of
-3.2 mm diameter (`DETENTS_*` in `params.py`). Each skin piece has matching dimples a few mm inside its
-seam, so it only rides over a bump for a few mm while it slides on (0.3 mm of interference over the
-0.3 mm skin gap).
+The head shell and the base are also the skeleton the skins (`skins/`) are screwed onto, with hidden M2.5 x 6
+countersunk screws threaded into the plastic (`SKIN_SCREWS_*` in `params.py`): two bosses under the head for the
+mask and two for the nape or hood (at y = +-42, the only room the neck leaves), and two under the floor for the
+chest and two for the back, in recesses so the skin tabs and screw heads sit flush with the floor. The ears cap has
+four tongues that drop into slots in the head's sides, with lips that the mask and nape slide over, so the cap
+cannot lift (`CAP_*`). `skins/fit/screws.py` adds the pads, tabs and tongues to the printed skin pieces. The first
+idea, detents to snap the skins on, never clicked: an FEA of whole masks gives 240 to 800 N to spread a skin 1 mm,
+so a skin cannot ride over a bump; a spring tongue in the skeleton was tried too and gave no feel.
 
 ### Test prints first
 

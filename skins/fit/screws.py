@@ -16,6 +16,11 @@ import build123d as bd
 import params as p
 import parts as P
 
+# The dog's cap comes down over the front of the mask, so the mask goes on first and the cap after it: no front
+# tongues (they would hit the mask) and no groove in the mask; the rear lips under the nape hold the cap,
+# and the cap holds the mask.
+CAP_OVER_MASK = {"perro"}
+
 ROLE = {"mascara": "mask", "nuca": "nape", "capucha": "nape", "gorro": "cap", "orejas": "cap",
         "pecho": "chest", "espalda": "back"}
 
@@ -55,10 +60,10 @@ def seam_z(piece, x):
     return float(max(zs))
 
 
-def features(role, piece):
+def features(role, piece, theme=""):
     if role == "mask":
         add, cut = P.skin_head_pads(p.SKIN_SCREWS_HEAD[0][0])
-        return add, cut + P.cap_lip_groove(-3.5, 30.0)
+        return add, (cut if theme in CAP_OVER_MASK else cut + P.cap_lip_groove(-3.5, 30.0))
     if role == "nape":
         add, cut = P.skin_head_pads(p.SKIN_SCREWS_HEAD[1][0])
         return add, cut + P.cap_lip_groove(-2.5, -30.0)
@@ -67,7 +72,8 @@ def features(role, piece):
     if role == "back":
         return P.skin_base_tabs(p.SKIN_SCREWS_BASE[1][0])
     if role == "cap":
-        return P.cap_tongues([seam_z(piece, x) for x, _ in p.CAP_TONGUES]), None
+        use = [not (theme in CAP_OVER_MASK and x > 0) for x, _ in p.CAP_TONGUES]
+        return P.cap_tongues([seam_z(piece, x) for x, _ in p.CAP_TONGUES], use), None
     return None, None
 
 
@@ -85,7 +91,7 @@ def main():
         m = trimesh.load(f)
         robot = m.copy()
         robot.apply_transform(M)
-        add, cut = features(role, robot)
+        add, cut = features(role, robot, theme)
         out = to_mf(robot)
         out = out + cad(add)
         if cut is not None:

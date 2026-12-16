@@ -182,14 +182,18 @@ def skin_base_tabs(x):
     return add, cut
 
 
-def cap_tongues(seams):
+def cap_tongues(seams, use=None):
     """The ears-cap's tongues: a 1 mm plate hanging down into each slot of cap_tongue_slots, joined to the cap
     above its seam by a block that fills the slot up to the cap's inner face. seams[i] = the cap's lower edge
-    (z) at CAP_TONGUES[i]."""
+    (z) at CAP_TONGUES[i]. use[i] False leaves tongue i out (a cap that comes down over the mask
+    would hit it with the front ones)."""
     add = bd.Part()
     w = p.CAP_TONGUE_W
     out, inn = -p.CAP_TONGUE_Y_OUT, -p.CAP_TONGUE_Y_OUT - p.CAP_TONGUE_T
-    for (x, z0), zs in zip(p.CAP_TONGUES, seams):
+    use = use or [True] * len(p.CAP_TONGUES)
+    for (x, z0), zs, on in zip(p.CAP_TONGUES, seams, use):
+        if not on:
+            continue
         for s in (1, -1):
             y0, y1 = sorted((s * 20, s * 80))
             plate = box(x - w / 2, x + w / 2, y0, y1, z0 + 0.3, 145) & head_prism(out, z0, 146)
