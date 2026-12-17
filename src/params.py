@@ -47,6 +47,7 @@ SKIN_BASE_TAB_W, SKIN_BASE_TAB_IN = 10.0, 5.0   # tab width; how far it reaches 
 # the cap seam is at z 121 behind x = 0 and climbs to 129 at x = 15.
 CAP_TONGUES = [(12.0, 114.0), (-15.0, 112.0)]   # clear of the pivot boss (x 0 +- 6)
 CAP_TONGUE_W, CAP_TONGUE_T = 8.0, 1.0
+CAP_SLOT_SIDE, CAP_SLOT_IN = 0.3, 0.2   # slot clearance: each side along x; behind the tongue (towards the inside)
 # A lip at each tongue's foot reaches out under the mask / nape, into a groove in its inner face that runs from
 # the piece's edge (x = -3) past the tongue, so the piece slides on over the lip; then the cap cannot lift.
 CAP_LIP_H, CAP_LIP_DEPTH = 2.0, 0.6     # lip height; how far it reaches into the skin (past its 0.3 gap)

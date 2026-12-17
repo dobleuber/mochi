@@ -120,12 +120,13 @@ def cap_tongue_slots():
     """(slot cuts, backing plates) in the head wall for the ears-cap tongues: vertical, open upwards."""
     cuts, backs = bd.Part(), bd.Part()
     w = p.CAP_TONGUE_W
-    face_in = -p.CAP_TONGUE_Y_OUT - p.CAP_TONGUE_T - 0.2          # the slot's inner face, from the surface
+    face_in = -p.CAP_TONGUE_Y_OUT - p.CAP_TONGUE_T - p.CAP_SLOT_IN   # the slot's inner face, from the surface
     for x, z0 in p.CAP_TONGUES:
         for s in (1, -1):
             y0, y1 = sorted((s * 20, s * 80))
-            cuts += box(x - w / 2 - 0.3, x + w / 2 + 0.3, y0, y1, z0 - 0.5, 150) - head_prism(face_in, z0 - 1, 151)
-            backs += (box(x - w / 2 - 2.5, x + w / 2 + 2.5, y0, y1, z0 - 3, z0 + 26)
+            c = p.CAP_SLOT_SIDE
+            cuts += box(x - w / 2 - c, x + w / 2 + c, y0, y1, z0 - 0.5, 150) - head_prism(face_in, z0 - 1, 151)
+            backs += (box(x - w / 2 - c - 2.2, x + w / 2 + c + 2.2, y0, y1, z0 - 3, z0 + 26)
                       & head_prism(face_in + 0.5, z0 - 3, z0 + 26)) - head_prism(face_in - 2.4, z0 - 4, z0 + 27)
     return cuts, backs
 
