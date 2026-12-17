@@ -21,6 +21,9 @@ import parts as P
 # and the cap holds the mask.
 CAP_OVER_MASK = {"perro"}
 
+# Themes with no ears cap (a hood instead): no grooves in the mask and hood.
+NO_CAP = {"astronauta", "muneco_nieve"}
+
 ROLE = {"mascara": "mask", "nuca": "nape", "capucha": "nape", "gorro": "cap", "orejas": "cap",
         "pecho": "chest", "espalda": "back"}
 
@@ -63,10 +66,10 @@ def seam_z(piece, x):
 def features(role, piece, theme=""):
     if role == "mask":
         add, cut = P.skin_head_pads(p.SKIN_SCREWS_HEAD[0][0])
-        return add, (cut if theme in CAP_OVER_MASK else cut + P.cap_lip_groove(-3.5, 30.0))
+        return add, (cut if theme in CAP_OVER_MASK or theme in NO_CAP else cut + P.cap_lip_groove(-3.5, 30.0))
     if role == "nape":
         add, cut = P.skin_head_pads(p.SKIN_SCREWS_HEAD[1][0])
-        return add, cut + P.cap_lip_groove(-2.5, -30.0)
+        return add, (cut if theme in NO_CAP else cut + P.cap_lip_groove(-2.5, -30.0))
     if role == "chest":
         return P.skin_base_tabs(p.SKIN_SCREWS_BASE[0][0])
     if role == "back":
