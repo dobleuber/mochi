@@ -79,8 +79,8 @@
   "head_back": {
     "material": "PLA",
     "qty": 1,
-    "volume_cm3": 57.3,
-    "mass_g": 71.0,
+    "volume_cm3": 57.0,
+    "mass_g": 70.7,
     "size_mm": [
       64.1,
       117.3,
@@ -105,11 +105,11 @@
       -0.01,
       38.52
     ],
-    "head_shell_g": 109.0,
+    "head_shell_g": 108.7,
     "head_shell_com": [
-      2.85,
+      2.9,
       -0.2,
-      118.8
+      118.81
     ],
     "rim_g": 4.7,
     "tire_g": 3.8,
