@@ -51,7 +51,9 @@ CAP_SLOT_SIDE, CAP_SLOT_IN = 0.3, 0.2   # slot clearance: each side along x; beh
 # A lip at each tongue's foot reaches out under the mask / nape, into a groove in its inner face that runs from
 # the piece's edge (x = -3) past the tongue, so the piece slides on over the lip; then the cap cannot lift.
 CAP_LIP_H, CAP_LIP_DEPTH = 2.0, 0.6     # lip height; how far it reaches into the skin (past its 0.3 gap)
-CAP_GROOVE_CLEAR = 0.2  # groove over the lip, above, below and past its tip (0.2 was tight on the P1P)
+# Groove over the lip: clearance below it, above it and past its tip, the same all round so the lip sits centred.
+# 0.2 was tight on the P1P, 0.6 fitted but loose; 0.5 on test.
+CAP_GROOVE_BELOW, CAP_GROOVE_ABOVE, CAP_GROOVE_TIP = 0.5, 0.5, 0.5
 CAP_TONGUE_Y_OUT = 0.5            # tongue's outer face this far inside the head's widest section (at cz)
 
 # Small round holes print about this much under their drawn diameter on the P1P (PLA): a 3.5 mm pin that was
