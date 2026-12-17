@@ -202,7 +202,7 @@ def cap_tongues(seams, use=None):
             block = box(x - w / 2, x + w / 2, y0, y1, max(zs, z0) + 1.0, 145) - head_prism(inn, z0, 146)
             lip = box(x - w / 2, x + w / 2, y0, y1, z0 + 0.3, z0 + 0.3 + p.CAP_LIP_H) - head_prism(inn, z0, 146)
             add += (plate + block) & HEAD_OUT(1.0)
-            add += lip & HEAD_OUT(0.3 + p.CAP_LIP_DEPTH)
+            add += lip & HEAD_OUT(0.3 - p.CAP_RECESS + p.CAP_LIP_DEPTH)
     return add
 
 def cap_lip_groove(x_edge, x_far):
@@ -216,8 +216,37 @@ def cap_lip_groove(x_edge, x_far):
         for s in (1, -1):
             y0, y1 = sorted((s * 20, s * 80))
             cut += (box(x0, x1, y0, y1, z0 + 0.3 - p.CAP_GROOVE_BELOW, z0 + 0.3 + p.CAP_LIP_H + p.CAP_GROOVE_ABOVE)
-                    & HEAD_OUT(0.3 + p.CAP_LIP_DEPTH + p.CAP_GROOVE_TIP)) - HEAD_OUT(0.0)
+                    & HEAD_OUT(0.3 - p.CAP_RECESS + p.CAP_LIP_DEPTH + p.CAP_GROOVE_TIP)) - HEAD_OUT(-p.CAP_RECESS)
     return cut
+
+
+def _cap_band_z(z0, grow=0.0):
+    return z0 + 0.3 - p.CAP_GROOVE_BELOW - 1.0 + grow, z0 + 0.3 + p.CAP_LIP_H + p.CAP_GROOVE_ABOVE + 1.0 - grow
+
+
+def cap_recess():
+    """Bands in the head's outer face along the cap grooves' path, CAP_RECESS deep, for the skin ribs."""
+    cut = bd.Part()
+    for (x, z0), (xa, xb) in zip(p.CAP_TONGUES, p.CAP_BANDS):
+        z_lo, z_hi = _cap_band_z(z0)
+        for s in (1, -1):
+            y0, y1 = sorted((s * 20, s * 80))
+            cut += box(xa, xb, y0, y1, z_lo, z_hi) & (HEAD_OUT(0.01) - HEAD_OUT(-p.CAP_RECESS))
+    return cut
+
+
+def cap_rib(x_edge, x_far):
+    """The mask's / nape's rib into cap_recess (0.3 off it all round), from the piece's edge x_edge to x_far."""
+    add = bd.Part()
+    x0, x1 = sorted((x_edge, x_far))
+    for (x, z0), (xa, xb) in zip(p.CAP_TONGUES, p.CAP_BANDS):
+        if not (x0 <= x <= x1):
+            continue
+        z_lo, z_hi = _cap_band_z(z0, 0.3)
+        for s in (1, -1):
+            y0, y1 = sorted((s * 20, s * 80))
+            add += box(max(x0, xa + 0.3), min(x1, xb - 0.3), y0, y1, z_lo, z_hi) & (HEAD_OUT(0.31) - HEAD_OUT(0.3 - p.CAP_RECESS))
+    return add
 
 
 def detent_centres(shell, pts, h=None):
@@ -605,6 +634,7 @@ def head_shell():
     cuts, backs = cap_tongue_slots()
     h += backs & keep
     h -= cuts
+    h -= cap_recess()
     h -= holes
     return h
 

@@ -63,21 +63,46 @@ def seam_z(piece, x):
     return float(max(zs))
 
 
+def clip_rib(rib, piece):
+    """Keep a rib only under the piece: the piece moved 0.6 mm in towards the head, on each side, covers it."""
+    out = mf.Manifold()
+    m = to_mf(piece)
+    for s in (1, -1):
+        half = mf.Manifold.cube([400, 200, 400]).translate([-200, 0 if s > 0 else -200, -100])
+        out = out + ((rib ^ half) ^ m.translate([0, -s * 0.6, 0]))
+    return out
+
+
 def features(role, piece, theme=""):
     if role == "mask":
         add, cut = P.skin_head_pads(p.SKIN_SCREWS_HEAD[0][0])
-        return add, (cut if theme in CAP_OVER_MASK or theme in NO_CAP else cut + P.cap_lip_groove(-3.5, 30.0))
+        if theme in CAP_OVER_MASK or theme in NO_CAP:
+            return add, cut, None
+        return add, cut + P.cap_lip_groove(-3.5, 30.0), P.cap_rib(-3.5, 30.0)
     if role == "nape":
         add, cut = P.skin_head_pads(p.SKIN_SCREWS_HEAD[1][0])
-        return add, (cut if theme in NO_CAP else cut + P.cap_lip_groove(-2.5, -30.0))
+        if theme in NO_CAP:
+            return add, cut, None
+        return add, cut + P.cap_lip_groove(-2.5, -30.0), P.cap_rib(-2.5, -30.0)
     if role == "chest":
-        return P.skin_base_tabs(p.SKIN_SCREWS_BASE[0][0])
+        return (*P.skin_base_tabs(p.SKIN_SCREWS_BASE[0][0]), None)
     if role == "back":
-        return P.skin_base_tabs(p.SKIN_SCREWS_BASE[1][0])
+        return (*P.skin_base_tabs(p.SKIN_SCREWS_BASE[1][0]), None)
     if role == "cap":
         use = [not (theme in CAP_OVER_MASK and x > 0) for x, _ in p.CAP_TONGUES]
-        return P.cap_tongues([seam_z(piece, x) for x, _ in p.CAP_TONGUES], use), None
-    return None, None
+        return P.cap_tongues([seam_z(piece, x) for x, _ in p.CAP_TONGUES], use), None, None
+    return None, None, None
+
+
+def build(role, robot, theme):
+    """The piece (robot frame, trimesh) with its screw features, as a manifold."""
+    add, cut, rib = features(role, robot, theme)
+    out = to_mf(robot) + cad(add)
+    if rib is not None:
+        out = out + clip_rib(cad(rib), robot)
+    if cut is not None:
+        out = out - cad(cut)
+    return out
 
 
 def main():
@@ -94,12 +119,7 @@ def main():
         m = trimesh.load(f)
         robot = m.copy()
         robot.apply_transform(M)
-        add, cut = features(role, robot, theme)
-        out = to_mf(robot)
-        out = out + cad(add)
-        if cut is not None:
-            out = out - cad(cut)
-        res = from_mf(out)
+        res = from_mf(build(role, robot, theme))
         res.apply_transform(np.linalg.inv(M))
         (dst / f"skin_{theme}").mkdir(parents=True, exist_ok=True)
         res.export(dst / f"skin_{theme}" / f"{theme}_{name}.stl")
