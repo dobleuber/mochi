@@ -215,8 +215,9 @@ def cap_lip_groove(x_edge, x_far):
             continue
         for s in (1, -1):
             y0, y1 = sorted((s * 20, s * 80))
-            cut += (box(x0, x1, y0, y1, z0 + 0.1, z0 + 0.5 + p.CAP_LIP_H)
-                    & HEAD_OUT(0.3 + p.CAP_LIP_DEPTH + 0.2)) - HEAD_OUT(0.0)
+            g = p.CAP_GROOVE_CLEAR
+            cut += (box(x0, x1, y0, y1, z0 + 0.3 - g, z0 + 0.3 + p.CAP_LIP_H + g)
+                    & HEAD_OUT(0.3 + p.CAP_LIP_DEPTH + g)) - HEAD_OUT(0.0)
     return cut
 
 
