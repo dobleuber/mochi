@@ -42,12 +42,15 @@ MAG_L_D, MAG_L_T = 7.8, 2.8       # measured by the owner (diameter, thickness)
 MAG_S_D, MAG_S_T = 4.8, 1.5
 MAG_FIT_T = 0.2                   # pocket depth over the magnet's thickness
 MAG_FIT_D = 0.2                   # pocket diameter over the magnet's, before HOLE_COMP: 0.6 drawn, as the validated pins
-MAG_BOSS_D = 10.5
-MAG_SKIN_COVER = 0.4              # plastic over a magnet: in the skins; under the head's curved wall (at the
-MAG_HEAD_COVER = 0.8              #   magnet's centre, less at its edge); in the tub's floor, over the tab's recess
-MAG_BASE_COVER = 0.5
+MAG_BOSS_D = 11.6                 # 1.6 mm of wall around the pocket
+# Plastic a magnet pulls against, at least 1.0 mm (5 layers, or 2 lines where it prints standing up): the first test, at
+# 0.4 to 0.8 mm, printed as one or two layers and looked too weak for these magnets.
+MAG_SKIN_COVER = 1.0              # in the skins
+MAG_HEAD_COVER = (1.9, 1.55)      # in the head, at the magnet's centre, mask / nape: the wall curves away, 1.0 at the edge
+MAG_BASE_COVER = 1.0              # in the tub's floor, over the tab's recess
 SCREW_TAP_M25 = 2.2               # M2.5 threaded into plastic, drawn before HOLE_COMP, as the Pi posts (validated)
-SKIN_BASE_TAB_T = 1.8             # skin tab under the floor, in a recess 0.2 deeper (the floor is 2.5)
+SKIN_BASE_TAB_T = 2.7             # skin tab under the floor: cover, small magnet, 0.2; its recess is 0.2 deeper, and
+SKIN_BASE_ROOF_T = 1.2            #   the floor (2.5) rises over the recess so this much stays above it
 SKIN_BASE_TAB_W, SKIN_BASE_TAB_IN = 10.0, 5.0   # tab width; how far it reaches past the magnet, inwards
 # Ears-cap tongues: the cap has no edge underneath, so it has four tongues that hang down at the sides into
 # vertical slots in the head wall, under the mask's and the nape's edge (the cap seam is at z 121 there). The cap

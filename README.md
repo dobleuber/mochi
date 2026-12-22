@@ -78,9 +78,11 @@ the mounts, windows and slots stay.
 The head shell and the base are also the skeleton the skins (`skins/`) hold onto, with hidden magnets
 (`SKIN_MAGNETS_*` in `params.py`): two under the head for the mask (x 15, y ±42) and two for the nape or hood (x −32.5,
 y ±28; further forward the pad hits the neck near +35°), and two in the floor for the chest and two for the back, over
-recesses for the skins' tabs. Each magnet sits behind 0.4 to 0.8 mm of plastic on the side it pulls to. Calculated pull
-(N35 to N38 magnets): about 4 to 5 N at each head magnet, so 9 N for a mask that weighs 0.65 N, and 1.7 to 2 N at each
-floor magnet. Not printed yet. Before this the same places had M2.5 screws, which fitted. The ears cap has
+recesses for the skins' tabs. Each magnet pulls against at least 1.0 mm of plastic, in the
+skeleton and in the skins, and is glued in. The first test print, at 0.4 to 0.8 mm, fitted but its magnet walls came out one
+or two layers thick, too weak. Calculated pull through the thicker walls (N35 to N38 magnets): 2.0 to 2.8 N at each head
+magnet, so at least 4 N for a mask that weighs 0.65 N, and 1.0 to 1.2 N at each floor magnet, 2 N for a chest that weighs
+0.25 N. Before this the same places had M2.5 screws, which fitted. The ears cap has
 four tongues that drop into slots in the head's sides, with lips that the mask and nape slide over, so the cap
 cannot lift (`CAP_*`). `skins/fit/screws.py` adds the pads, tabs, magnet pockets and tongues to the printed skin pieces. The first
 idea, detents to snap the skins on, never clicked: an FEA of whole masks gives 240 to 800 N to spread a skin 1 mm,
@@ -117,6 +119,11 @@ One-off checks (2026-12-21, not scripted here): the eight skins, with their scre
 body skins at the same five angles (no overlap); both motors have a way in without the shelf; the Pi and Crickit, as
 boxes, have a way into the back half; the camera's view
 (53.5° × 41.4°) is clear through the face and all eight masks.
+
+Mount strength ([3D Builds](https://claude.ai/artifact/JkWuLXWjeJA6DJQai9rdsu), print solver, PLA, 3 walls, solid, laid as they print, estimates; target
+factor 2): magnet pushed against its wall with 30 N, over ten times its pull, head 9.4 (the first test's shape: 1.7), mask 7.9 (was 1.6),
+floor 5.2; the chest's tab at 15 N, 2.5; a display pressed with 30 N, 5.9; a display post pushed sideways with 10 N, 7.9; the Pico's
+posts pulled with about 20 N in all, 11.7. The solver marks the floor, tab and display results as rough. Screws, glue and knocks are not covered.
 
 Neck strength (3D Builds' print solver, PLA, 4 walls, 60 %, held by its four screws, an estimate): lifting the robot by
 the head, 14 N, factor 6.7. Pushed sideways at the axis with 20 N it holds (factor 2.7) but moves 6.3 mm, over the

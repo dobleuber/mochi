@@ -1,5 +1,5 @@
 """Add the skin-magnet features to the printed skin pieces (imprimir/skin_<theme>/): pads with a magnet pocket under the
-head (mask x 15, nape / hood x -32.5, with the cable hole beside it), tabs under the floor (chest x 49, back x -44), the ears-cap tongues and the
+head (mask x 15, nape / hood x -32.5, with the cable hole beside it), tabs under the floor (chest x 46.5, back x -41.5), the ears-cap tongues and the
 grooves in the mask and nape that their lips slide along.
 
     python3 skins/fit/screws.py IN_DIR OUT_DIR [THEME ...]     (IN_DIR/OUT_DIR hold skin_<theme>/ folders)

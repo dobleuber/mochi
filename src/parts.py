@@ -108,12 +108,12 @@ def head_skin_magnets():
     """(boss solids, pocket cuts) for the skin magnets under the head, along the surface normal: the pockets open
     inwards, MAG_HEAD_COVER of the wall stays over them."""
     bosses, cuts = bd.Part(), bd.Part()
-    depth = p.MAG_HEAD_COVER + p.MAG_L_T + p.MAG_FIT_T
-    for x, y in p.SKIN_MAGNETS_HEAD:
+    for (x, y), cover in zip(p.SKIN_MAGNETS_HEAD, p.MAG_HEAD_COVER):
+        depth = cover + p.MAG_L_T + p.MAG_FIT_T
         for s in (1, -1):
             q, n = underside_point(p.HEAD, x, s * y)
             bosses += axis_cyl(q - n * 1.0, -n, depth - 1.0, p.MAG_BOSS_D)
-            cuts += axis_cyl(q - n * p.MAG_HEAD_COVER, -n, depth + 3, hole(p.MAG_L_D + p.MAG_FIT_D))
+            cuts += axis_cyl(q - n * cover, -n, depth + 3, hole(p.MAG_L_D + p.MAG_FIT_D))
     return bosses, cuts
 
 
@@ -166,8 +166,7 @@ def skin_head_pads(x):
 
 def skin_base_tabs(x):
     """(add, cut) for a body skin piece whose magnets are at x (p.SKIN_MAGNETS_BASE): a tab from the skin's lower
-    edge in under the floor, into the tub's recess, and a pocket for a small magnet in it, open downwards (a pad
-    around it stands a little under the floor)."""
+    edge in under the floor, into the tub's recess, and a pocket for a small magnet in it, open downwards."""
     add, cut = bd.Part(), bd.Part()
     out = 1 if x > 0 else -1
     skin = superellipsoid(**p.BASE, grow=1.5, floor=p.FLOOR_Z) - superellipsoid(**p.BASE, grow=0.3, floor=p.FLOOR_Z)
@@ -181,8 +180,8 @@ def skin_base_tabs(x):
             low &= superellipsoid(**p.BASE, grow=1.5, floor=p.FLOOR_Z - 1)
             high = box(x0, x1, y0, y1, p.FLOOR_Z + p.SKIN_BASE_TAB_T - 0.01, p.FLOOR_Z + 5) & skin
             top = p.FLOOR_Z + p.SKIN_BASE_TAB_T - p.MAG_SKIN_COVER
-            add += low + high + zcyl(x, s * y, top - p.MAG_S_T, p.FLOOR_Z + 0.5, p.MAG_S_D + 3.4)
-            cut += zcyl(x, s * y, top - p.MAG_S_T - 1, top, hole(p.MAG_S_D + p.MAG_FIT_D))
+            add += low + high
+            cut += zcyl(x, s * y, p.FLOOR_Z - 1, top, hole(p.MAG_S_D + p.MAG_FIT_D))
     return add, cut
 
 
@@ -373,8 +372,11 @@ def _base_body():
             top = p.FLOOR_Z + p.SKIN_BASE_TAB_T + 0.2
             z0 = top + p.MAG_BASE_COVER
             z1 = z0 + p.MAG_L_T + p.MAG_FIT_T
+            w = p.SKIN_BASE_TAB_W / 2 + 0.3
+            r0, r1 = sorted((x - out * (p.SKIN_BASE_TAB_IN + p.SKIN_BASE_ROOF_T), out * 80))
+            body += box(r0, r1, s * y - w - 0.4, s * y + w + 0.4, FLOOR_TOP - 0.5, top + p.SKIN_BASE_ROOF_T) & keep_in
             body += zcyl(x, s * y, FLOOR_TOP - 0.5, z1, p.MAG_BOSS_D) & keep_in
-            body -= box(x0, x1, s * y - p.SKIN_BASE_TAB_W / 2 - 0.3, s * y + p.SKIN_BASE_TAB_W / 2 + 0.3, -1, top)
+            body -= box(x0, x1, s * y - w, s * y + w, -1, top)
             body -= zcyl(x, s * y, z0, z1 + 3, hole(p.MAG_L_D + p.MAG_FIT_D))
     return body
 

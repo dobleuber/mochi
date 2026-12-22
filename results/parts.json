@@ -2,8 +2,8 @@
   "base_tub": {
     "material": "PLA",
     "qty": 1,
-    "volume_cm3": 49.8,
-    "mass_g": 61.7,
+    "volume_cm3": 50.2,
+    "mass_g": 62.2,
     "size_mm": [
       110.8,
       75.9,
@@ -90,8 +90,8 @@
   "head_back": {
     "material": "PLA",
     "qty": 1,
-    "volume_cm3": 57.2,
-    "mass_g": 71.0,
+    "volume_cm3": 57.7,
+    "mass_g": 71.6,
     "size_mm": [
       64.1,
       117.3,
@@ -110,17 +110,17 @@
     ]
   },
   "_sim": {
-    "base_g": 121.1,
+    "base_g": 121.6,
     "base_com": [
       2.71,
       0.0,
-      38.18
+      38.08
     ],
-    "head_shell_g": 98.5,
+    "head_shell_g": 99.1,
     "head_shell_com": [
-      0.45,
+      0.42,
       0.11,
-      119.32
+      119.13
     ],
     "rim_g": 4.0,
     "tire_g": 2.9,
