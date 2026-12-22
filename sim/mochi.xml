@@ -55,10 +55,10 @@
         <geom type="mesh" mesh="head_pi" material="board" mass="0"/>
         <geom type="mesh" mesh="head_eyes" material="eye" mass="0"/>
         <geom type="mesh" mesh="head_parts" material="dark" mass="0"/>
-        <geom type="sphere" size=".004" pos="0.00161 -0.00013 0.00279" mass="0.1031" rgba="0 0 0 0"/>
+        <geom type="sphere" size=".004" pos="0.00154 -0.00014 0.00272" mass="0.1028" rgba="0 0 0 0"/>
         <geom type="box" size=".013 .042 .028" pos="-0.002 -0 0.002" mass="0.076" rgba="0 0 0 0"/>
         <geom type="box" size=".004 .04 .019" pos="0.025 -0 -0.005" mass="0.018" rgba="0 0 0 0"/>
-        <geom type="box" size=".006 .012 .012" pos="0.03076 -0 0.01975" mass="0.004" rgba="0 0 0 0"/>
+        <geom type="box" size=".006 .012 .012" pos="0.03001 -0 0.01978" mass="0.003" rgba="0 0 0 0"/>
         <geom type="box" size=".003 .02 .02" pos="-0.03304 -0 0.002" mass="0.012" rgba="0 0 0 0"/>
         <geom type="box" size=".011 .011 .006" pos="-0.00672 -0.00234 -0.034" mass="0.009" rgba="0 0 0 0"/>
         <geom type="sphere" size=".004" pos="0.001 0.04 0.021" mass="0.003" rgba="0 0 0 0"/>

@@ -36,7 +36,7 @@ About 111 × 117 × 165 mm (base 111 × 76 mm, head 117 mm wide) and 543 g.
 ## Hardware
 
 Raspberry Pi 4 with an Adafruit Crickit HAT, two N20 6 V gear motors run at 5 V, a TS90A servo, two
-GC9A01 round displays, a Pi camera, a VL53L0X, two TCRT5000, a mini USB microphone, a 3 W speaker, a
+GC9A01 round displays, a Raspberry Pi camera v1 (Rev 1.3), a VL53L0X, two TCRT5000, a mini USB microphone, a 3 W speaker, a
 2S 18650 pack with BMS and a 5 V 5 A buck regulator feeding the Crickit's jack. Full list with
 quantities in the proposal. Plus: M3 x 6 countersunk screws (4 neck to dome, 4 dome to tub), 2 M3 for the
 tilt axis, M2.5 x 6 countersunk screws (4 for the battery shelf, 5 for the head halves, 8 for a skin) and M2 screws
@@ -47,7 +47,7 @@ tilt axis, M2.5 x 6 countersunk screws (4 for the battery shelf, 5 for the head 
 1. Tub: motors (shaft first through the wall), clamps, buck, then the battery shelf, then the battery. Snap in the balls.
 2. Neck onto the dome with four M3 x 6 from inside the dome; pass the cables up through the hole in both.
 3. Dome onto the tub with four M3 x 6 dropped down the bores beside the neck; wheels onto the shafts.
-4. Head: camera (connector down), displays, speaker, servo, and the Pi with its Crickit, which has to be turned on its
+4. Head: camera (connector down, M2 screws from behind through its four holes), displays, speaker, servo, and the Pi with its Crickit, which has to be turned on its
    way into the back half. Lower the back half over the arms, cables through the hole beside the servo, tilt screws, link.
 5. Face onto the back with five M2.5 x 6 from the front; the mask hides them.
 
@@ -98,15 +98,15 @@ test.
 
 - At rest, no pair of parts in the base or in the head overlaps, printed or bought (the D bore of the rims grips
   the shaft, which is drawn round).
-- Everything in the head fits inside its shell, except 9 mm³ of a servo tab corner and 11 mm³ of the camera's lens
-  housing, which have reliefs cut for them.
+- Everything in the head fits inside its shell, except 9 mm³ of a servo tab corner, which has a relief cut for it.
 - No overlaps at −8°, 0°, 12°, 24° and 35° of tilt: head and its parts against the base, neck and
   base parts; horn and link against everything, the neck included. The head's slots are cut by the neck swept over the
   range with 1.2 mm of clearance.
 
 One-off checks (2026-12-21, not scripted here): the eight skins, with their screw pads, against the base, neck, dome and
 body skins at the same five angles (no overlap); both motors have a way in without the shelf; the Pi and Crickit, as
-boxes, have a way into the back half; the camera's 66° × 41° view is clear through the face and all eight masks.
+boxes, have a way into the back half; the camera's view
+(53.5° × 41.4°) is clear through the face and all eight masks.
 
 Neck strength (3D Builds' print solver, PLA, 4 walls, 60 %, held by its four screws, an estimate): lifting the robot by
 the head, 14 N, factor 6.7. Pushed sideways at the axis with 20 N it holds (factor 2.7) but moves 6.3 mm, over the

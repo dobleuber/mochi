@@ -581,13 +581,24 @@ def eyes(grow=0.0):
 
 
 def camera(grow=0.0):
-    """Camera Module 3: board, connector behind its lower edge, lens housing and barrel in front."""
+    """Pi camera v1 (Rev 1.3): board, connector behind its lower edge, flex plug, sensor module and lens in front."""
     g, x = grow, p.CAM_FACE_X
     c = box(x - p.CAM_PCB_T - g, x + g, -p.CAM_W / 2 - g, p.CAM_W / 2 + g, p.CAM_Z - p.CAM_BELOW - g, p.CAM_Z + p.CAM_ABOVE + g)
     c += box(x - p.CAM_PCB_T - p.CAM_CONN_T - g, x, -10.5 - g, 10.5 + g, p.CAM_Z - p.CAM_BELOW - g, p.CAM_Z - p.CAM_BELOW + p.CAM_CONN_H + g)
     h = p.CAM_HOUSING / 2 + g
     c += box(x - 0.5, x + p.CAM_HOUSING_L + g, -h, h, p.CAM_Z - h, p.CAM_Z + h)
-    return c + xcyl(x, x + p.CAM_LENS_L + g, 0, p.CAM_Z, 6 + 2 * g)
+    c += box(x - 0.5, x + 1 + g, -4 - g, 4 + g, p.CAM_Z + 7.9 - g, p.CAM_Z + 12.9 + g)      # the module's flex plug
+    return c + xcyl(x, x + p.CAM_LENS_L + g, 0, p.CAM_Z, p.CAM_LENS_D + 2 * g)
+
+
+def camera_front():
+    """The small parts on the front of the camera's board: all of it but a pad around each screw hole."""
+    w = p.CAM_W / 2 + 0.3
+    out = box(p.CAM_FACE_X - 0.5, p.CAM_FACE_X + p.CAM_PARTS_T, -w, w, p.CAM_Z - p.CAM_BELOW - 0.3, p.CAM_Z + p.CAM_ABOVE + 0.3)
+    for y, z in p.CAM_HOLES:
+        for s in (1, -1):
+            out -= box(0, 60, *sorted((s * (y - p.CAM_PAD / 2), s * 20)), p.CAM_Z + z - p.CAM_PAD / 2, p.CAM_Z + z + p.CAM_PAD / 2)
+    return out
 
 
 def camera_room():
@@ -679,12 +690,12 @@ def head_shell():
     # camera: lens hole and a mount the board is screwed to from behind (M2)
     h -= xcyl(0, 60, 0, p.CAM_Z, 9)
     cam = box(p.CAM_FACE_X - p.CAM_PCB_T, 60, -p.CAM_W / 2 - 2, p.CAM_W / 2 + 2, p.CAM_Z - p.CAM_BELOW - 1, p.CAM_Z + p.CAM_ABOVE + 2)
-    cam -= camera_room() + eyes(0.3)
+    cam -= camera_room() + camera_front() + eyes(0.3)
     cam -= xcyl(0, 60, 0, p.CAM_Z, 9)
     for s in (1, -1):
         cam -= xcyl(0, 60, s * p.EYE_Y, p.EYE_Z, p.EYE_WINDOW_D)
     h += cam & keep
-    h -= camera(0.3)                                  # the lens housing just reaches the shell
+    h -= camera(0.3) + (camera_front() & keep)
     for y, z in p.CAM_HOLES:
         for s in (1, -1):
             h -= xcyl(p.CAM_FACE_X - 1, p.CAM_FACE_X + 3, s * y, p.CAM_Z + z, hole(1.6))

@@ -14,8 +14,9 @@ for s in (1, -1):
     cuts += P.xcyl(0, 90, s * p.EYE_Y, p.EYE_Z, p.EYE_WINDOW_D)                 # eye windows
     cuts += P.ycyl(p.PIVOT_X, *sorted((s * 57, s * 64)), p.PIVOT_Z, 9)            # tilt screw heads
 cuts += P.xcyl(0, 90, 0, p.CAM_Z, 9)                                              # camera hole
-# camera field of view: Camera Module 3, about 66 x 41 deg, plus 3 deg, from the front of the lens
-LENS_X, fx = p.CAM_FACE_X + p.CAM_LENS_L, 60.0
+# camera field of view: 66 x 41 deg (a Camera Module 3) plus 3 deg, from its lens front; it also clears the narrower
+# 54 x 41 deg of the v1 camera Mochi carries, whose lens stands 2.3 mm further back
+LENS_X, fx = 37.7, 60.0
 cone = bd.loft([bd.Plane.YZ.offset(LENS_X) * bd.Pos(0, p.CAM_Z) * bd.Ellipse(4.5, 4.5),
                 bd.Plane.YZ.offset(LENS_X + fx) * bd.Pos(0, p.CAM_Z) * bd.Ellipse(4.5 + fx * math.tan(math.radians(36)), 4.5 + fx * math.tan(math.radians(23.5)))])
 cuts += cone

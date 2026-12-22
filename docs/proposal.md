@@ -51,7 +51,7 @@ Only the ones that fit without buying anything:
 | 3 W 40 mm speaker | 1 | 1 | Voice, from the Crickit's amplifier |
 | 9.5 mm ball caster ball | 2 | 2 | Front and back support |
 | Switch, 32 GB microSD, wires, connectors | 1 lot | 1 | Misc. |
-| Raspberry Pi 4, Crickit HAT, Pi camera, TS90A servo | already owned | 1 each | |
+| Raspberry Pi 4, Crickit HAT, Pi camera v1 (Rev 1.3), TS90A servo | already owned | 1 each | |
 
 Printed parts are listed in the README.
 

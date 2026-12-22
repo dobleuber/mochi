@@ -131,13 +131,17 @@ EYE_Y = 22.0
 EYE_Z = 111.0
 EYE_FACE_X = 29.0                 # front of the display modules (they sit a few mm behind the curved face)
 EYE_T = 8.0
-# Raspberry Pi Camera Module 3 (official mechanical drawing): 25 x 23.86 board, the lens 9.46 above the connector's
-# edge, 10.8 square lens housing. The board sits ahead of the displays, connector down.
-CAM_W, CAM_BELOW, CAM_ABOVE = 25.0, 9.5, 14.4
+# Raspberry Pi camera v1 ("Rev 1.3", OV5647, 5 MP): 25 x 24 board, the lens 9.5 above the connector's edge, 8.5
+# square sensor module. The board sits ahead of the displays, connector down. The holes and the board's outline are
+# also those of the Camera Module 2 and 3, but their lens modules are bigger: change the housing for those.
+CAM_W, CAM_BELOW, CAM_ABOVE = 25.0, 9.5, 14.5
 CAM_Z = 136.0                     # lens height, a forehead eye
 CAM_FACE_X = 30.2                 # front face of the board
-CAM_PCB_T, CAM_CONN_T, CAM_CONN_H = 1.2, 2.8, 5.6
-CAM_HOUSING, CAM_HOUSING_L, CAM_LENS_L = 10.8, 5.8, 7.5     # housing side and depth, lens front ahead of the board
+CAM_PCB_T, CAM_CONN_T, CAM_CONN_H = 1.0, 2.8, 5.6
+CAM_HOUSING, CAM_HOUSING_L, CAM_LENS_L = 8.5, 4.0, 5.2      # module side and depth, lens front ahead of the board
+CAM_LENS_D = 7.5
+CAM_PARTS_T = 1.5                 # room ahead of the board for the sensor's flex plug, the LED and the resistors
+CAM_PAD = 5.4                     # side of the square pads left around the screw holes
 CAM_HOLES = [(10.5, 0.0), (10.5, 12.5)]                     # |y|, z from the lens: M2 screws from behind
 SPEAKER_D, SPEAKER_T = 40.0, 6.0  # thin 40 mm speaker on the back wall
 SPEAKER_Z = 118.0
@@ -162,7 +166,7 @@ LINK_T = 3.0                      # printed link thickness
 # ------------------------------------------------------------------ masses, grams (catalogue or estimates)
 MASS = {
     "pi4": 46, "crickit": 30, "battery": 2 * 47 + 15, "buck": 20, "n20": 2 * 10, "servo": 9,
-    "eyes": 2 * 9, "camera": 4, "speaker": 12, "mic": 3, "wiring": 25,
+    "eyes": 2 * 9, "camera": 3, "speaker": 12, "mic": 3, "wiring": 25,
 }
 PLA_DENSITY = 1.24e-3    # g/mm^3
 TPU_DENSITY = 1.21e-3
