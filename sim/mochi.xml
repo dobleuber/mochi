@@ -27,7 +27,7 @@
       <geom type="mesh" mesh="neck" material="shell" mass="0"/>
       <geom type="mesh" mesh="base_parts" material="dark" mass="0"/>
       <!-- masses where they sit -->
-      <geom type="sphere" size=".005" pos="0.00271 0 0.03808" mass="0.1215" rgba="0 0 0 0"/>
+      <geom type="sphere" size=".005" pos="0.00271 0 0.03818" mass="0.1211" rgba="0 0 0 0"/>
       <geom type="box" size="0.0385 0.0205 0.0105" pos="0.002 0 0.0385" mass="0.109" rgba="0 0 0 0"/>
       <geom type="box" size="0.0135 0.026 0.0075" pos="0.0249 0 0.018" mass="0.02" rgba="0 0 0 0"/>
       <geom type="box" size=".006 .025 .005" pos="0 0 0.02" mass="0.02" rgba="0 0 0 0"/>
@@ -55,13 +55,14 @@
         <geom type="mesh" mesh="head_pi" material="board" mass="0"/>
         <geom type="mesh" mesh="head_eyes" material="eye" mass="0"/>
         <geom type="mesh" mesh="head_parts" material="dark" mass="0"/>
-        <geom type="sphere" size=".004" pos="0.00154 -0.00014 0.00272" mass="0.1028" rgba="0 0 0 0"/>
+        <geom type="sphere" size=".004" pos="0.00045 0.00011 0.00332" mass="0.0985" rgba="0 0 0 0"/>
         <geom type="box" size=".013 .042 .028" pos="-0.002 -0 0.002" mass="0.076" rgba="0 0 0 0"/>
-        <geom type="box" size=".004 .04 .019" pos="0.025 -0 -0.005" mass="0.018" rgba="0 0 0 0"/>
+        <geom type="box" size=".004 .04 .019" pos="0.02412 0.0008 -0.00418" mass="0.03" rgba="0 0 0 0"/>
         <geom type="box" size=".006 .012 .012" pos="0.03001 -0 0.01978" mass="0.003" rgba="0 0 0 0"/>
-        <geom type="box" size=".003 .02 .02" pos="-0.03304 -0 0.002" mass="0.012" rgba="0 0 0 0"/>
+        <geom type="box" size=".003 .02 .02" pos="-0.03004 -0 0.002" mass="0.02" rgba="0 0 0 0"/>
         <geom type="box" size=".011 .011 .006" pos="-0.00672 -0.00234 -0.034" mass="0.009" rgba="0 0 0 0"/>
         <geom type="sphere" size=".004" pos="0.001 0.04 0.021" mass="0.003" rgba="0 0 0 0"/>
+        <geom type="box" size=".0105 .0255 .002" pos="-0.004 0 0.034" mass="0.003" rgba="0 0 0 0"/>
         <geom type="box" size=".01 .01 .01" pos="0 0 -.016" mass="0.0100" rgba="0 0 0 0"/>
         <camera name="eye_cam" pos="0.0332 0 0.02" xyaxes="0 -1 0 0 0 1" fovy="41"/>
         <body name="horn" pos="-0.012 0.0117 -0.034">
@@ -80,8 +81,8 @@
   </equality>
   <contact><exclude body1="chassis" body2="head"/></contact>
   <actuator>
-    <velocity name="wheel_l" joint="wheel_l" kv="0.00121782" forcerange="-0.031883 0.031883" ctrlrange="-26.18 26.18"/>
-    <velocity name="wheel_r" joint="wheel_r" kv="0.00121782" forcerange="-0.031883 0.031883" ctrlrange="-26.18 26.18"/>
+    <velocity name="wheel_l" joint="wheel_l" kv="0.00843107" forcerange="-0.14715 0.14715" ctrlrange="-17.453 17.453"/>
+    <velocity name="wheel_r" joint="wheel_r" kv="0.00843107" forcerange="-0.14715 0.14715" ctrlrange="-17.453 17.453"/>
     <position name="servo" joint="servo" kp="2.1021" forcerange="-0.14715 0.14715" ctrlrange="-3 3"/>
   </actuator>
   <sensor>

@@ -31,7 +31,7 @@ Run with Python 3.13 and `bpy`, `trimesh`, `manifold3d`, `rtree`, `embreex`, `sc
 9. `repair.py SRC DST` (needs `pymeshfix`): closes a finished piece for the slicer. The skirt booleans and the bat's
    ear cap leave a few edges shared by four faces; MeshFix removes them without moving the surface.
 
-The skins snap onto the head shell and the dome, which are the skeleton: no separate frame.
+The skins hold onto the head shell and the base, which are the skeleton, with hidden magnets (being tested; the published skins still use screws): no separate frame.
 
 ## Astronaut (first fit, Meshy text-to-3D)
 

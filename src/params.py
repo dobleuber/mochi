@@ -28,22 +28,30 @@ DETENTS_DOME = [(6.0, 47.0), (-6.0, 47.0)]
 DETENT_R, DETENT_H = 1.6, 0.6     # bump sphere radius; height over the shell (the skin gap is 0.3)
 DIMPLE_CLEAR = 0.15               # dimples in the skins: same sphere, this much bigger
 
-# Skin screws (2026-12-16; the detents never clicked: a whole skin is far too stiff to spread over a bump, FEA):
-# M2.5 countersunk (ISO 10642) x 6 mm, threaded straight into the plastic like the Pi posts. Each skin piece has a
-# tab or pad with a countersunk hole, the skeleton a boss. All of them are underneath, out of sight.
+# Skin magnets (2026-12-22; before them, screws in the same places, and before those, detents that never clicked):
+# neodymium discs, 7.8 x 2.8 mm in the skeleton and under the head in the skins, 4.8 x 1.5 mm in the skins' tabs under
+# the floor. Every magnet sits behind a thin layer of plastic on the side it pulls to, so it cannot be pulled out; a
+# drop of glue keeps it from falling back. All of them are underneath, out of sight. Mark the poles before glueing:
+# every skeleton magnet with the same face outwards, every skin magnet with the opposite one.
 # Head: (x, y) on the underside, both sides; the neck sweeps through everything nearer the middle.
-# 15 = mask (front of the seam at x = -3), -24 = nape / hood (at x -9, y 42 its pad hit the neck arms from +2 deg up). Base: (x, y) on the floor's underside, the pad sits
-# in a recess so the screw head is flush with the floor; 49 = chest piece (between the TCRT windows), -44 = back.
-SKIN_SCREWS_HEAD = [(15.0, 42.0), (-24.0, 27.0)]
-SKIN_SCREWS_BASE = [(49.0, 7.0), (-44.0, 12.0)]
-SKIN_SCREW_TAP = 2.2              # drawn before HOLE_COMP, as the Pi posts (validated)
-SKIN_SCREW_BOSS_D, SKIN_SCREW_BOSS_L = 6.5, 5.0
-SKIN_TAB_T = 2.0                  # skin pad under the head, under the countersunk head (head height 1.5)
+# 15 = mask (front of the seam at x = -3), -32.5 = nape / hood (further forward its pad hits the neck near +35 deg).
+# Base: (x, y) on the floor's underside, where the skin's tab sits in a recess; 46.5 = chest piece, -41.5 = back.
+SKIN_MAGNETS_HEAD = [(15.0, 42.0), (-32.5, 28.0)]
+SKIN_MAGNETS_BASE = [(46.5, 7.0), (-41.5, 12.0)]   # further out the pockets would break through the wall
+MAG_L_D, MAG_L_T = 7.8, 2.8       # measured by the owner (diameter, thickness)
+MAG_S_D, MAG_S_T = 4.8, 1.5
+MAG_FIT_T = 0.2                   # pocket depth over the magnet's thickness
+MAG_FIT_D = 0.2                   # pocket diameter over the magnet's, before HOLE_COMP: 0.6 drawn, as the validated pins
+MAG_BOSS_D = 10.5
+MAG_SKIN_COVER = 0.4              # plastic over a magnet: in the skins; under the head's curved wall (at the
+MAG_HEAD_COVER = 0.8              #   magnet's centre, less at its edge); in the tub's floor, over the tab's recess
+MAG_BASE_COVER = 0.5
+SCREW_TAP_M25 = 2.2               # M2.5 threaded into plastic, drawn before HOLE_COMP, as the Pi posts (validated)
 SKIN_BASE_TAB_T = 1.8             # skin tab under the floor, in a recess 0.2 deeper (the floor is 2.5)
-SKIN_BASE_TAB_W, SKIN_BASE_TAB_IN = 10.0, 5.0   # tab width; how far it reaches past the screw, inwards
+SKIN_BASE_TAB_W, SKIN_BASE_TAB_IN = 10.0, 5.0   # tab width; how far it reaches past the magnet, inwards
 # Ears-cap tongues: the cap has no edge underneath, so it has four tongues that hang down at the sides into
 # vertical slots in the head wall, under the mask's and the nape's edge (the cap seam is at z 121 there). The cap
-# goes on first, then mask and nape cover the tongues and their screws hold everything. (x centre, z bottom);
+# goes on first, then mask and nape cover the tongues and their magnets hold everything. (x centre, z bottom);
 # the cap seam is at z 121 behind x = 0 and climbs to 129 at x = 15.
 CAP_TONGUES = [(12.0, 114.0), (-15.0, 112.0)]   # clear of the pivot boss (x 0 +- 6)
 CAP_TONGUE_W, CAP_TONGUE_T = 8.0, 1.0
@@ -125,12 +133,23 @@ PI_BOARD_X = 9.0                  # the Pi stands across the head (85 mm along Y
 PI_Z0 = 90.0                      # bottom edge of the board
 STACK_BACK = 26.0                 # Crickit and its parts reach this far behind the board
 
-EYE_D = 38.0                      # GC9A01 1.28" round module
-EYE_WINDOW_D = 33.0
+# Eyes: GC9A01 1.28" round displays on a red 50 x 36 board with a microSD socket (Didacticas Electronicas
+# TFT-CIRC-1.28-GC9A01-SD). The board's size is the shop's; the rest is measured on photos of the real ones, corrected
+# for perspective (about +-0.5 mm). The board stands upright behind the face, its pins at the top (the picture is
+# turned 90 deg on it: set that in software).
+EYE_WINDOW_D = 33.0               # the lit circle is 32.4
 EYE_Y = 22.0
 EYE_Z = 111.0
-EYE_FACE_X = 29.0                 # front of the display modules (they sit a few mm behind the curved face)
-EYE_T = 8.0
+EYE_BOARD_X = 24.4                # front face of the board: its lower corners come within the wall, 2 mm there
+EYE_BOARD_L, EYE_BOARD_W, EYE_BOARD_T, EYE_BOARD_R = 50.0, 36.0, 1.6, 6.0
+EYE_GLASS_D, EYE_GLASS_T = 37.0, 2.2                        # round glass: catalogue 35.6, 37 on the photo; height over the board
+EYE_CENTRE_L = 25.4               # from the board's edge by the pins to the centre of the glass
+EYE_TAB_W, EYE_TAB_L = 15.0, 20.9 # the glass's flex tab, downwards: width, reach from the centre
+EYE_SD = (17.4, 32.7, 21.0, 2.0)  # microSD socket on the back: from / to along the board, across it, thickness
+EYE_PIN_L, EYE_PIN_X = 2.3, 4.5   # pin row from the board's edge; how far the pins stand out behind once cut to length
+EYE_HOLES = [(6.8, 12.2, 1), (43.2, 12.2, 1), (43.2, 12.2, -1)]   # along the board, across, side (1 = outwards):
+#                                   M3 x 6 from behind. The fourth hole, by the pins and inwards, is behind the camera: unused.
+EYE_BOSS_D = 7.0
 # Raspberry Pi camera v1 ("Rev 1.3", OV5647, 5 MP): 25 x 24 board, the lens 9.5 above the connector's edge, 8.5
 # square sensor module. The board sits ahead of the displays, connector down. The holes and the board's outline are
 # also those of the Camera Module 2 and 3, but their lens modules are bigger: change the housing for those.
@@ -143,11 +162,26 @@ CAM_LENS_D = 7.5
 CAM_PARTS_T = 1.5                 # room ahead of the board for the sensor's flex plug, the LED and the resistors
 CAM_PAD = 5.4                     # side of the square pads left around the screw holes
 CAM_HOLES = [(10.5, 0.0), (10.5, 12.5)]                     # |y|, z from the lens: M2 screws from behind
-SPEAKER_D, SPEAKER_T = 40.0, 6.0  # thin 40 mm speaker on the back wall
+# 8 ohm 0.5 W speaker, 40 mm (Didacticas Electronicas PARL-8-0.5W-40). The thickness is not published: 12 is a safe guess,
+# there is room for 17. Two were bought; the Crickit's amplifier is mono, one goes in.
+SPEAKER_D, SPEAKER_T = 40.0, 12.0
 SPEAKER_Z = 118.0
 # Face to back: M2.5 x 6 countersunk from the front, under the mask: (y, z), head seat at JOIN_SEAT_X.
-JOINTS = [(0, 158), (30, 84), (-30, 84), (50, 120), (-50, 120)]
+JOINTS = [(0, 158), (0, 84), (50, 120), (-50, 120)]   # the low one between the two eye boards
 JOIN_SEAT_X = 25.2
+
+# MAX9814 electret microphone board, read by a Raspberry Pi Pico that sends the sound on to the Pi (firmware/mic_pico).
+# The board (clone of Adafruit's 1713; sizes from photos and catalogues, on the safe side) stands on its edge inside
+# the left wall, its capsule behind the hole the skins have there, the pins towards the back.
+MIC_X, MIC_Z = 1.0, 137.0         # the hole in the shell and the skins
+MIC_CAP_Z, MIC_CAP_Y = 135.0, 54.0          # capsule: its height, its front face
+MIC_CAP_D, MIC_CAP_L = 9.7, 7.0
+MIC_L, MIC_W, MIC_IN = 27.0, 15.2, 6.5      # board; capsule centre from the board's end
+MIC_BACK_T = 2.6                            # board and the parts behind it
+# Raspberry Pi Pico (51 x 21, holes 47 x 11.4) under the top of the head, over the Pi, its parts downwards
+PICO_L, PICO_W, PICO_T, PICO_PARTS = 51.0, 21.0, 1.0, 2.8
+PICO_X, PICO_Z = -4.0, 152.0                # centre; its flat side, against four posts, M2 x 5 from below
+PICO_HOLES = (11.4, 47.0)
 
 # TS90A / SG90-class micro servo, in the bottom of the head, shaft along +Y
 SERVO_L, SERVO_W, SERVO_H = 22.5, 11.8, 22.7
@@ -166,7 +200,7 @@ LINK_T = 3.0                      # printed link thickness
 # ------------------------------------------------------------------ masses, grams (catalogue or estimates)
 MASS = {
     "pi4": 46, "crickit": 30, "battery": 2 * 47 + 15, "buck": 20, "n20": 2 * 10, "servo": 9,
-    "eyes": 2 * 9, "camera": 3, "speaker": 12, "mic": 3, "wiring": 25,
+    "eyes": 2 * 15, "camera": 3, "speaker": 20, "mic": 3, "pico": 3, "wiring": 25,
 }
 PLA_DENSITY = 1.24e-3    # g/mm^3
 TPU_DENSITY = 1.21e-3

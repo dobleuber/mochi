@@ -1,12 +1,12 @@
-"""Add the skin-screw features to the printed skin pieces (imprimir/skin_<theme>/): countersunk pads under the
-head (mask x 15, nape / hood x -24, with the cable hole beside it), tabs under the floor (chest x 49, back x -44), the ears-cap tongues and the
+"""Add the skin-magnet features to the printed skin pieces (imprimir/skin_<theme>/): pads with a magnet pocket under the
+head (mask x 15, nape / hood x -32.5, with the cable hole beside it), tabs under the floor (chest x 49, back x -44), the ears-cap tongues and the
 grooves in the mask and nape that their lips slide along.
 
     python3 skins/fit/screws.py IN_DIR OUT_DIR [THEME ...]     (IN_DIR/OUT_DIR hold skin_<theme>/ folders)
 
 The pieces are printed in their own orientation; print_placement.json has, for each one, the rigid transform to
 the robot frame (found by matching it to skins/fitted/<name>/skin.glb, ICP, ~0.5 mm). The features come from
-src/parts.py (skin_head_pads, skin_base_tabs, cap_tongues), the same numbers the skeleton's bosses use.
+src/parts.py (skin_head_pads, skin_base_tabs, cap_tongues), the same numbers the skeleton's pockets use.
 """
 import json, pathlib, sys, tempfile
 import numpy as np, trimesh, manifold3d as mf
@@ -75,20 +75,20 @@ def clip_rib(rib, piece):
 
 def features(role, piece, theme=""):
     if role == "mask":
-        add, cut = P.skin_head_pads(p.SKIN_SCREWS_HEAD[0][0])
+        add, cut = P.skin_head_pads(p.SKIN_MAGNETS_HEAD[0][0])
         if theme in CAP_OVER_MASK or theme in NO_CAP:
             return add, cut, None
         return add, cut + P.cap_lip_groove(-3.5, 30.0), P.cap_rib(-3.5, 30.0)
     if role == "nape":
-        add, cut = P.skin_head_pads(p.SKIN_SCREWS_HEAD[1][0])
+        add, cut = P.skin_head_pads(p.SKIN_MAGNETS_HEAD[1][0])
         cut += P.head_cable_hole(0.5)
         if theme in NO_CAP:
             return add, cut, None
         return add, cut + P.cap_lip_groove(-2.5, -30.0), P.cap_rib(-2.5, -30.0)
     if role == "chest":
-        return (*P.skin_base_tabs(p.SKIN_SCREWS_BASE[0][0]), None)
+        return (*P.skin_base_tabs(p.SKIN_MAGNETS_BASE[0][0]), None)
     if role == "back":
-        return (*P.skin_base_tabs(p.SKIN_SCREWS_BASE[1][0]), None)
+        return (*P.skin_base_tabs(p.SKIN_MAGNETS_BASE[1][0]), None)
     if role == "cap":
         use = [not (theme in CAP_OVER_MASK and x > 0) for x, _ in p.CAP_TONGUES]
         return P.cap_tongues([seam_z(piece, x) for x, _ in p.CAP_TONGUES], use), None, None
@@ -96,7 +96,7 @@ def features(role, piece, theme=""):
 
 
 def build(role, robot, theme):
-    """The piece (robot frame, trimesh) with its screw features, as a manifold."""
+    """The piece (robot frame, trimesh) with its magnet features, as a manifold."""
     add, cut, rib = features(role, robot, theme)
     out = to_mf(robot) + cad(add)
     if rib is not None:

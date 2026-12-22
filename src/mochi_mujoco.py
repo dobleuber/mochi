@@ -13,9 +13,9 @@ import parts as P
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MM = 0.001
 
-# N20 6 V 300 rpm (1:100) run at 5 V by the Crickit: no-load speed and stall torque scale with voltage.
-N20_NOLOAD = 300 * 5 / 6 * 2 * math.pi / 60          # rad/s
-N20_STALL = 0.39 * 9.81 / 100 * 5 / 6                # N*m (0.39 kg*cm at 6 V, seller figure)
+# N20 6 V 200 rpm (1:100, Didacticas Electronicas N20-100:1-200RPM) run at 5 V by the Crickit: no-load speed and stall torque scale with voltage.
+N20_NOLOAD = 200 * 5 / 6 * 2 * math.pi / 60          # rad/s
+N20_STALL = 1.8 * 9.81 / 100 * 5 / 6                 # N*m (1.8 kg*cm at 6 V, seller figure)
 # TS90A at 5 V: 1.5 kg*cm, 0.10 s/60 deg (catalogue). Full torque at ~4 deg of error; the motor's back-EMF
 # through the gearbox is the damping (all torque is gone at the no-load speed).
 SERVO_STALL = 1.5 * 9.81 / 100
@@ -111,6 +111,7 @@ def model(table_edge_x=None):
         <geom type="box" size=".003 .02 .02" pos="{rel(s['speaker_com'])}" mass="{g['speaker']}" rgba="0 0 0 0"/>
         <geom type="box" size=".011 .011 .006" pos="{rel(s['servo_com'])}" mass="{g['servo']}" rgba="0 0 0 0"/>
         <geom type="sphere" size=".004" pos="{rel((1.0, 40, 137))}" mass="{g['mic']}" rgba="0 0 0 0"/>
+        <geom type="box" size=".0105 .0255 .002" pos="{rel((p.PICO_X, 0, p.PICO_Z - 2))}" mass="{g['pico']}" rgba="0 0 0 0"/>
         <geom type="box" size=".01 .01 .01" pos="0 0 -.016" mass="{g['wiring'] * 0.4:.4f}" rgba="0 0 0 0"/>
         <camera name="eye_cam" pos="{v((p.CAM_FACE_X + 3 - px) * MM, 0, (p.CAM_Z - pz) * MM)}" xyaxes="0 -1 0 0 0 1" fovy="41"/>
         <body name="horn" pos="{v((sx - px) * MM, y_horn * MM, (sz - pz) * MM)}">

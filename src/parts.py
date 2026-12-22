@@ -104,16 +104,17 @@ def axis_cyl(p0, n, length, d):
     return bd.Solid.make_cylinder(d / 2, length, bd.Plane(origin=tuple(map(float, p0)), z_dir=tuple(map(float, n))))
 
 
-def head_skin_screws():
-    """(boss solids, hole solids) for the skin screws under the head, along the surface normal."""
-    bosses, holes = bd.Part(), bd.Part()
-    for x, y in p.SKIN_SCREWS_HEAD:
+def head_skin_magnets():
+    """(boss solids, pocket cuts) for the skin magnets under the head, along the surface normal: the pockets open
+    inwards, MAG_HEAD_COVER of the wall stays over them."""
+    bosses, cuts = bd.Part(), bd.Part()
+    depth = p.MAG_HEAD_COVER + p.MAG_L_T + p.MAG_FIT_T
+    for x, y in p.SKIN_MAGNETS_HEAD:
         for s in (1, -1):
             q, n = underside_point(p.HEAD, x, s * y)
-            inner = q - n * p.HEAD_WALL
-            bosses += axis_cyl(inner + n * 0.5, -n, p.SKIN_SCREW_BOSS_L + 0.5, p.SKIN_SCREW_BOSS_D)
-            holes += axis_cyl(q + n * 3, -n, 3 + p.HEAD_WALL + p.SKIN_SCREW_BOSS_L - 0.8, hole(p.SKIN_SCREW_TAP))
-    return bosses, holes
+            bosses += axis_cyl(q - n * 1.0, -n, depth - 1.0, p.MAG_BOSS_D)
+            cuts += axis_cyl(q - n * p.MAG_HEAD_COVER, -n, depth + 3, hole(p.MAG_L_D + p.MAG_FIT_D))
+    return bosses, cuts
 
 
 def cap_tongue_slots():
@@ -132,7 +133,6 @@ def cap_tongue_slots():
 
 
 
-# --- the skin side of the skin screws (skins/fit/screws.py adds these to the printed skin pieces) ---
 CSK_D, CSK_HOLE = 5.4, 3.4            # M2.5 countersunk head seat (head 5.0) and the clearance hole, drawn
 
 
@@ -145,30 +145,33 @@ def _countersink(p0, n, depth):
     return cone + axis_cyl(top + n * 0.01, -n, depth + 2.0, CSK_HOLE)
 
 
+# --- the skin side of the skin magnets (skins/fit/screws.py adds these to the printed skin pieces) ---
+
+
 def skin_head_pads(x):
-    """(add, cut) for a head skin piece whose screws are at x (p.SKIN_SCREWS_HEAD): a 10 mm pad under the head,
-    SKIN_TAB_T thick over the skin's inner face (0.3 off the shell), and the countersunk hole; where the skin is
-    thicker, a 6.5 mm well from outside down to the seat."""
+    """(add, cut) for a head skin piece whose magnets are at x (p.SKIN_MAGNETS_HEAD): a pad under the head, 0.3 off
+    the shell, with a pocket for a large magnet, open downwards; where the skin is thicker the pocket's well goes on
+    to the outside."""
     add, cut = bd.Part(), bd.Part()
-    for xx, y in p.SKIN_SCREWS_HEAD:
+    for xx, y in p.SKIN_MAGNETS_HEAD:
         if xx != x:
             continue
         for s in (1, -1):
             q, n = underside_point(p.HEAD, xx, s * y)
             base = q + n * 0.3
-            add += axis_cyl(base, n, p.SKIN_TAB_T, 10.0)
-            cut += _countersink(base, n, p.SKIN_TAB_T)
-            cut += axis_cyl(base + n * p.SKIN_TAB_T, n, 30, 6.5)
+            add += axis_cyl(base, n, p.MAG_SKIN_COVER + p.MAG_L_T, p.MAG_BOSS_D)
+            cut += axis_cyl(base + n * p.MAG_SKIN_COVER, n, 30, hole(p.MAG_L_D + p.MAG_FIT_D))
     return add, cut
 
 
 def skin_base_tabs(x):
-    """(add, cut) for a body skin piece whose screws are at x (p.SKIN_SCREWS_BASE): a tab from the skin's lower
-    edge in under the floor, into the tub's recess, flush with the floor, and the countersunk hole from below."""
+    """(add, cut) for a body skin piece whose magnets are at x (p.SKIN_MAGNETS_BASE): a tab from the skin's lower
+    edge in under the floor, into the tub's recess, and a pocket for a small magnet in it, open downwards (a pad
+    around it stands a little under the floor)."""
     add, cut = bd.Part(), bd.Part()
     out = 1 if x > 0 else -1
     skin = superellipsoid(**p.BASE, grow=1.5, floor=p.FLOOR_Z) - superellipsoid(**p.BASE, grow=0.3, floor=p.FLOOR_Z)
-    for xx, y in p.SKIN_SCREWS_BASE:
+    for xx, y in p.SKIN_MAGNETS_BASE:
         if xx != x:
             continue
         for s in (1, -1):
@@ -177,9 +180,9 @@ def skin_base_tabs(x):
             low = box(x0, x1, y0, y1, p.FLOOR_Z, p.FLOOR_Z + p.SKIN_BASE_TAB_T)
             low &= superellipsoid(**p.BASE, grow=1.5, floor=p.FLOOR_Z - 1)
             high = box(x0, x1, y0, y1, p.FLOOR_Z + p.SKIN_BASE_TAB_T - 0.01, p.FLOOR_Z + 5) & skin
-            add += low + high
-            cut += _countersink(np.array([x, s * y, p.FLOOR_Z + p.SKIN_BASE_TAB_T]), np.array([0, 0, -1.0]),
-                                p.SKIN_BASE_TAB_T)
+            top = p.FLOOR_Z + p.SKIN_BASE_TAB_T - p.MAG_SKIN_COVER
+            add += low + high + zcyl(x, s * y, top - p.MAG_S_T, p.FLOOR_Z + 0.5, p.MAG_S_D + 3.4)
+            cut += zcyl(x, s * y, top - p.MAG_S_T - 1, top, hole(p.MAG_S_D + p.MAG_FIT_D))
     return add, cut
 
 
@@ -344,7 +347,7 @@ def _base_body():
     body += posts & keep_in
     for x, y in p.SHELF_POSTS:
         for s in (1, -1):
-            body -= zcyl(x, s * y, p.SHELF_Z - p.SHELF_T - 6, p.SHELF_Z, hole(p.SKIN_SCREW_TAP))
+            body -= zcyl(x, s * y, p.SHELF_Z - p.SHELF_T - 6, p.SHELF_Z, hole(p.SCREW_TAP_M25))
     for x, y in p.DOME_POSTS:
         body -= zcyl(x, y, p.SPLIT_Z - 7, p.SPLIT_Z + 0.01, hole(p.M3_TAP))
         body -= csk_from_top(x, y, p.SPLIT_Z, p.SPLIT_Z + p.DOME_SEAT, 90)
@@ -362,15 +365,17 @@ def _base_body():
     body -= zcyl(p.CABLE_X, p.CABLE_Y, 50, 80, p.CABLE_D)
     # charge/switch: a 12 mm hole at the back for the switch
     body -= xcyl(-70, -40, 0, 36, 12)
-    # skin screws under the floor: a recess for each skin tab, a boss on the floor above it
-    for x, y in p.SKIN_SCREWS_BASE:
-        out = 1 if x > 0 else -1                      # the tab runs from the skin's edge (outwards) to past the screw
+    # skin magnets in the floor: under it a recess for each skin tab, on it a boss with the pocket, open upwards
+    for x, y in p.SKIN_MAGNETS_BASE:
+        out = 1 if x > 0 else -1                      # the tab runs from the skin's edge (outwards) to past the magnet
         for s in (1, -1):
             x0, x1 = sorted((x - out * p.SKIN_BASE_TAB_IN, out * 80))
-            body -= box(x0, x1, s * y - p.SKIN_BASE_TAB_W / 2 - 0.3, s * y + p.SKIN_BASE_TAB_W / 2 + 0.3,
-                        -1, p.FLOOR_Z + p.SKIN_BASE_TAB_T + 0.2)
-            body += zcyl(x, s * y, FLOOR_TOP - 0.5, FLOOR_TOP + p.SKIN_SCREW_BOSS_L, p.SKIN_SCREW_BOSS_D) & keep_in
-            body -= zcyl(x, s * y, -1, FLOOR_TOP + p.SKIN_SCREW_BOSS_L - 0.8, hole(p.SKIN_SCREW_TAP))
+            top = p.FLOOR_Z + p.SKIN_BASE_TAB_T + 0.2
+            z0 = top + p.MAG_BASE_COVER
+            z1 = z0 + p.MAG_L_T + p.MAG_FIT_T
+            body += zcyl(x, s * y, FLOOR_TOP - 0.5, z1, p.MAG_BOSS_D) & keep_in
+            body -= box(x0, x1, s * y - p.SKIN_BASE_TAB_W / 2 - 0.3, s * y + p.SKIN_BASE_TAB_W / 2 + 0.3, -1, top)
+            body -= zcyl(x, s * y, z0, z1 + 3, hole(p.MAG_L_D + p.MAG_FIT_D))
     return body
 
 
@@ -445,7 +450,6 @@ def base_parts():
     # room for the lip only: the posts and the well walls run on down to the split
     room = superellipsoid(**p.BASE, grow=-p.WALL + 0.25, floor=p.FLOOR_Z) - superellipsoid(**p.BASE, grow=-p.WALL - p.LIP - 0.3, floor=p.FLOOR_Z)
     dome -= room & box(-80, 80, -80, 80, p.SPLIT_Z - 1, p.SPLIT_Z + 3.2) - wells(p.WALL - 0.3)
-    # (no skin detents: see SKIN_SCREWS_BASE)
     return tub, dome
 
 
@@ -573,11 +577,52 @@ def pi_holes():
     return [(p.PI_Y0 - p.PI_L / 2 + hy, p.PI_Z0 + hz) for hy, hz in p.PI_HOLES]
 
 
+def eye_board(s, grow=0.0, x0=None, x1=None):
+    """Outline of an eye's board (side s), from x0 to x1 (default: its own thickness)."""
+    x0 = p.EYE_BOARD_X - p.EYE_BOARD_T - grow if x0 is None else x0
+    x1 = p.EYE_BOARD_X + grow if x1 is None else x1
+    z0 = p.EYE_Z + p.EYE_CENTRE_L - p.EYE_BOARD_L
+    y0, y1 = s * p.EYE_Y - p.EYE_BOARD_W / 2, s * p.EYE_Y + p.EYE_BOARD_W / 2
+    b = box(x0, x1, y0 - grow, y1 + grow, z0 - grow, z0 + p.EYE_BOARD_L + grow)
+    return bd.fillet(b.edges().filter_by(bd.Axis.X), p.EYE_BOARD_R + grow)
+
+
 def eyes(grow=0.0):
+    """The two displays: board, glass with its flex tab in front, microSD socket and (cut) pins behind."""
+    g, bx, bk = grow, p.EYE_BOARD_X, p.EYE_BOARD_X - p.EYE_BOARD_T
+    top = p.EYE_Z + p.EYE_CENTRE_L
     out = bd.Part()
     for s in (1, -1):
-        out += xcyl(p.EYE_FACE_X - p.EYE_T - grow, p.EYE_FACE_X + grow, s * p.EYE_Y, p.EYE_Z, p.EYE_D + 2 * grow)
+        y = s * p.EYE_Y
+        out += eye_board(s, g)
+        out += xcyl(bx, bx + p.EYE_GLASS_T + g, y, p.EYE_Z, p.EYE_GLASS_D + 2 * g)
+        out += box(bx, bx + p.EYE_GLASS_T + g, y - p.EYE_TAB_W / 2 - g, y + p.EYE_TAB_W / 2 + g, p.EYE_Z - p.EYE_TAB_L - g, p.EYE_Z)
+        a, b, w, t = p.EYE_SD
+        # with the pins up, the socket opens on the robot's left
+        out += box(bk - t - g, bk, y + p.EYE_BOARD_W / 2 - 15 - g, y + p.EYE_BOARD_W / 2 + g, top - b - g, top - a + g)
+        out += box(bk - p.EYE_PIN_X - g, bk, y - 10.2 - g, y + 10.2 + g, top - p.EYE_PIN_L - 1.3 - g, top - p.EYE_PIN_L + 1.3 + g)
     return out
+
+
+def eye_screws():
+    """(y, z) of the display screws: three a side."""
+    top = p.EYE_Z + p.EYE_CENTRE_L
+    return [(s * (p.EYE_Y + side * w), top - l) for s in (1, -1) for l, w, side in p.EYE_HOLES]
+
+
+def mic(grow=0.0):
+    """MAX9814 board: capsule towards the left wall, the board and its parts behind it."""
+    g, y = grow, p.MIC_CAP_Y - p.MIC_CAP_L
+    out = ycyl(p.MIC_X, y, p.MIC_CAP_Y + g, p.MIC_CAP_Z, p.MIC_CAP_D + 2 * g)
+    return out + box(p.MIC_X + p.MIC_IN - p.MIC_L - g, p.MIC_X + p.MIC_IN + g, y - p.MIC_BACK_T - g, y + g,
+                     p.MIC_CAP_Z - p.MIC_W / 2 - g, p.MIC_CAP_Z + p.MIC_W / 2 + g)
+
+
+def pico(grow=0.0):
+    """Raspberry Pi Pico under the top of the head."""
+    g = grow
+    out = box(p.PICO_X - p.PICO_W / 2 - g, p.PICO_X + p.PICO_W / 2 + g, -p.PICO_L / 2 - g, p.PICO_L / 2 + g, p.PICO_Z - p.PICO_T - g, p.PICO_Z)
+    return out + box(p.PICO_X - 8 - g, p.PICO_X + 8 + g, -p.PICO_L / 2 + 2, p.PICO_L / 2 + 1.3 + g, p.PICO_Z - p.PICO_T - p.PICO_PARTS - g, p.PICO_Z - p.PICO_T)
 
 
 def camera(grow=0.0):
@@ -606,9 +651,11 @@ def camera_room():
     return camera(0.3) + box(0, p.CAM_FACE_X, -p.CAM_W / 2 - 0.3, p.CAM_W / 2 + 0.3, p.CAM_Z - p.CAM_BELOW - 0.3, p.CAM_Z + p.CAM_ABOVE + 0.3)
 
 
+SPEAKER_X0 = -p.HEAD["a"] + p.HEAD_WALL + 3        # the speaker's front, against the back of its cup
+
+
 def speaker(grow=0.0):
-    x1 = -p.HEAD["a"] + p.HEAD_WALL + 9
-    return xcyl(x1 - p.SPEAKER_T - grow, x1 + grow, 0, p.SPEAKER_Z, p.SPEAKER_D + 2 * grow)
+    return xcyl(SPEAKER_X0 - grow, SPEAKER_X0 + p.SPEAKER_T + grow, 0, p.SPEAKER_Z, p.SPEAKER_D + 2 * grow)
 
 
 def neck_sweep_in_head(grow=1.2, steps=24):
@@ -681,12 +728,14 @@ def head_shell():
     # eye windows and bezels
     for s in (1, -1):
         h -= xcyl(0, 60, s * p.EYE_Y, p.EYE_Z, p.EYE_WINDOW_D)
-        ring = xcyl(p.EYE_FACE_X - p.EYE_T - 1.5, 60, s * p.EYE_Y, p.EYE_Z, p.EYE_D + 4)
-        ring -= xcyl(p.EYE_FACE_X - p.EYE_T - 2, p.EYE_FACE_X + 0.3, s * p.EYE_Y, p.EYE_Z, p.EYE_D + 0.6)
+        # a short bezel from the shell back to just ahead of the glass
+        ring = xcyl(p.EYE_BOARD_X + p.EYE_GLASS_T + 0.4, 60, s * p.EYE_Y, p.EYE_Z, p.EYE_WINDOW_D + 4)
         ring -= xcyl(0, 60, s * p.EYE_Y, p.EYE_Z, p.EYE_WINDOW_D)
-        # a gap at the bottom of the ring for the tab some 1.28" modules have (Waveshare: 40.4 mm over it)
-        ring -= box(p.EYE_FACE_X - p.EYE_T - 2, p.EYE_FACE_X + 0.3, s * p.EYE_Y - 11, s * p.EYE_Y + 11, p.EYE_Z - 25, p.EYE_Z)
         h += (ring & keep) - camera_room()
+    # the displays are screwed from behind (M3 x 6) to posts that stand on the inside of the face
+    for y, z in eye_screws():
+        post = xcyl(p.EYE_BOARD_X, 60, y, z, p.EYE_BOSS_D) & outer
+        h += post - camera_room() - camera_front() - eyes(0.3)
     # camera: lens hole and a mount the board is screwed to from behind (M2)
     h -= xcyl(0, 60, 0, p.CAM_Z, 9)
     cam = box(p.CAM_FACE_X - p.CAM_PCB_T, 60, -p.CAM_W / 2 - 2, p.CAM_W / 2 + 2, p.CAM_Z - p.CAM_BELOW - 1, p.CAM_Z + p.CAM_ABOVE + 2)
@@ -699,6 +748,11 @@ def head_shell():
     for y, z in p.CAM_HOLES:
         for s in (1, -1):
             h -= xcyl(p.CAM_FACE_X - 1, p.CAM_FACE_X + 3, s * y, p.CAM_Z + z, hole(1.6))
+    # behind the displays the way in stays open: they go in from the back of the face
+    for s in (1, -1):
+        h -= eye_board(s, 0.3, p.EYE_BOARD_X - p.EYE_BOARD_T - 0.5, p.EYE_BOARD_X)
+    for y, z in eye_screws():                            # blind: at least 0.8 mm of the face stays over the tip
+        h -= xcyl(p.EYE_BOARD_X - 1, p.EYE_BOARD_X + 5.0, y, z, hole(p.M3_TAP))
     # speaker grille and ring at the back
     # The ring is a cup open towards the inside of the head, so the speaker goes in from there; the grille
     # goes through the shell and the cup's back.
@@ -707,8 +761,8 @@ def head_shell():
         for dz in (-10, -5, 0, 5, 10):
             if dy * dy + dz * dz <= 120:
                 grille += xcyl(-60, -20, dy, p.SPEAKER_Z + dz, 3)
-    x1 = -p.HEAD["a"] + p.HEAD_WALL + 9
-    ring = speaker(1.5) - speaker(0.2) - xcyl(x1 - 0.1, x1 + 2, 0, p.SPEAKER_Z, p.SPEAKER_D + 0.4)
+    x0 = SPEAKER_X0
+    ring = xcyl(x0 - 1.5, x0 + 6, 0, p.SPEAKER_Z, p.SPEAKER_D + 3) - xcyl(x0 - 0.2, x0 + 7, 0, p.SPEAKER_Z, p.SPEAKER_D + 0.4)
     h += ring & keep
     h -= grille
     # Pi standoffs from the back wall to the Crickit's back face
@@ -732,8 +786,10 @@ def head_shell():
     # joining bosses across the face/back split: screwed from the front, under the mask
     for y, z in p.JOINTS:
         b = xcyl(p.HEAD_SPLIT_X - 6, p.HEAD_SPLIT_X + 6, y, z, 7.5)
+        if z < 90:                                    # it stands clear of the shell: a web down to it
+            b += box(p.HEAD_SPLIT_X - 6, p.HEAD_SPLIT_X + 6, y - 3.75, y + 3.75, 70, z)
         h += (b & keep) - eyes(0.3)
-        h -= xcyl(p.HEAD_SPLIT_X - 5, p.HEAD_SPLIT_X, y, z, hole(p.SKIN_SCREW_TAP))
+        h -= xcyl(p.HEAD_SPLIT_X - 5, p.HEAD_SPLIT_X, y, z, hole(p.SCREW_TAP_M25))
         h -= _countersink(np.array([p.JOIN_SEAT_X, y, z]), np.array([1.0, 0, 0]), 0.0)
         h -= xcyl(p.JOIN_SEAT_X, 60, y, z, 6.0)
     # slots for the neck arms, the link pin post and the dome top over the whole tilt range
@@ -742,32 +798,35 @@ def head_shell():
     h -= horn_sweep()
     # cables from the base, beside the servo; the nape / hood has the same hole
     h -= head_cable_hole()
-    # mic: the USB mic in the top USB port pokes out of the left side
-    h -= ycyl(p.PI_BOARD_X - 8, 40, 70, p.PI_Z0 + p.PI_W - 9, 10)
-    # (the skin detents are gone: they never clicked; the skins are screwed on, see SKIN_SCREWS_HEAD)
-    # skin screws underneath, and the slots for the ears-cap tongues
-    bosses, holes = head_skin_screws()
+    # mic: a sleeve for the capsule behind the hole in the left side (a drop of hot glue on the board)
+    y = p.MIC_CAP_Y - p.MIC_CAP_L
+    h += ycyl(p.MIC_X, y + 1.5, 60, p.MIC_CAP_Z, p.MIC_CAP_D + 4) & keep
+    h -= mic(0.3) + ycyl(p.MIC_X, p.MIC_CAP_Y - 1, 70, p.MIC_Z, 10)
+    # Pico: four posts from the top of the head
+    for dx in (-p.PICO_HOLES[0] / 2, p.PICO_HOLES[0] / 2):
+        for y in (-p.PICO_HOLES[1] / 2, p.PICO_HOLES[1] / 2):
+            h += zcyl(p.PICO_X + dx, y, p.PICO_Z, 170, 5.0) & keep
+            h -= zcyl(p.PICO_X + dx, y, p.PICO_Z - 1, p.PICO_Z + 6, hole(1.6))
+    # skin magnets underneath, and the slots for the ears-cap tongues
+    bosses, pockets = head_skin_magnets()
     h += bosses & keep
     cuts, backs = cap_tongue_slots()
     h += backs & keep
     h -= cuts
     h -= cap_recess()
-    h -= holes
+    h -= pockets
     return h
 
 
 def split_head(h):
     cut = box(p.HEAD_SPLIT_X, 80, -80, 80, 0, 220)
     back = h - cut
-    # the eye bezels start 3.5 mm behind the split: on the back they would be loose pieces, so it ends at the split
-    for s in (1, -1):
-        back -= xcyl(p.HEAD_SPLIT_X - 6, p.HEAD_SPLIT_X + 1, s * p.EYE_Y, p.EYE_Z, p.EYE_D + 5)
     return h & cut, back
 
 
 def head_inside():
     """Bought parts that ride in the head (for the renders and the checks)."""
-    return pi_stack() + eyes() + camera() + speaker() + servo()
+    return pi_stack() + eyes() + camera() + speaker() + servo() + mic() + pico()
 
 
 def base_inside():

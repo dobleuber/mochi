@@ -22,7 +22,7 @@ cone = bd.loft([bd.Plane.YZ.offset(LENS_X) * bd.Pos(0, p.CAM_Z) * bd.Ellipse(4.5
 cuts += cone
 cuts += P.xcyl(-90, -20, 0, p.SPEAKER_Z, 30)                                       # speaker grille
 cuts += P.head_cable_hole(0.5)                                                    # cables from the neck
-cuts += P.ycyl(p.PI_BOARD_X - 8, 40, 80, p.PI_Z0 + p.PI_W - 9, 10)                # mic
+cuts += P.ycyl(p.MIC_X, 40, 80, p.MIC_Z, 10)                # mic
 if WANT('head_cuts'): ex(cuts, 'head_cuts')
 if WANT('base_out_03'): ex(P.BASE_OUT(0.3), 'base_out_03')
 if WANT('base_out_5'): ex(P.BASE_OUT(5.0), 'base_out_5')

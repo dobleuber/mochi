@@ -51,14 +51,14 @@ tonight, and anyone can add a new character without touching the robot.
    battery with its BMS on a shelf over the motors, and a 5 V buck regulator that feeds the Crickit,
    which feeds the Pi. Two TCRT5000 sensors look down through the floor for the edge of the desk and a
    VL53L0X looks ahead for obstacles. The head holds the Pi and Crickit standing upright, the two GC9A01
-   round displays as eyes, the camera on the forehead, a 3 W speaker at the back, a USB microphone on the
-   side and the servo at the bottom, which tilts the head through a small printed link to a pin on the
+   round displays as eyes, the camera on the forehead, a small speaker at the back, a microphone on the
+   side with a Raspberry Pi Pico that digitizes it, and the servo at the bottom, which tilts the head through a small printed link to a pin on the
    neck. The head turns on two M3 screws through the neck arms.
 6. **Skins.** I generated each character in Meshy, then fitted it to the real skeleton with scripts: the
    mesh is wrapped onto the head and body with less than 5 mm of extra thickness where the head passes
    the body, so it still tilts without rubbing, with windows left open for the eyes, camera, speaker, mic,
    sensors and wheels. Every skin is checked against the robot at five tilt angles, then cut into
-   pieces that snap onto small bumps on the skeleton, with no glue or magnets.
+   pieces that hold onto the skeleton with small hidden magnets, so changing character takes no tools.
 7. **Software and behaviour.** Python on the Pi runs the body: the two eyes, face tracking with the
    camera, the motors and the head servo through the Crickit, and the edge and distance sensors. The
    edge stop runs on the robot itself, so Mochi stops at the desk edge even without Wi-Fi. Mochi's mind
