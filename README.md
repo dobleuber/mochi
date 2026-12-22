@@ -88,6 +88,13 @@ cannot lift (`CAP_*`). `skins/fit/screws.py` adds the pads, tabs, magnet pockets
 idea, detents to snap the skins on, never clicked: an FEA of whole masks gives 240 to 800 N to spread a skin 1 mm,
 so a skin cannot ride over a bump; a spring tongue in the skeleton was tried too and gave no feel.
 
+### Supports in the file
+
+`src/supports.py` writes a 3MF with thin break-away walls under the overhangs and the slicer's supports off. Sliced in PrusaSlicer
+against its organic tree supports: `head_face` 1.8 g of support instead of 4.4 g, 1 h 37 min instead of 1 h 57 min; the four magnet
+coupons 5.6 g instead of 5.8 g, 43 min instead of 45 min. Not for tall parts: it leaves overhangs bare in `head_back` and
+`base_tub`, which keep tree supports. Not printed yet, and not opened in Bambu Studio yet.
+
 ### Test prints first
 
 `src/coupons.py` writes short test prints to `stl/test/`, to settle the fits on the printer before the
