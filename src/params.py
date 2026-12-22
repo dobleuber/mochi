@@ -32,9 +32,9 @@ DIMPLE_CLEAR = 0.15               # dimples in the skins: same sphere, this much
 # M2.5 countersunk (ISO 10642) x 6 mm, threaded straight into the plastic like the Pi posts. Each skin piece has a
 # tab or pad with a countersunk hole, the skeleton a boss. All of them are underneath, out of sight.
 # Head: (x, y) on the underside, both sides; the neck sweeps through everything nearer the middle.
-# 15 = mask (front of the seam at x = -3), -9 = nape / hood. Base: (x, y) on the floor's underside, the pad sits
+# 15 = mask (front of the seam at x = -3), -24 = nape / hood (at x -9, y 42 its pad hit the neck arms from +2 deg up). Base: (x, y) on the floor's underside, the pad sits
 # in a recess so the screw head is flush with the floor; 49 = chest piece (between the TCRT windows), -44 = back.
-SKIN_SCREWS_HEAD = [(15.0, 42.0), (-9.0, 42.0)]
+SKIN_SCREWS_HEAD = [(15.0, 42.0), (-24.0, 27.0)]
 SKIN_SCREWS_BASE = [(49.0, 7.0), (-44.0, 12.0)]
 SKIN_SCREW_TAP = 2.2              # drawn before HOLE_COMP, as the Pi posts (validated)
 SKIN_SCREW_BOSS_D, SKIN_SCREW_BOSS_L = 6.5, 5.0
@@ -69,9 +69,9 @@ HOLE_COMP = 0.4
 # ------------------------------------------------------------------ wheels and drive
 WHEEL_D = 40.0          # outside of the TPU tire
 TIRE_T = 3.0
-WHEEL_W = 10.0
+WHEEL_W = 8.0
 AXLE_X, AXLE_Z = 0.0, WHEEL_D / 2
-WHEEL_Y = 37.0          # wheel centre; the wheels run in wells cut into the base
+WHEEL_Y = 38.0          # wheel centre: 1 mm off the well wall inside, 1.4 mm off the skins' fenders outside
 WELL_X = 24.0           # half length of a wheel well
 WELL_Y = 30.5           # inner face of a well wall
 
@@ -80,7 +80,8 @@ N20_W, N20_H = 12.0, 10.0
 N20_GEAR_L = 9.0
 N20_LEN = 26.0
 N20_SHAFT_D, N20_SHAFT_L, N20_SHAFT_FLAT = 3.0, 10.0, 2.5
-MOTOR_Y1 = WELL_Y - 2.0     # gearbox face, against the well wall
+MOTOR_Y1 = WELL_Y           # gearbox face, against the well wall
+CLAMP_T = 2.0               # motor clamp strap over the gearbox
 
 # Two ball casters, front and back: the robot rocks a little between them.
 CASTER_BALL_D = 9.5
@@ -88,15 +89,26 @@ CASTER_X = (26.0, -42.0)
 
 # ------------------------------------------------------------------ inside the base
 BATT_L, BATT_W, BATT_H = 77.0, 41.0, 21.0      # 2 x 18650 holder, on a shelf over the motors
-SHELF_Z = 27.5                                 # top of the battery shelf
+SHELF_Z = 28.0                                 # top of the battery shelf, a separate part: the motors go in first
+BATT_X = 2.0                                   # centred under the dome
 SHELF_T = 2.0
-BUCK_L, BUCK_W, BUCK_T = 52.0, 27.0, 15.0      # 5 V 5 A buck, flat on the floor behind the axle
-BUCK_X0 = -37.0
+SHELF_POSTS = [(30.0, 29.0), (-30.0, 29.0)]    # M2.5 x 6 countersunk down into posts on the base wall, both sides
+BUCK_L, BUCK_W, BUCK_T = 52.0, 27.0, 15.0      # 5 V 5 A buck, flat on the floor ahead of the axle
+BUCK_X0 = 11.4
 TCRT_X = 44.0           # TCRT5000 windows in the floor, ahead of the front caster
 TCRT_Y = 16.0
 VL53_W, VL53_H = 13.0, 18.0
 VL53_Z = 36.0           # VL53L0X window in the front of the base
-DOME_POSTS = [(sx * 14.0, sy * 28.0) for sx in (1, -1) for sy in (1, -1)]   # shelf to dome, M3 from the top
+TCRT_L, TCRT_W = 10.8, 6.4      # window for a 10.2 x 5.8 mm TCRT5000
+# Dome to tub: four M3 x 6 countersunk screws dropped down bores from the top, seated just above the split.
+DOME_POSTS = [(sx * 14.0, sy * 29.2) for sx in (1, -1) for sy in (1, -1)]
+DOME_SEAT = 3.0                 # plastic between the split and the top of the screw head
+M3_HEAD_D, M3_CLEAR, M3_TAP = 6.4, 3.4, 2.6
+# Neck to dome: four M3 x 6 countersunk screws from inside the dome, up into the saddle.
+NECK_SCREWS = [(24.0, 20.0), (24.0, -20.0), (-11.0, 22.0), (-11.0, -22.0)]
+NECK_SCREW_GRIP = 2.8           # dome plastic under the neck screws' heads (measured at the outside surface)
+CABLE_X, CABLE_Y, CABLE_D = -5.0, -9.0, 12.0   # cable hole through dome and saddle
+HEAD_CABLE_X, HEAD_CABLE_Y = -11.0, -22.0      # and into the head, beside the servo (nape side: masks stay as they are)
 
 # ------------------------------------------------------------------ head insides (world frame, head level)
 PIVOT_X, PIVOT_Z = 0.0, 116.0     # tilt axis along Y: the head's centre of mass
@@ -108,6 +120,7 @@ PIVOT_BOSS_D = 12.0
 
 PI_L, PI_W, PI_T = 85.0, 56.0, 1.5
 PI_HOLES = [(3.5, 3.5), (61.5, 3.5), (3.5, 52.5), (61.5, 52.5)]
+PI_Y0 = -1.5                      # the stack sits off centre so both neck arms clear it by 2 mm
 PI_BOARD_X = 9.0                  # the Pi stands across the head (85 mm along Y, 56 along Z); board plane
 PI_Z0 = 90.0                      # bottom edge of the board
 STACK_BACK = 26.0                 # Crickit and its parts reach this far behind the board
@@ -118,11 +131,19 @@ EYE_Y = 22.0
 EYE_Z = 111.0
 EYE_FACE_X = 29.0                 # front of the display modules (they sit a few mm behind the curved face)
 EYE_T = 8.0
-CAM_W, CAM_H = 25.0, 24.0         # Camera Module 3 board
+# Raspberry Pi Camera Module 3 (official mechanical drawing): 25 x 23.86 board, the lens 9.46 above the connector's
+# edge, 10.8 square lens housing. The board sits ahead of the displays, connector down.
+CAM_W, CAM_BELOW, CAM_ABOVE = 25.0, 9.5, 14.4
 CAM_Z = 136.0                     # lens height, a forehead eye
-CAM_FACE_X = 28.0
+CAM_FACE_X = 30.2                 # front face of the board
+CAM_PCB_T, CAM_CONN_T, CAM_CONN_H = 1.2, 2.8, 5.6
+CAM_HOUSING, CAM_HOUSING_L, CAM_LENS_L = 10.8, 5.8, 7.5     # housing side and depth, lens front ahead of the board
+CAM_HOLES = [(10.5, 0.0), (10.5, 12.5)]                     # |y|, z from the lens: M2 screws from behind
 SPEAKER_D, SPEAKER_T = 40.0, 6.0  # thin 40 mm speaker on the back wall
 SPEAKER_Z = 118.0
+# Face to back: M2.5 x 6 countersunk from the front, under the mask: (y, z), head seat at JOIN_SEAT_X.
+JOINTS = [(0, 158), (30, 84), (-30, 84), (50, 120), (-50, 120)]
+JOIN_SEAT_X = 25.2
 
 # TS90A / SG90-class micro servo, in the bottom of the head, shaft along +Y
 SERVO_L, SERVO_W, SERVO_H = 22.5, 11.8, 22.7

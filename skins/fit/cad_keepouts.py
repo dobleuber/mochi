@@ -15,12 +15,12 @@ for s in (1, -1):
     cuts += P.ycyl(p.PIVOT_X, *sorted((s * 57, s * 64)), p.PIVOT_Z, 9)            # tilt screw heads
 cuts += P.xcyl(0, 90, 0, p.CAM_Z, 9)                                              # camera hole
 # camera field of view: Camera Module 3, about 66 x 41 deg, plus 3 deg, from the front of the lens
-# (taken as 10 mm in front of the board face: approximate, check on the real module)
-LENS_X, fx = p.CAM_FACE_X + 10.0, 60.0
+LENS_X, fx = p.CAM_FACE_X + p.CAM_LENS_L, 60.0
 cone = bd.loft([bd.Plane.YZ.offset(LENS_X) * bd.Pos(0, p.CAM_Z) * bd.Ellipse(4.5, 4.5),
                 bd.Plane.YZ.offset(LENS_X + fx) * bd.Pos(0, p.CAM_Z) * bd.Ellipse(4.5 + fx * math.tan(math.radians(36)), 4.5 + fx * math.tan(math.radians(23.5)))])
 cuts += cone
 cuts += P.xcyl(-90, -20, 0, p.SPEAKER_Z, 30)                                       # speaker grille
+cuts += P.head_cable_hole(0.5)                                                    # cables from the neck
 cuts += P.ycyl(p.PI_BOARD_X - 8, 40, 80, p.PI_Z0 + p.PI_W - 9, 10)                # mic
 if WANT('head_cuts'): ex(cuts, 'head_cuts')
 if WANT('base_out_03'): ex(P.BASE_OUT(0.3), 'base_out_03')

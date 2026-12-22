@@ -1,5 +1,5 @@
 """Add the skin-screw features to the printed skin pieces (imprimir/skin_<theme>/): countersunk pads under the
-head (mask x 15, nape / hood x -9), tabs under the floor (chest x 49, back x -44), the ears-cap tongues and the
+head (mask x 15, nape / hood x -24, with the cable hole beside it), tabs under the floor (chest x 49, back x -44), the ears-cap tongues and the
 grooves in the mask and nape that their lips slide along.
 
     python3 skins/fit/screws.py IN_DIR OUT_DIR [THEME ...]     (IN_DIR/OUT_DIR hold skin_<theme>/ folders)
@@ -81,6 +81,7 @@ def features(role, piece, theme=""):
         return add, cut + P.cap_lip_groove(-3.5, 30.0), P.cap_rib(-3.5, 30.0)
     if role == "nape":
         add, cut = P.skin_head_pads(p.SKIN_SCREWS_HEAD[1][0])
+        cut += P.head_cable_hole(0.5)
         if theme in NO_CAP:
             return add, cut, None
         return add, cut + P.cap_lip_groove(-2.5, -30.0), P.cap_rib(-2.5, -30.0)

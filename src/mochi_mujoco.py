@@ -82,7 +82,7 @@ def model(table_edge_x=None):
       <geom type="mesh" mesh="base_parts" material="dark" mass="0"/>
       <!-- masses where they sit -->
       <geom type="sphere" size=".005" pos="{v(*(c * MM for c in s['base_com']))}" mass="{s['base_g'] / 1000:.4f}" rgba="0 0 0 0"/>
-      <geom type="box" size="{v(p.BATT_L / 2 * MM, p.BATT_W / 2 * MM, p.BATT_H / 2 * MM)}" pos="{v(0, 0, (p.SHELF_Z + p.BATT_H / 2) * MM)}" mass="{g['battery']}" rgba="0 0 0 0"/>
+      <geom type="box" size="{v(p.BATT_L / 2 * MM, p.BATT_W / 2 * MM, p.BATT_H / 2 * MM)}" pos="{v(p.BATT_X * MM, 0, (p.SHELF_Z + p.BATT_H / 2) * MM)}" mass="{g['battery']}" rgba="0 0 0 0"/>
       <geom type="box" size="{v(p.BUCK_W / 2 * MM, p.BUCK_L / 2 * MM, p.BUCK_T / 2 * MM)}" pos="{v((p.BUCK_X0 + p.BUCK_W / 2) * MM, 0, (P.FLOOR_TOP + p.BUCK_T / 2) * MM)}" mass="{g['buck']}" rgba="0 0 0 0"/>
       <geom type="box" size=".006 .025 .005" pos="{v(p.AXLE_X * MM, 0, p.AXLE_Z * MM)}" mass="{g['n20']}" rgba="0 0 0 0"/>
       <geom type="box" size=".02 .02 .01" pos="0 0 .045" mass="{g['wiring'] * 0.6:.4f}" rgba="0 0 0 0"/>

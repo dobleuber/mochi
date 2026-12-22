@@ -1,8 +1,9 @@
 """Clearance over the tilt range: the head and what rides in it against the base, neck and wheels, and the
-link against the parts in the head. Prints overlap volumes (mm^3); all should be about 0.
+link against the parts in the head and the neck; and, at rest, every pair of parts inside the base and the head. Prints overlap volumes (mm^3); all should be about 0.
 
 Run from the repository root:  python3 src/check_clearance.py  ->  results/clearance.json
 """
+import itertools
 import json
 import math
 import pathlib
@@ -15,17 +16,28 @@ import parts as P
 
 def vol(a, b):
     r = a & b
-    return r.volume if r is not None else 0.0
+    return sum(s.volume for s in r.solids()) if r is not None else 0.0
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
 def main():
     tub, dome = P.base_parts()
-    fixed = {"base": tub + dome, "neck": P.neck(), "base parts": P.base_inside()}
+    clamp, rim, tire = P.motor_clamp(), P.wheel_rim(), P.tire()
+    base = {"tub": tub, "dome": dome, "shelf": P.battery_shelf(), "neck": P.neck(), "clamp": clamp, "rim": rim, "tire": tire,
+            "motor": P.n20(1), "other motor": P.n20(-1), "battery": P.battery(), "buck": P.buck(), "link": P.link()}
+    fixed = {"base": tub + dome + base["shelf"], "neck": P.neck(), "base parts": P.base_inside()}
     head = P.head_shell()
     inside = {"pi + crickit": P.pi_stack(), "eyes": P.eyes(), "camera": P.camera(), "speaker": P.speaker(), "servo": P.servo()}
     out = {}
+    face, back = P.split_head(head)
+    rest = {}
+    for group in (base, {"face": face, "back": back, **inside}):
+        for (a, pa), (b, pb) in itertools.combinations(group.items(), 2):
+            v = vol(pa, pb)
+            if v > 0.05 and {a, b} != {"rim", "motor"}:      # the D bore grips the (round) shaft drawn for the motor
+                rest[f"{a} x {b}"] = round(v, 2)
+    out["parts at rest, mm3"] = rest
     # what rides in the head must stay inside its shell
     inner = P.HEAD_IN()
     out["outside the head shell, mm3"] = {k: round((part - inner).volume, 1) for k, part in inside.items()}
@@ -55,8 +67,6 @@ def main():
                     row[f"{lk} x {mk}"] = round(v, 1)
         for lk, l in (("link", link), ("horn", horn)):
             for fk, f in fixed.items():
-                if fk == "neck" and lk == "link":
-                    continue
                 v = vol(l, f)
                 if v > 0.5:
                     row[f"{lk} x {fk}"] = round(v, 1)

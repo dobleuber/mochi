@@ -6,6 +6,7 @@ import json
 import pathlib
 
 import build123d as bd
+import trimesh
 
 import params as p
 import parts as P
@@ -17,7 +18,17 @@ MESH = ROOT / "sim" / "meshes"
 
 def export(part, path, tol=0.05, at=(0, 0, 0)):
     """STL of `part`, moved so that `at` (mm) is its origin."""
-    bd.export_stl(bd.Pos(-at[0], -at[1], -at[2]) * part, str(path), tolerance=tol, angular_tolerance=0.2)
+    part = bd.Pos(-at[0], -at[1], -at[2]) * part
+    # some tolerances leave hairline gaps where surfaces are nearly tangent: take the first closed mesh
+    for t, a in ((tol, 0.2), (tol * 0.6, 0.15), (tol * 0.4, 0.1), (tol * 1.4, 0.25), (tol * 0.2, 0.08)):
+        bd.export_stl(part, str(path), tolerance=t, angular_tolerance=a)
+        m = trimesh.load(path)
+        if m.is_watertight:
+            return
+        if m.fill_holes() and m.is_watertight:         # a gap of a few edges, hundredths of a mm wide
+            m.export(path)
+            return
+    print("NOT CLOSED:", path)
 
 
 def mass_g(part, mat, solid=False):
@@ -33,6 +44,7 @@ def build():
         old.unlink()
 
     tub, dome = P.base_parts()
+    shelf = P.battery_shelf()
     neck = P.neck()
     clamp_l = P.motor_clamp()
     clamp_r = clamp_l.mirror(bd.Plane.XZ)
@@ -44,7 +56,8 @@ def build():
     # Printable parts, in the assembled frame (lay them on their flat side to slice). Shells are thin,
     # so they print solid; chunky parts at the usual infill.
     printed = {
-        "base_tub": (tub, "PLA", 1, True), "base_dome": (dome, "PLA", 1, True), "neck": (neck, "PLA", 1, False),
+        "base_tub": (tub, "PLA", 1, True), "battery_shelf": (shelf, "PLA", 1, True),
+        "base_dome": (dome, "PLA", 1, True), "neck": (neck, "PLA", 1, False),
         "motor_clamp": (clamp_l, "PLA", 2, False), "wheel_rim": (rim, "PLA", 2, False), "tire": (tire, "TPU", 2, True),
         "head_face": (face, "PLA", 1, True), "head_back": (back, "PLA", 1, True), "link": (link, "PLA", 1, True),
     }
@@ -62,7 +75,7 @@ def build():
     pivot = (p.PIVOT_X, 0, p.PIVOT_Z)
     wheel_l = (p.AXLE_X, p.WHEEL_Y, p.AXLE_Z)
     export(tub + dome, MESH / "base.stl", 0.04)
-    export(neck + clamp_l + clamp_r, MESH / "neck.stl", 0.1)
+    export(neck + clamp_l + clamp_r + shelf, MESH / "neck.stl", 0.1)
     export(P.base_inside(), MESH / "base_parts.stl", 0.1)
     export(rim, MESH / "rim.stl", at=wheel_l)
     export(tire, MESH / "tire.stl", at=wheel_l)
@@ -77,8 +90,8 @@ def build():
         return [round(c.X, 2), round(c.Y, 2), round(c.Z, 2)]
 
     report["_sim"] = {
-        "base_g": round(mass_g(tub + dome, "PLA", True) + mass_g(neck, "PLA") + 2 * mass_g(clamp_l, "PLA"), 1),
-        "base_com": centre(tub + dome + neck),
+        "base_g": round(mass_g(tub + dome + shelf, "PLA", True) + mass_g(neck, "PLA") + 2 * mass_g(clamp_l, "PLA"), 1),
+        "base_com": centre(tub + dome + shelf + neck),
         "head_shell_g": round(mass_g(head, "PLA", True), 1),
         "head_shell_com": centre(head),
         "rim_g": round(mass_g(rim, "PLA"), 1), "tire_g": round(mass_g(tire, "TPU"), 1),

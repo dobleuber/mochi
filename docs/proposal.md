@@ -49,7 +49,7 @@ Only the ones that fit without buying anything:
 | VL53L0X distance sensor | 1 | 1 | Obstacles ahead |
 | Mini USB microphone | 1 | 1 | Listening, plugged straight into the Pi |
 | 3 W 40 mm speaker | 1 | 1 | Voice, from the Crickit's amplifier |
-| 9.5 mm ball caster ball | 1 | 1 | Front support |
+| 9.5 mm ball caster ball | 2 | 2 | Front and back support |
 | Switch, 32 GB microSD, wires, connectors | 1 lot | 1 | Misc. |
 | Raspberry Pi 4, Crickit HAT, Pi camera, TS90A servo | already owned | 1 each | |
 

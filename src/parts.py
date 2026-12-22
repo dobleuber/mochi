@@ -1,6 +1,6 @@
 """Mochi's parts in build123d, all in the assembled frame (see params.py).
 
-Printed: base_tub, base_dome, neck, motor_clamp (x2), wheel_rim (x2), tire (x2, TPU), head_face, head_back,
+Printed: base_tub, battery_shelf, base_dome, neck, motor_clamp (x2), wheel_rim (x2), tire (x2, TPU), head_face, head_back,
 link. Bought parts are drawn as simple blocks for the renders, the checks and the simulation.
 """
 import math
@@ -323,29 +323,43 @@ def _base_body():
         for dx in (-8.5, 8.5):
             cradle -= zcyl(p.AXLE_X + dx, s * (MOTOR_Y0 + p.MOTOR_Y1) / 2, p.AXLE_Z - 8, p.AXLE_Z + 0.1, hole(1.8))
         body += cradle & keep_in
-    # caster sockets
+    # caster sockets: the ball snaps in past a mouth 0.2 mm smaller, between four fingers
     r = p.CASTER_BALL_D / 2
     for cx in p.CASTER_X:
-        sock = zcyl(cx, 0, r - 1.5, p.FLOOR_Z + 2, p.CASTER_BALL_D + 4)
-        body += sock
-        body -= bd.Pos(cx, 0, r) * bd.Sphere(r + 0.25)
-        body -= zcyl(cx, 0, r - 2, r + 0.01, hole(p.CASTER_BALL_D - 1.0))
-    # battery shelf on four posts, with posts on up to the dome for the screws that hold dome and neck
-    shelf = box(-42, 42, -32, 32, p.SHELF_Z - p.SHELF_T, p.SHELF_Z)
-    shelf -= box(-14, 14, -12, 12, p.SHELF_Z - p.SHELF_T - 1, p.SHELF_Z + 1)        # wires to the motors
-    for x in (-40, 40):
-        for y in (-20, 20):
-            shelf += zcyl(x, y, FLOOR_TOP - 0.5, p.SHELF_Z, 6)
+        body += zcyl(cx, 0, r - 1.8, p.FLOOR_Z + 2, p.CASTER_BALL_D + 4)
+        body -= (bd.Pos(cx, 0, r) * bd.Sphere(r + 0.25)) & box(cx - 9, cx + 9, -9, 9, -1, 2 * r + 0.1)   # flat top: a pole meshes badly
+        for ang in (45, 135):
+            body -= bd.Pos(cx, 0, (r - 3 + p.FLOOR_Z - 0.5) / 2) * bd.Rot(0, 0, ang) * bd.Box(20, 1.0, p.FLOOR_Z - 0.5 - r + 3)
+    # posts for the battery shelf (screwed on after the motors and the buck) and for the dome, against the walls
+    posts = bd.Part()
+    for x, y in p.SHELF_POSTS:
+        for s in (1, -1):
+            posts += zcyl(x, s * y, FLOOR_TOP - 0.5, p.SHELF_Z - p.SHELF_T, 6.5)
     for x, y in p.DOME_POSTS:
-        shelf += zcyl(x, y, p.SHELF_Z - 0.5, 80, 7)
-    body += shelf & keep_in
+        posts += zcyl(x, y, FLOOR_TOP - 0.5, p.SPLIT_Z, 6.4) + zcyl(x, y, p.SPLIT_Z, 80, p.M3_HEAD_D + 3.0)
+    # a low fence ahead of the buck; the cradles hold it from behind, the shelf from above
+    bx = p.BUCK_X0 + p.BUCK_W + 0.4
+    for s in (1, -1):
+        posts += box(bx, bx + 1.6, *sorted((s * 3, s * 9)), FLOOR_TOP - 0.5, FLOOR_TOP + 4)
+    body += posts & keep_in
+    for x, y in p.SHELF_POSTS:
+        for s in (1, -1):
+            body -= zcyl(x, s * y, p.SHELF_Z - p.SHELF_T - 6, p.SHELF_Z, hole(p.SKIN_SCREW_TAP))
     for x, y in p.DOME_POSTS:
-        body -= zcyl(x, y, p.SHELF_Z + 4, 90, hole(2.6))                                   # M3 self-tapping
+        body -= zcyl(x, y, p.SPLIT_Z - 7, p.SPLIT_Z + 0.01, hole(p.M3_TAP))
+        body -= csk_from_top(x, y, p.SPLIT_Z, p.SPLIT_Z + p.DOME_SEAT, 90)
+    # pads inside the dome for the neck screws, their heads flush with the pad
+    for x, y in p.NECK_SCREWS:
+        zs = dome_z(x, y)
+        body += zcyl(x, y, zs - p.WALL - 1.6, zs, p.M3_HEAD_D + 3.0) & outer
+        body -= csk_from_below(x, y, zs - p.NECK_SCREW_GRIP, zs + 5)
+    # the buck's corners come within the wall: relieve it there
+    body -= buck(0.3)
     # windows: TCRT pairs in the floor, VL53L0X at the front, cable hole at the top
     for s in (1, -1):
-        body -= box(p.TCRT_X - 5, p.TCRT_X + 5, s * p.TCRT_Y - 3.2, s * p.TCRT_Y + 3.2, 0, FLOOR_TOP + 0.5)
+        body -= box(p.TCRT_X - p.TCRT_L / 2, p.TCRT_X + p.TCRT_L / 2, s * p.TCRT_Y - p.TCRT_W / 2, s * p.TCRT_Y + p.TCRT_W / 2, 0, FLOOR_TOP + 0.5)
     body -= box(40, 70, -p.VL53_W / 2, p.VL53_W / 2, p.VL53_Z - 5, p.VL53_Z + 5)
-    body -= zcyl(-12, 0, 50, 80, 12)
+    body -= zcyl(p.CABLE_X, p.CABLE_Y, 50, 80, p.CABLE_D)
     # charge/switch: a 12 mm hole at the back for the switch
     body -= xcyl(-70, -40, 0, 36, 12)
     # skin screws under the floor: a recess for each skin tab, a boss on the floor above it
@@ -360,6 +374,65 @@ def _base_body():
     return body
 
 
+def dome_z(x, y):
+    """Height of the dome's outer surface at (x, y)."""
+    b = p.BASE
+    return b["cz"] + b["ctop"] * (1 - abs((x - b["cx"]) / b["a"]) ** p.E - abs(y / b["b"]) ** p.E) ** (1 / p.E)
+
+
+def csk_from_top(x, y, z0, seat, z1):
+    """Cut for an M3 countersunk screw from above: clearance hole from z0, head flush at `seat`, bore up to z1."""
+    cone = bd.Pos(x, y, seat - 0.75) * bd.Cone(p.M3_CLEAR / 2 + 0.0, p.M3_HEAD_D / 2, 1.5)
+    return cone + zcyl(x, y, z0 - 0.01, seat, p.M3_CLEAR) + zcyl(x, y, seat, z1, p.M3_HEAD_D)
+
+
+def csk_from_below(x, y, seat, z1):
+    """The same from below: head flush at `seat`, the bore under it open downwards."""
+    cone = bd.Pos(x, y, seat + 0.75) * bd.Cone(p.M3_HEAD_D / 2, p.M3_CLEAR / 2, 1.5)
+    return cone + zcyl(x, y, seat, z1, p.M3_CLEAR) + zcyl(x, y, seat - 4, seat, p.M3_HEAD_D)
+
+
+def buck(grow=0.0):
+    g = grow
+    return box(p.BUCK_X0 - g, p.BUCK_X0 + p.BUCK_W + g, -p.BUCK_L / 2 - g, p.BUCK_L / 2 + g, FLOOR_TOP, FLOOR_TOP + p.BUCK_T + g)
+
+
+def battery():
+    return box(p.BATT_X - p.BATT_L / 2, p.BATT_X + p.BATT_L / 2, -p.BATT_W / 2, p.BATT_W / 2, p.SHELF_Z, p.SHELF_Z + p.BATT_H)
+
+
+def battery_shelf():
+    """Plate over the motors and the buck, screwed to four posts in the tub; low rails keep the battery in place.
+    Two windows leave room for the motor clamps and wires."""
+    z0, z1 = p.SHELF_Z - p.SHELF_T, p.SHELF_Z
+    s = box(-41, 45, -32, 32, z0, z1)
+    for y in (1, -1):
+        s -= box(-12, 12, *sorted((y * 4, y * 40)), z0 - 1, z1 + 1)
+    for y in (1, -1):
+        s += box(-34, 34, *sorted((y * (p.BATT_W / 2 + 0.4), y * (p.BATT_W / 2 + 2.0))), z0 + 1.6, z1 + 3)
+    for x in (1, -1):
+        s += box(*sorted((p.BATT_X + x * (p.BATT_L / 2 + 0.4), p.BATT_X + x * (p.BATT_L / 2 + 2.0))), -10, 10, z0, z1 + 3)
+    # it goes down past the tub's lip
+    s &= bd.extrude(_outline(-p.WALL - p.LIP - 0.6, p.SPLIT_Z + 3), amount=30, dir=(0, 0, -1))
+    for y in (1, -1):
+        s -= box(-p.WELL_X - p.WALL - 0.5, p.WELL_X + p.WALL + 0.5, *sorted((y * (p.WELL_Y - 0.5), y * 60)), z0 - 1, z1 + 5)
+        for x, yy in p.SHELF_POSTS:
+            top = np.array([x, y * yy, z1])
+            s -= _countersink(top, np.array([0, 0, 1.0]), 0.0)
+    for x, y in p.DOME_POSTS:
+        s -= zcyl(x, y, z0 - 1, z1 + 5, 7.0)
+    return s
+
+
+def _outline(grow, z, npts=144):
+    """The base's horizontal section at height z, grown by `grow`, as a face."""
+    b = p.BASE
+    k = (1 - (abs(z - b["cz"]) / ((b["ctop"] if z > b["cz"] else b["cbot"]) + grow)) ** p.E) ** (1 / p.E)
+    u = np.linspace(0, 2 * math.pi, npts, endpoint=False)
+    pts = [bd.Vector(b["cx"] + (b["a"] + grow) * k * _sp(math.cos(t), 2 / p.E), (b["b"] + grow) * k * _sp(math.sin(t), 2 / p.E), z) for t in u]
+    return bd.Face(bd.Wire([bd.Edge.make_spline(pts, periodic=True)]))
+
+
 def base_parts():
     """(tub, dome): the base split at SPLIT_Z, with a lip on the tub that the dome sits over."""
     body = _base_body()
@@ -369,7 +442,9 @@ def base_parts():
     lip = (superellipsoid(**p.BASE, grow=-p.WALL + 0.01, floor=p.FLOOR_Z) - superellipsoid(**p.BASE, grow=-p.WALL - p.LIP, floor=p.FLOOR_Z))
     lip = lip & box(-80, 80, -80, 80, p.SPLIT_Z - 1, p.SPLIT_Z + 3) - wells(p.WALL)
     tub += lip
-    dome -= superellipsoid(**p.BASE, grow=-p.WALL + 0.25, floor=p.FLOOR_Z) & box(-80, 80, -80, 80, p.SPLIT_Z - 1, p.SPLIT_Z + 3.2)
+    # room for the lip only: the posts and the well walls run on down to the split
+    room = superellipsoid(**p.BASE, grow=-p.WALL + 0.25, floor=p.FLOOR_Z) - superellipsoid(**p.BASE, grow=-p.WALL - p.LIP - 0.3, floor=p.FLOOR_Z)
+    dome -= room & box(-80, 80, -80, 80, p.SPLIT_Z - 1, p.SPLIT_Z + 3.2) - wells(p.WALL - 0.3)
     # (no skin detents: see SKIN_SCREWS_BASE)
     return tub, dome
 
@@ -377,7 +452,7 @@ def base_parts():
 def motor_clamp():
     """Strap over the left N20's top half, two M2 screws into the cradle (mirror for the right)."""
     y0, y1 = MOTOR_Y0 + 1, p.MOTOR_Y1
-    c = box(p.AXLE_X - 11, p.AXLE_X + 11, y0 + 6, y1 - 4, p.AXLE_Z + 0.2, p.AXLE_Z + p.N20_H / 2 + 2.5)
+    c = box(p.AXLE_X - 11, p.AXLE_X + 11, y0 + 6, y1 - 4, p.AXLE_Z + 0.2, p.AXLE_Z + p.N20_H / 2 + 0.15 + p.CLAMP_T)
     c -= n20(1, 0.15)
     for dx in (-8.5, 8.5):
         c -= zcyl(p.AXLE_X + dx, (y0 + y1) / 2, p.AXLE_Z - 1, p.AXLE_Z + 10, hole(2.3))
@@ -414,11 +489,14 @@ def neck(grow=0.0):
     post += ycyl(nx, y0 + 0.3 - g, y0 + 5 + g, nz, 8 + 2 * g)
     post -= ycyl(nx, y0 - 1, y0 + 6, nz, hole(1.8))                                          # M2 pin
     part = saddle + arms + post
-    hy = link_y()[0]                                  # pocket in the saddle for the horn when the head tilts up
-    part -= box(-6 + g, 16 - g, hy - 4.5 + g, hy + 1.5 - g, 58 + g, 80)
-    for x, y in p.DOME_POSTS:
-        part -= zcyl(x, y, 40, 90, hole(3.4))
-        part -= zcyl(x, y, p.NECK_TOP - 1.5, 90, hole(6.2))
+    hy = link_y()[0]                                  # pocket in the saddle for the horn and the link
+    part -= box(-13 + g, 16 - g, hy - 4.5 + g, hy + p.LINK_T + 0.3 - g, 58 + g, 80)
+    if g == 0:
+        for x, y in p.DOME_POSTS:                     # screwdriver bores down to the dome screws
+            part -= zcyl(x, y, 40, 90, p.M3_HEAD_D)
+        for x, y in p.NECK_SCREWS:                    # M3 from inside the dome; blind, 1 mm short of the top
+            part -= zcyl(x, y, 40, p.NECK_TOP - 1.0, hole(p.M3_TAP))
+        part -= zcyl(p.CABLE_X, p.CABLE_Y, 40, 90, p.CABLE_D)
     return part
 
 
@@ -486,13 +564,13 @@ def horn_angle(tilt_deg):
 def pi_stack(grow=0.0):
     """Pi 4 + Crickit standing across the head: board at PI_BOARD_X, parts behind it, ports at +Y."""
     g = grow
-    stack = box(p.PI_BOARD_X - p.STACK_BACK - g, p.PI_BOARD_X + 4 + g, -p.PI_L / 2 - g, p.PI_L / 2 + 3 + g, p.PI_Z0 - g, p.PI_Z0 + p.PI_W + g)
+    stack = box(p.PI_BOARD_X - p.STACK_BACK - g, p.PI_BOARD_X + 4 + g, p.PI_Y0 - p.PI_L / 2 - g, p.PI_Y0 + p.PI_L / 2 + 3 + g, p.PI_Z0 - g, p.PI_Z0 + p.PI_W + g)
     return stack
 
 
 def pi_holes():
     """(y, z) of the four Pi mounting holes, counted from the board end away from the USB ports."""
-    return [(-p.PI_L / 2 + hy, p.PI_Z0 + hz) for hy, hz in p.PI_HOLES]
+    return [(p.PI_Y0 - p.PI_L / 2 + hy, p.PI_Z0 + hz) for hy, hz in p.PI_HOLES]
 
 
 def eyes(grow=0.0):
@@ -503,9 +581,18 @@ def eyes(grow=0.0):
 
 
 def camera(grow=0.0):
-    g = grow
-    return box(p.CAM_FACE_X - 12 - g, p.CAM_FACE_X + g, -p.CAM_W / 2 - g, p.CAM_W / 2 + g,
-               p.CAM_Z - 12 - g, p.CAM_Z + 12 + g)
+    """Camera Module 3: board, connector behind its lower edge, lens housing and barrel in front."""
+    g, x = grow, p.CAM_FACE_X
+    c = box(x - p.CAM_PCB_T - g, x + g, -p.CAM_W / 2 - g, p.CAM_W / 2 + g, p.CAM_Z - p.CAM_BELOW - g, p.CAM_Z + p.CAM_ABOVE + g)
+    c += box(x - p.CAM_PCB_T - p.CAM_CONN_T - g, x, -10.5 - g, 10.5 + g, p.CAM_Z - p.CAM_BELOW - g, p.CAM_Z - p.CAM_BELOW + p.CAM_CONN_H + g)
+    h = p.CAM_HOUSING / 2 + g
+    c += box(x - 0.5, x + p.CAM_HOUSING_L + g, -h, h, p.CAM_Z - h, p.CAM_Z + h)
+    return c + xcyl(x, x + p.CAM_LENS_L + g, 0, p.CAM_Z, 6 + 2 * g)
+
+
+def camera_room():
+    """What the camera's mount leaves free: the camera, and everything behind the board so it goes in from there."""
+    return camera(0.3) + box(0, p.CAM_FACE_X, -p.CAM_W / 2 - 0.3, p.CAM_W / 2 + 0.3, p.CAM_Z - p.CAM_BELOW - 0.3, p.CAM_Z + p.CAM_ABOVE + 0.3)
 
 
 def speaker(grow=0.0):
@@ -570,6 +657,11 @@ def link():
     return l
 
 
+def head_cable_hole(grow=0.0):
+    """Cut under the head for the cables that come up through the neck."""
+    return zcyl(p.HEAD_CABLE_X, p.HEAD_CABLE_Y, 60, 86, p.CABLE_D + 2 * grow)
+
+
 def head_shell():
     """The head in one piece: shell, windows, mounts and the slots the neck and link move through."""
     outer, inner = HEAD_OUT(), HEAD_IN()
@@ -581,12 +673,21 @@ def head_shell():
         ring = xcyl(p.EYE_FACE_X - p.EYE_T - 1.5, 60, s * p.EYE_Y, p.EYE_Z, p.EYE_D + 4)
         ring -= xcyl(p.EYE_FACE_X - p.EYE_T - 2, p.EYE_FACE_X + 0.3, s * p.EYE_Y, p.EYE_Z, p.EYE_D + 0.6)
         ring -= xcyl(0, 60, s * p.EYE_Y, p.EYE_Z, p.EYE_WINDOW_D)
-        h += ring & keep
-    # camera: lens hole and a pocket for the board
+        # a gap at the bottom of the ring for the tab some 1.28" modules have (Waveshare: 40.4 mm over it)
+        ring -= box(p.EYE_FACE_X - p.EYE_T - 2, p.EYE_FACE_X + 0.3, s * p.EYE_Y - 11, s * p.EYE_Y + 11, p.EYE_Z - 25, p.EYE_Z)
+        h += (ring & keep) - camera_room()
+    # camera: lens hole and a mount the board is screwed to from behind (M2)
     h -= xcyl(0, 60, 0, p.CAM_Z, 9)
-    cam = box(p.CAM_FACE_X - 3, 60, -p.CAM_W / 2 - 2, p.CAM_W / 2 + 2, p.CAM_Z - 14, p.CAM_Z + 14) - camera(0.2)
+    cam = box(p.CAM_FACE_X - p.CAM_PCB_T, 60, -p.CAM_W / 2 - 2, p.CAM_W / 2 + 2, p.CAM_Z - p.CAM_BELOW - 1, p.CAM_Z + p.CAM_ABOVE + 2)
+    cam -= camera_room() + eyes(0.3)
     cam -= xcyl(0, 60, 0, p.CAM_Z, 9)
+    for s in (1, -1):
+        cam -= xcyl(0, 60, s * p.EYE_Y, p.EYE_Z, p.EYE_WINDOW_D)
     h += cam & keep
+    h -= camera(0.3)                                  # the lens housing just reaches the shell
+    for y, z in p.CAM_HOLES:
+        for s in (1, -1):
+            h -= xcyl(p.CAM_FACE_X - 1, p.CAM_FACE_X + 3, s * y, p.CAM_Z + z, hole(1.6))
     # speaker grille and ring at the back
     # The ring is a cup open towards the inside of the head, so the speaker goes in from there; the grille
     # goes through the shell and the cup's back.
@@ -617,14 +718,19 @@ def head_shell():
         y0, y1 = sorted((s * (p.ARM_Y1 + 0.5), s * 70))
         h += ycyl(p.PIVOT_X, y0, y1, p.PIVOT_Z, p.PIVOT_BOSS_D) & outer
         h -= ycyl(p.PIVOT_X, *sorted((s * 40, s * 70)), p.PIVOT_Z, hole(3.3))
-    # joining bosses across the face/back split
-    for y, z in ((40, 98), (-40, 98), (0, 158), (30, 84), (-30, 84)):
-        b = xcyl(p.HEAD_SPLIT_X - 6, p.HEAD_SPLIT_X + 6, y, z, 7) - xcyl(p.HEAD_SPLIT_X - 7, p.HEAD_SPLIT_X + 7, y, z, hole(2.2))
-        h += b & keep
+    # joining bosses across the face/back split: screwed from the front, under the mask
+    for y, z in p.JOINTS:
+        b = xcyl(p.HEAD_SPLIT_X - 6, p.HEAD_SPLIT_X + 6, y, z, 7.5)
+        h += (b & keep) - eyes(0.3)
+        h -= xcyl(p.HEAD_SPLIT_X - 5, p.HEAD_SPLIT_X, y, z, hole(p.SKIN_SCREW_TAP))
+        h -= _countersink(np.array([p.JOIN_SEAT_X, y, z]), np.array([1.0, 0, 0]), 0.0)
+        h -= xcyl(p.JOIN_SEAT_X, 60, y, z, 6.0)
     # slots for the neck arms, the link pin post and the dome top over the whole tilt range
     h -= neck_sweep_in_head()
     h -= link_sweep_in_head()
     h -= horn_sweep()
+    # cables from the base, beside the servo; the nape / hood has the same hole
+    h -= head_cable_hole()
     # mic: the USB mic in the top USB port pokes out of the left side
     h -= ycyl(p.PI_BOARD_X - 8, 40, 70, p.PI_Z0 + p.PI_W - 9, 10)
     # (the skin detents are gone: they never clicked; the skins are screwed on, see SKIN_SCREWS_HEAD)
@@ -642,11 +748,9 @@ def head_shell():
 def split_head(h):
     cut = box(p.HEAD_SPLIT_X, 80, -80, 80, 0, 220)
     back = h - cut
-    # the eye bezels start 3.5 mm behind the split, and the joining bosses at (+-40, 98) hang off them: on the
-    # back they would be loose pieces, so the back ends at the split there (those two screws go into the face only)
+    # the eye bezels start 3.5 mm behind the split: on the back they would be loose pieces, so it ends at the split
     for s in (1, -1):
         back -= xcyl(p.HEAD_SPLIT_X - 6, p.HEAD_SPLIT_X + 1, s * p.EYE_Y, p.EYE_Z, p.EYE_D + 5)
-        back -= xcyl(p.HEAD_SPLIT_X - 7, p.HEAD_SPLIT_X + 1, s * 40, 98, 8)
     return h & cut, back
 
 
@@ -657,9 +761,7 @@ def head_inside():
 
 def base_inside():
     """Bought parts in the base."""
-    batt = box(-p.BATT_L / 2, p.BATT_L / 2, -p.BATT_W / 2, p.BATT_W / 2, p.SHELF_Z, p.SHELF_Z + p.BATT_H)
-    buck = box(p.BUCK_X0, p.BUCK_X0 + p.BUCK_W, -p.BUCK_L / 2, p.BUCK_L / 2, FLOOR_TOP, FLOOR_TOP + p.BUCK_T)
-    return batt + buck + n20(1) + n20(-1)
+    return battery() + buck() + n20(1) + n20(-1)
 
 
 # ------------------------------------------------------------------ wheels (same as before)

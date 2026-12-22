@@ -7,9 +7,11 @@ what Meshy designs in [`docs/meshy-plan.md`](docs/meshy-plan.md).
 ![Mochi](media/mochi_level.png)
 
 **Status:** second CAD version, concept B "Dango" (chosen from [`concepts/`](concepts/README.md)), with a
-MuJoCo model and the checks below. The parts are on order; nothing is printed yet.
+MuJoCo model and the checks below. Only test pieces are printed so far. On 2026-12-21 a review found parts that
+overlapped or could not be put together (wheels, motors, buck, camera, nape screw, link, cable path); this version
+fixes them, and `check_clearance.py` now compares every pair of parts.
 
-About 111 × 117 × 165 mm (base 111 × 76 mm, head 117 mm wide) and 554 g.
+About 111 × 117 × 165 mm (base 111 × 76 mm, head 117 mm wide) and 543 g.
 
 ![Mochi from the side, looking up](media/mochi_look_up_side.png) ![Inside](media/mochi_xray.png)
 
@@ -17,9 +19,10 @@ About 111 × 117 × 165 mm (base 111 × 76 mm, head 117 mm wide) and 554 g.
 
 - **Base:** a round tub and dome (split at 40 mm) holding the two N20s on a centre axle, a ball caster
   in front and one behind, the battery on a shelf over the motors, the buck regulator flat on the floor
-  behind the axle, two TCRT5000 windows in the floor ahead of the front caster and a VL53L0X window
+  ahead of the axle, two TCRT5000 windows in the floor ahead of the front caster and a VL53L0X window
   in front. The wheels run in wells cut into the base.
-- **Neck:** a saddle screwed to the dome with two arms that rise inside the head to the tilt axis,
+  The shelf is a separate part, screwed to four posts, because the motors only go in without it.
+- **Neck:** a saddle screwed to the dome from inside, with two arms that rise inside the head to the tilt axis,
   and a pin the servo pulls on, near the middle of the saddle so the link stays hidden under the head.
 - **Head:** a round shell in two halves (face and back) holding the Pi 4 + Crickit standing across
   it, the two eyes, the camera on the forehead, the speaker at the back and the TS90A in the bottom,
@@ -35,8 +38,18 @@ About 111 × 117 × 165 mm (base 111 × 76 mm, head 117 mm wide) and 554 g.
 Raspberry Pi 4 with an Adafruit Crickit HAT, two N20 6 V gear motors run at 5 V, a TS90A servo, two
 GC9A01 round displays, a Pi camera, a VL53L0X, two TCRT5000, a mini USB microphone, a 3 W speaker, a
 2S 18650 pack with BMS and a 5 V 5 A buck regulator feeding the Crickit's jack. Full list with
-quantities in the proposal. Plus: M3 screws (2 for the tilt axis, 4 for the dome and neck), M2 screws
-(motor clamps, servo, link, head halves).
+quantities in the proposal. Plus: M3 x 6 countersunk screws (4 neck to dome, 4 dome to tub), 2 M3 for the
+tilt axis, M2.5 x 6 countersunk screws (4 for the battery shelf, 5 for the head halves, 8 for a skin) and M2 screws
+(motor clamps, servo, link, camera).
+
+## Assembly order
+
+1. Tub: motors (shaft first through the wall), clamps, buck, then the battery shelf, then the battery. Snap in the balls.
+2. Neck onto the dome with four M3 x 6 from inside the dome; pass the cables up through the hole in both.
+3. Dome onto the tub with four M3 x 6 dropped down the bores beside the neck; wheels onto the shafts.
+4. Head: camera (connector down), displays, speaker, servo, and the Pi with its Crickit, which has to be turned on its
+   way into the back half. Lower the back half over the arms, cables through the hole beside the servo, tilt screws, link.
+5. Face onto the back with five M2.5 x 6 from the front; the mask hides them.
 
 ## Printed parts
 
@@ -45,13 +58,14 @@ Shells print solid; the neck, clamps and rims at about 60 % fill.
 
 | Part | Material | Qty | Size (mm) | Mass (g) |
 |------|----------|-----|-----------|----------|
-| base_tub | PLA | 1 | 111 × 76 × 40 | 72 |
+| base_tub | PLA | 1 | 111 × 76 × 40 | 62 |
+| battery_shelf | PLA | 1 | 86 × 62 × 5 | 10 |
 | base_dome | PLA | 1 | 109 × 76 × 24 | 32 |
-| neck | PLA | 1 | 56 × 100 × 71 | 16 |
+| neck | PLA | 1 | 56 × 100 × 71 | 15 |
 | motor_clamp | PLA | 2 | 22 × 15 × 7 | 1 |
-| wheel_rim | PLA | 2 | 34 × 10 × 34 | 5 |
-| tire | TPU | 2 | 40 × 8 × 40 | 4 |
-| head_face | PLA | 1 | 18 × 105 × 84 | 36 |
+| wheel_rim | PLA | 2 | 34 × 8 × 34 | 4 |
+| tire | TPU | 2 | 40 × 6 × 40 | 3 |
+| head_face | PLA | 1 | 18 × 105 × 84 | 31 |
 | head_back | PLA | 1 | 64 × 117 × 94 | 71 |
 | link | PLA | 1 | 14 × 3 × 18 | 0.4 |
 
@@ -60,7 +74,7 @@ the mounts, windows and slots stay.
 
 The head shell and the base are also the skeleton the skins (`skins/`) are screwed onto, with hidden M2.5 x 6
 countersunk screws threaded into the plastic (`SKIN_SCREWS_*` in `params.py`): two bosses under the head for the
-mask and two for the nape or hood (at y = +-42, the only room the neck leaves), and two under the floor for the
+mask (x 15, y ±42) and two for the nape or hood (x −24, y ±27; at y ±42 the pad hit the neck arms from 2° up), and two under the floor for the
 chest and two for the back, in recesses so the skin tabs and screw heads sit flush with the floor. The ears cap has
 four tongues that drop into slots in the head's sides, with lips that the mask and nape slide over, so the cap
 cannot lift (`CAP_*`). `skins/fit/screws.py` adds the pads, tabs and tongues to the printed skin pieces. The first
@@ -74,7 +88,7 @@ big parts: a 24 mm band of the head shell (z 88 to 112, from below the eye windo
 apart by 1-3 notches on the back edge; the matching skin bands, `prueba_skin_mascara` and `prueba_skin_capucha`, are cut from the astronaut mask
 and hood by `skins/fit/test_band.py`, over the same z 88 to 112),
 the wing pins against holes drawn 4.3 down to 3.6 mm (the first set, 3.6 / 3.7 / 3.8 mm without the mouth
-chamfer, measured about 0.9 mm under, but later sets from 3.8 to 4.8 mm with the chamfer were all loose; the other holes wait for this result), the servo cradle, one N20 cradle with its well wall, and
+chamfer, measured about 0.9 mm under, but later sets from 3.8 to 4.8 mm with the chamfer were all loose; the other holes wait for this result), the servo cradle, one N20 cradle with its well wall, a caster socket the 9.5 mm ball should snap into, and
 the four Pi posts. The face half of the head (eyes and camera mounts) is small enough to print as its own
 test.
 
@@ -82,23 +96,34 @@ test.
 
 `src/check_clearance.py` (results/clearance.json), with build123d solids:
 
-- Everything in the head fits inside its shell, except 9 mm³ of a servo tab corner that dips into the
-  curved floor, which has a relief cut for it.
+- At rest, no pair of parts in the base or in the head overlaps, printed or bought (the D bore of the rims grips
+  the shaft, which is drawn round).
+- Everything in the head fits inside its shell, except 9 mm³ of a servo tab corner and 11 mm³ of the camera's lens
+  housing, which have reliefs cut for them.
 - No overlaps at −8°, 0°, 12°, 24° and 35° of tilt: head and its parts against the base, neck and
-  base parts; horn and link against everything. The head's slots are cut by the neck swept over the
+  base parts; horn and link against everything, the neck included. The head's slots are cut by the neck swept over the
   range with 1.2 mm of clearance.
+
+One-off checks (2026-12-21, not scripted here): the eight skins, with their screw pads, against the base, neck, dome and
+body skins at the same five angles (no overlap); both motors have a way in without the shelf; the Pi and Crickit, as
+boxes, have a way into the back half; the camera's 66° × 41° view is clear through the face and all eight masks.
+
+Neck strength (3D Builds' print solver, PLA, 4 walls, 60 %, held by its four screws, an estimate): lifting the robot by
+the head, 14 N, factor 6.7. Pushed sideways at the axis with 20 N it holds (factor 2.7) but moves 6.3 mm, over the
+1.5 mm set as the limit; the arms cannot be thicker between the skins and the head. The robot tips over at about 2.5 N;
+at 3 N the arms move 0.9 mm, and the Pi has 2 mm of room on each side.
 
 `src/check_dynamics.py` (results/dynamics.json), in MuJoCo with the closed linkage. N20 6 V 300 rpm
 at 5 V (0.032 N·m stall), TS90A at its catalogue 1.5 kg·cm and 0.10 s/60°:
 
 | Check | Result |
 |-------|--------|
-| Weight on wheels / front caster / back caster | 66 % / 22 % / 13 %; centre of mass 70 mm up, over the axle |
-| Head's centre of mass from the tilt axis | under 1 mm; holding the head takes 0.003–0.013 kg·cm |
+| Weight on wheels / front caster / back caster | 66 % / 24 % / 10 %; centre of mass 70 mm up, 2 mm ahead of the axle |
+| Head's centre of mass from the tilt axis | under 1 mm; holding the head takes 0.002–0.013 kg·cm |
 | Tilt 0° → 35° / 35° → −8° | 0.22 s / 0.25 s (the servo slews at full torque) |
 | Top speed | 0.51 m/s |
-| Start and full stop from top speed | pitch under 1°, head moves 0.3°, servo peak 0.05 kg·cm; stops in 65 mm |
-| Spin in place | 559°/s, a turn in 0.64 s, the centre drifts under 1 mm |
+| Start and full stop from top speed | pitch under 1°, head moves 0.4°, servo peak 0.03 kg·cm; stops in 68 mm (76 mm with the dog or bat skin, head moves up to 1.7°) |
+| Spin in place | 558°/s, a turn in 0.64 s, the centre drifts 3 mm |
 | Desk edge, 50 ms from the TCRT seeing it to braking | safe up to 0.10 m/s braking by stopping the motors, 0.20 m/s reversing them at full power |
 
 What that means for the software: near an edge, drive at 0.15 m/s or less and brake by reversing.
@@ -106,11 +131,9 @@ The VL53L0X and the camera can allow faster driving in the open.
 
 ## Run
 
-## Run
-
 ```sh
 pip install build123d mujoco trimesh pillow
-python3 src/build.py                    # STLs, sim meshes, results/parts.json (about 2 min)
+python3 src/build.py                    # STLs, sim meshes, results/parts.json (about 5 min)
 python3 src/mochi_mujoco.py             # sim/mochi.xml
 cd src && python3 check_clearance.py    # results/clearance.json
 python3 check_dynamics.py               # results/dynamics.json (about 8 min)

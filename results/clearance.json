@@ -1,8 +1,9 @@
 {
+  "parts at rest, mm3": {},
   "outside the head shell, mm3": {
-    "pi + crickit": 0.0,
+    "pi + crickit": 0,
     "eyes": 0,
-    "camera": 0,
+    "camera": 10.9,
     "speaker": 0,
     "servo": 9.1
   },

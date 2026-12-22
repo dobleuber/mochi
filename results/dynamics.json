@@ -2,51 +2,51 @@
   "static": {
     "-8 deg": {
       "share_%": {
-        "caster_front": 21.3,
-        "caster_back": 13.2,
-        "tire_l": 33.3,
-        "tire_r": 32.3,
+        "caster_front": 24.3,
+        "caster_back": 10.0,
+        "tire_l": 33.1,
+        "tire_r": 32.6,
         "belly": 0.0
       },
       "com_mm": [
-        -0.0,
-        70.1
+        2.1,
+        69.8
       ],
       "servo_hold_kgcm": 0.013
     },
     "+0 deg": {
       "share_%": {
-        "caster_front": 21.2,
-        "caster_back": 13.2,
-        "tire_l": 33.3,
-        "tire_r": 32.3,
+        "caster_front": 24.3,
+        "caster_back": 10.0,
+        "tire_l": 33.1,
+        "tire_r": 32.6,
         "belly": 0.0
       },
       "com_mm": [
-        -0.0,
-        70.1
+        2.1,
+        69.9
       ],
-      "servo_hold_kgcm": 0.009
+      "servo_hold_kgcm": 0.007
     },
     "+35 deg": {
       "share_%": {
-        "caster_front": 21.1,
-        "caster_back": 13.4,
-        "tire_l": 33.2,
-        "tire_r": 32.2,
+        "caster_front": 24.2,
+        "caster_back": 10.1,
+        "tire_l": 33.1,
+        "tire_r": 32.6,
         "belly": 0.0
       },
       "com_mm": [
-        -0.2,
-        70.3
+        2.1,
+        70.0
       ],
-      "servo_hold_kgcm": 0.003
+      "servo_hold_kgcm": 0.002
     },
-    "mass_g": 552.0
+    "mass_g": 543.0
   },
   "tilt_moves": {
     "+0 -> +35 deg": {
-      "time_s": 0.218,
+      "time_s": 0.217,
       "peak_kgcm": 1.5
     },
     "+35 -> -8 deg": {
@@ -54,7 +54,7 @@
       "peak_kgcm": 1.5
     },
     "-8 -> +0 deg": {
-      "time_s": 0.052,
+      "time_s": 0.05,
       "peak_kgcm": 1.5
     }
   },
@@ -62,30 +62,30 @@
     "head +0 deg": {
       "top_speed_m_s": 0.514,
       "start_pitch_deg": [
-        -0.36,
-        0.04
+        -0.29,
+        0.07
       ],
       "brake_pitch_deg": [
-        0.04,
-        0.82
+        0.07,
+        0.86
       ],
-      "stop_distance_mm": 64.2,
+      "stop_distance_mm": 67.6,
       "min_front_caster_N": 0.0,
       "min_back_caster_N": 0.0,
-      "head_swing_deg": 0.35,
+      "head_swing_deg": 0.38,
       "servo_peak_kgcm": 0.03
     },
     "head +35 deg": {
       "top_speed_m_s": 0.514,
       "start_pitch_deg": [
-        -0.34,
-        0.04
+        -0.28,
+        0.07
       ],
       "brake_pitch_deg": [
-        0.04,
-        0.82
+        0.07,
+        0.86
       ],
-      "stop_distance_mm": 64.6,
+      "stop_distance_mm": 67.9,
       "min_front_caster_N": 0.0,
       "min_back_caster_N": 0.0,
       "head_swing_deg": 0.11,
@@ -96,68 +96,68 @@
     "latency_s": 0.05,
     "coast": {
       "0.10 m/s": {
-        "front_caster_to_edge_mm": 3.4,
+        "front_caster_to_edge_mm": 3.5,
         "fell_off": false
       },
       "0.15 m/s": {
-        "front_caster_to_edge_mm": -21.6,
-        "fell_off": false
+        "front_caster_to_edge_mm": -79.5,
+        "fell_off": true
       },
       "0.20 m/s": {
-        "front_caster_to_edge_mm": -272.9,
+        "front_caster_to_edge_mm": -298.6,
         "fell_off": true
       },
       "0.25 m/s": {
-        "front_caster_to_edge_mm": -299.1,
+        "front_caster_to_edge_mm": -302.5,
         "fell_off": true
       },
       "0.30 m/s": {
-        "front_caster_to_edge_mm": -302.9,
+        "front_caster_to_edge_mm": -306.2,
         "fell_off": true
       },
       "0.40 m/s": {
-        "front_caster_to_edge_mm": -356.0,
+        "front_caster_to_edge_mm": -334.3,
         "fell_off": true
       },
       "0.51 m/s": {
-        "front_caster_to_edge_mm": -376.6,
+        "front_caster_to_edge_mm": -340.3,
         "fell_off": true
       }
     },
     "reverse": {
       "0.10 m/s": {
-        "front_caster_to_edge_mm": 11.7,
+        "front_caster_to_edge_mm": 11.6,
         "fell_off": false
       },
       "0.15 m/s": {
-        "front_caster_to_edge_mm": 7.1,
+        "front_caster_to_edge_mm": 6.7,
         "fell_off": false
       },
       "0.20 m/s": {
-        "front_caster_to_edge_mm": 1.3,
+        "front_caster_to_edge_mm": 0.7,
         "fell_off": false
       },
       "0.25 m/s": {
-        "front_caster_to_edge_mm": -154.9,
+        "front_caster_to_edge_mm": -289.2,
         "fell_off": true
       },
       "0.30 m/s": {
-        "front_caster_to_edge_mm": -297.2,
+        "front_caster_to_edge_mm": -297.7,
         "fell_off": true
       },
       "0.40 m/s": {
-        "front_caster_to_edge_mm": -371.6,
+        "front_caster_to_edge_mm": -353.6,
         "fell_off": true
       },
       "0.51 m/s": {
-        "front_caster_to_edge_mm": -328.1,
+        "front_caster_to_edge_mm": -327.4,
         "fell_off": true
       }
     }
   },
   "spin": {
-    "yaw_rate_deg_s": 559.0,
+    "yaw_rate_deg_s": 558.0,
     "turn_time_s": 0.64,
-    "centre_drift_mm": 0.9
+    "centre_drift_mm": 3.2
   }
 }
