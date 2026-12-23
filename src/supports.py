@@ -132,12 +132,13 @@ RELS='<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas
 def make(out,items):      # items: (name, part mesh, support mesh)
     objs=[];build=[];cfg=[];i=1; ms=[]
     for nm,a,b in items:
-        m,t=a,b; lo,hi=np.minimum(m.bounds[0],t.bounds[0]),np.maximum(m.bounds[1],t.bounds[1]); ms.append((nm,m,t,lo,hi))
-    gap=14; w=[h[0]-l[0] for *_,l,h in ms]; cols=2 if len(ms)>1 else 1
+        m,t=a,b; bb=[g.bounds for g in (a,b) if g is not None]; lo,hi=np.min([q[0] for q in bb],0),np.max([q[1] for q in bb],0); ms.append((nm,m,t,lo,hi))
+    gap=14; w=[h[0]-l[0] for *_,l,h in ms]; cols=min(len(ms),3 if len(ms)>4 else 2)
     cw=max(w)+gap; ch=max(h[1]-l[1] for *_,l,h in ms)+gap; rows=-(-len(ms)//cols)
     for n,(nm,m,t,lo,hi) in enumerate(ms):
         ids=[]
         for q,g in ((nm,m),('Supports (break off)',t)):
+            if g is None: continue
             v=g.vertices-[(lo[0]+hi[0])/2,(lo[1]+hi[1])/2,lo[2]]
             objs.append(f'<object id="{i}" type="model" name="{escape(q)}"><mesh><vertices>'+''.join('<vertex x="%.4f" y="%.4f" z="%.4f"/>'%tuple(p) for p in v)+'</vertices><triangles>'+''.join('<triangle v1="%d" v2="%d" v3="%d"/>'%tuple(f) for f in g.faces)+'</triangles></mesh></object>'); ids.append(i); i+=1
         objs.append(f'<object id="{i}" type="model" name="{escape(nm)}"><components>'+''.join(f'<component objectid="{k}"/>' for k in ids)+'</components></object>')
@@ -145,7 +146,7 @@ def make(out,items):      # items: (name, part mesh, support mesh)
         build.append(f'<item objectid="{i}" transform="1 0 0 0 1 0 0 0 1 {x:.3f} {y:.3f} 0" printable="1"/>')
         md=lambda d:''.join(f'<metadata key="{k}" value="{escape(str(v))}"/>' for k,v in d.items())
         cfg.append(f'<object id="{i}">'+md(dict(name=nm,extruder=1,enable_support=0,wall_loops=3,wall_generator='arachne',layer_height=0.2,brim_type='outer_only',brim_width=5))+
-          f'<part id="{ids[0]}" subtype="normal_part">'+md(dict(name=nm))+f'</part><part id="{ids[1]}" subtype="normal_part">'+md(dict(name='Supports (break off)',wall_loops=1,sparse_infill_density='0%',top_shell_layers=0,bottom_shell_layers=1))+'</part></object>'); i+=1
+          f'<part id="{ids[0]}" subtype="normal_part">'+md(dict(name=nm))+'</part>'+(f'<part id="{ids[1]}" subtype="normal_part">'+md(dict(name='Supports (break off)',wall_loops=1,sparse_infill_density='0%',top_shell_layers=0,bottom_shell_layers=1))+'</part>' if len(ids)>1 else '')+'</object>'); i+=1
     model='<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><resources>'+''.join(objs)+'</resources><build>'+''.join(build)+'</build></model>'
     with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as z:
         z.writestr('[Content_Types].xml',TYPES); z.writestr('_rels/.rels',RELS)
@@ -156,8 +157,13 @@ def main():
     for a in sys.argv[2:]:
         f, _, flag = a.partition(":"); name = Path(f).stem; m = trimesh.load(f)
         s, O, V, info, lo, pad = build(m, onpart=flag == "onpart")
-        s -= mf.Manifold(mf.Mesh(np.array(m.vertices, np.float32), np.array(m.faces, np.uint32)))
-        s = mf.Manifold.batch_boolean([c for c in s.decompose() if c.volume() > .5], mf.OpType.Add)
+        kept = []
+        if s is not None:
+            s -= mf.Manifold(mf.Mesh(np.array(m.vertices, np.float32), np.array(m.faces, np.uint32)))
+            kept = [c for c in s.decompose() if c.volume() > .5]
+        if not kept:
+            items.append((name, m, None)); print(name, "no supports"); continue
+        s = mf.Manifold.batch_boolean(kept, mf.OpType.Add)
         q = s.to_mesh(); t = trimesh.Trimesh(q.vert_properties[:, :3], q.tri_verts); items.append((name, m, t))
         A = layers(trimesh.util.concatenate([m, t]), m.bounds)[0] & ~V
         bare = [(round(float((nd.distance_transform_edt(~(A[k-2] | V[k-1])) * PX)[O[k]].max()), 1), round(k * LH, 1)) for k in range(2, len(V)) if O[k].any()]
