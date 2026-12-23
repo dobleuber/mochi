@@ -15,6 +15,7 @@ import trimesh
 import params as p
 import parts as P
 
+VERSION = {"ajuste_parlante": "_v2"}      # of the file's name, raised when a coupon changes
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FACE_PRINT = np.array([[0, 0, 1], [0, 1, 0], [-1, 0, 0]], float)      # as imprimir/esqueleto/head_face.stl
 BACK_PRINT = np.array([[-0.004755, -0.263756, -0.964578], [-0.034835, 0.964047, -0.263439], [0.999382, 0.032348, -0.013772]])
@@ -42,7 +43,7 @@ def main():
     top = p.EYE_Z + p.EYE_CENTRE_L
     eye = solid(P.eyes() & P.box(0, 60, 0, 60, 0, 200))
     x0 = P.SPEAKER_X0
-    cup = mf.Manifold.cylinder(40, p.SPEAKER_D / 2 + 3.5, -1, 96).rotate([0, 90, 0]).translate([x0 + 7 - 40, 0, p.SPEAKER_Z])
+    cup = mf.Manifold.cylinder(40, p.SPEAKER_D / 2 + 5, -1, 96).rotate([0, 90, 0]).translate([x0 + 7 - 40, 0, p.SPEAKER_Z])
     y = p.MIC_CAP_Y - p.MIC_CAP_L
     # name: (piece, region kept, way it prints, the part, the way it comes in)
     tests = {
@@ -61,7 +62,7 @@ def main():
         T[:3, :3] = turn
         m.apply_transform(T)
         m.apply_translation(-m.bounds[0])
-        m.export(ROOT / "stl" / "test" / f"{name}.stl")
+        m.export(ROOT / "stl" / "test" / f"{name}{VERSION.get(name, '')}.stl")
         print(name, "watertight", m.is_watertight, m.extents.round(1), f"{m.volume * p.PLA_DENSITY:.1f} g, left out {dropped:.0f} mm3, "
               f"overlap on the way in (mm3) {hits}")
 

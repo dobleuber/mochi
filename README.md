@@ -11,7 +11,7 @@ MuJoCo model and the checks below. Only test pieces are printed so far. On 2026-
 overlapped or could not be put together (wheels, motors, buck, camera, nape screw, link, cable path); this version
 fixes them, and `check_clearance.py` now compares every pair of parts.
 
-About 111 × 117 × 165 mm (base 111 × 76 mm, head 117 mm wide) and 560 g.
+About 111 × 117 × 165 mm (base 111 × 76 mm, head 117 mm wide) and 547 g.
 
 ![Mochi from the side, looking up](media/mochi_look_up_side.png) ![Inside](media/mochi_xray.png)
 
@@ -92,8 +92,8 @@ so a skin cannot ride over a bump; a spring tongue in the skeleton was tried too
 
 `src/component_test.py` cuts one display's seat, the speaker's cup, the microphone's sleeve and the Pico's posts out of the
 head's STLs, as they print, and checks that each modelled part goes in without touching (no overlap over the last 15 mm).
-Not printed yet: the display board (photo, ±0.5 mm), the microphone board (catalogues) and the speaker's thickness are not
-measured on the real parts. The N20 cradle, clamp and rim were printed 2026-12-23 and the motor fitted.
+Not printed yet: the display board (photo, ±0.5 mm), and the microphone board (catalogues) are not
+measured on the real parts; the speaker (28.4 mm frame, 8.6 mm thick) is. The N20 cradle, clamp and rim were printed 2026-12-23 and the motor fitted.
 
 ### Supports in the file
 

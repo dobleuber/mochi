@@ -669,11 +669,12 @@ def camera_room():
     return camera(0.3) + box(0, p.CAM_FACE_X, -p.CAM_W / 2 - 0.3, p.CAM_W / 2 + 0.3, p.CAM_Z - p.CAM_BELOW - 0.3, p.CAM_Z + p.CAM_ABOVE + 0.3)
 
 
-SPEAKER_X0 = -p.HEAD["a"] + p.HEAD_WALL + 3        # the speaker's front, against the back of its cup
+SPEAKER_X0 = -p.HEAD["a"] + p.HEAD_WALL + 1.2      # the speaker's front, against the back of its cup
 
 
 def speaker(grow=0.0):
-    return xcyl(SPEAKER_X0 - grow, SPEAKER_X0 + p.SPEAKER_T + grow, 0, p.SPEAKER_Z, p.SPEAKER_D + 2 * grow)
+    return (xcyl(SPEAKER_X0 - grow, SPEAKER_X0 + p.SPEAKER_RIM_T + grow, 0, p.SPEAKER_Z, p.SPEAKER_D + 2 * grow)
+            + xcyl(SPEAKER_X0, SPEAKER_X0 + p.SPEAKER_T + grow, 0, p.SPEAKER_Z, p.SPEAKER_BACK_D + 2 * grow))
 
 
 def neck_sweep_in_head(grow=1.2, steps=24):
@@ -780,7 +781,10 @@ def head_shell():
             if dy * dy + dz * dz <= 120:
                 grille += xcyl(-60, -20, dy, p.SPEAKER_Z + dz, 3)
     x0 = SPEAKER_X0
-    ring = xcyl(x0 - 1.5, x0 + 6, 0, p.SPEAKER_Z, p.SPEAKER_D + 3) - xcyl(x0 - 0.2, x0 + 7, 0, p.SPEAKER_Z, p.SPEAKER_D + 0.4)
+    bore = hole(p.SPEAKER_D + 0.2)
+    ring = xcyl(x0 - 3, x0 + p.SPEAKER_CUP, 0, p.SPEAKER_Z, bore + 3.2) - xcyl(x0, x0 + 9, 0, p.SPEAKER_Z, bore)
+    # its solder pads are at the frame's edge, behind: that side of the cup is low, for the solder and the wires
+    ring -= box(x0 + p.SPEAKER_RIM_T, x0 + 9, -p.SPEAKER_NOTCH / 2, p.SPEAKER_NOTCH / 2, p.SPEAKER_Z - 40, p.SPEAKER_Z)
     h += ring & keep
     h -= grille
     # Pi standoffs from the back wall to the Crickit's back face

@@ -167,9 +167,12 @@ CAM_LENS_D = 7.5
 CAM_PARTS_T = 1.5                 # room ahead of the board for the sensor's flex plug, the LED and the resistors
 CAM_PAD = 5.4                     # side of the square pads left around the screw holes
 CAM_HOLES = [(10.5, 0.0), (10.5, 12.5)]                     # |y|, z from the lens: M2 screws from behind
-# 8 ohm 0.5 W speaker, 40 mm (Didacticas Electronicas PARL-8-0.5W-40). The thickness is not published: 12 is a safe guess,
-# there is room for 17. Two were bought; the Crickit's amplifier is mono, one goes in.
-SPEAKER_D, SPEAKER_T = 40.0, 12.0
+# 8 ohm 0.5 W speaker (BJDS), measured by the owner: the frame, then the magnet behind it. Two were bought; the
+# Crickit's amplifier is mono, one goes in.
+SPEAKER_D, SPEAKER_RIM_T = 28.4, 3.8
+SPEAKER_BACK_D, SPEAKER_T = 20.8, 8.6       # magnet; thickness over all
+SPEAKER_CUP = 6.0                 # depth of its cup: 2.2 over the frame for a bead of silicone
+SPEAKER_NOTCH = 19.0              # width of the cup's low side, downwards: the solder pads take 18 of the edge
 SPEAKER_Z = 118.0
 # Face to back: M2.5 x 6 countersunk from the front, under the mask: (y, z), head seat at JOIN_SEAT_X.
 JOINTS = [(0, 158), (0, 84), (50, 120), (-50, 120)]   # the low one between the two eye boards
@@ -205,7 +208,7 @@ LINK_T = 3.0                      # printed link thickness
 # ------------------------------------------------------------------ masses, grams (catalogue or estimates)
 MASS = {
     "pi4": 46, "crickit": 30, "battery": 2 * 47 + 15, "buck": 20, "n20": 2 * 10, "servo": 9,
-    "eyes": 2 * 15, "camera": 3, "speaker": 20, "mic": 3, "pico": 3, "wiring": 25,
+    "eyes": 2 * 15, "camera": 3, "speaker": 8, "mic": 3, "pico": 3, "wiring": 25,
 }
 PLA_DENSITY = 1.24e-3    # g/mm^3
 TPU_DENSITY = 1.21e-3
