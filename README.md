@@ -88,12 +88,19 @@ cannot lift (`CAP_*`). `skins/fit/screws.py` adds the pads, tabs, magnet pockets
 idea, detents to snap the skins on, never clicked: an FEA of whole masks gives 240 to 800 N to spread a skin 1 mm,
 so a skin cannot ride over a bump; a spring tongue in the skeleton was tried too and gave no feel.
 
+### Component fit coupons
+
+`src/component_test.py` cuts one display's seat, the speaker's cup, the microphone's sleeve and the Pico's posts out of the
+head's STLs, as they print, and checks that each modelled part goes in without touching (no overlap over the last 15 mm).
+Not printed yet: the display board (photo, ±0.5 mm), the microphone board (catalogues) and the speaker's thickness are not
+measured on the real parts. The N20 cradle, clamp and rim were printed 2026-12-23 and the motor fitted.
+
 ### Supports in the file
 
 `src/supports.py` writes a 3MF with thin break-away walls under the overhangs and the slicer's supports off. Sliced in PrusaSlicer
 against its organic tree supports, `head_face` takes 1.5 g of support instead of 4.4 g, and 1 h 35 min instead of 1 h 57 min. In the
 first print (2026-12-23, walls every 4 mm, 0.4 mm from the part) they fused with the floor coupon; now they are every 6 mm,
-0.8 mm away, and flat undersides are held only in the middle. That version is not printed yet. Not for tall parts: `head_back`
+0.8 mm away, and flat undersides are held only in the middle. Printed the same day, they came off well. Not for tall parts: `head_back`
 and `base_tub` keep tree supports.
 
 ### Test prints first
