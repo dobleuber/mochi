@@ -98,9 +98,11 @@ measured on the real parts; the speaker (28.4 mm frame, 8.6 mm thick) is. The N2
 ### Supports in the file
 
 `src/supports.py` writes a 3MF with thin break-away walls under the overhangs and the slicer's supports off. Sliced in PrusaSlicer
-against its organic tree supports, `head_face` takes 1.5 g of support instead of 4.4 g, and 1 h 35 min instead of 1 h 57 min. In the
+against its organic tree supports, `head_face` takes 1.6 g of support instead of 4.4 g, and 1 h 35 min instead of 1 h 57 min. In the
 first print (2026-12-23, walls every 4 mm, 0.4 mm from the part) they fused with the floor coupon; now they are every 6 mm,
-0.8 mm away, and flat undersides are held only in the middle. Printed the same day, they came off well. Not for tall parts: `head_back`
+0.8 mm away, and flat undersides are held only in the middle. Printed the same day, they came off well, but the
+far ends of overhangs sagged: a wall now runs under every free edge, so the span back to the part prints as a bridge, and a post
+under every tip that starts in mid-air. The script lists any free edge left bare. Not for tall parts: `head_back`
 and `base_tub` keep tree supports.
 
 ### Test prints first
