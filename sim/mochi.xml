@@ -55,7 +55,7 @@
         <geom type="mesh" mesh="head_pi" material="board" mass="0"/>
         <geom type="mesh" mesh="head_eyes" material="eye" mass="0"/>
         <geom type="mesh" mesh="head_parts" material="dark" mass="0"/>
-        <geom type="sphere" size=".004" pos="0.00042 0.00011 0.00313" mass="0.0991" rgba="0 0 0 0"/>
+        <geom type="sphere" size=".004" pos="0.00041 0.00011 0.00315" mass="0.0991" rgba="0 0 0 0"/>
         <geom type="box" size=".013 .042 .028" pos="-0.002 -0 0.002" mass="0.076" rgba="0 0 0 0"/>
         <geom type="box" size=".004 .04 .019" pos="0.02412 0.0008 -0.00418" mass="0.03" rgba="0 0 0 0"/>
         <geom type="box" size=".006 .012 .012" pos="0.03001 -0 0.01978" mass="0.003" rgba="0 0 0 0"/>

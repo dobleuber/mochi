@@ -104,6 +104,19 @@ def axis_cyl(p0, n, length, d):
     return bd.Solid.make_cylinder(d / 2, length, bd.Plane(origin=tuple(map(float, p0)), z_dir=tuple(map(float, n))))
 
 
+def magnet_pocket(p0, n, length, d):
+    """Pocket for a mask magnet in the head. It prints lying down, +x up, with its mouth leaning down, so it gets a
+    roof that needs no support: 45 deg sides up to a short flat, MAG_ROOF over the round. The first one, a plain round
+    of 8.4, did not take the magnet; the mask's own pocket, mouth leaning up, did."""
+    u = np.array([1.0, 0, 0]) - n * n[0]
+    u /= np.linalg.norm(u)
+    r, h = d / 2, d / 2 + p.MAG_ROOF
+    k, f = r / 2 ** 0.5, r * 2 ** 0.5 - h
+    plane = bd.Plane(origin=tuple(map(float, p0)), x_dir=tuple(map(float, u)), z_dir=tuple(map(float, n)))
+    outline = plane * bd.make_face(bd.Polyline((0, 0), (k, -k), (h, -f), (h, f), (k, k), (0, 0)))
+    return axis_cyl(p0, n, length, d) + bd.extrude(outline, amount=length, dir=tuple(map(float, n)))
+
+
 def head_skin_magnets():
     """(boss solids, pocket cuts) for the skin magnets under the head, along the surface normal: the pockets open
     inwards, MAG_HEAD_COVER of the wall stays over them."""
@@ -113,7 +126,10 @@ def head_skin_magnets():
         for s in (1, -1):
             q, n = underside_point(p.HEAD, x, s * y)
             bosses += axis_cyl(q - n * 1.0, -n, depth - 1.0, p.MAG_BOSS_D)
-            cuts += axis_cyl(q - n * cover, -n, depth + 3, hole(p.MAG_L_D + p.MAG_FIT_D))
+            if x > 0:
+                cuts += magnet_pocket(q - n * cover, -n, depth + 3, hole(p.MAG_L_D + p.MAG_HEAD_FIT_D))
+            else:
+                cuts += axis_cyl(q - n * cover, -n, depth + 3, hole(p.MAG_L_D + p.MAG_FIT_D))
     return bosses, cuts
 
 

@@ -91,9 +91,10 @@ so a skin cannot ride over a bump; a spring tongue in the skeleton was tried too
 ### Supports in the file
 
 `src/supports.py` writes a 3MF with thin break-away walls under the overhangs and the slicer's supports off. Sliced in PrusaSlicer
-against its organic tree supports: `head_face` 1.8 g of support instead of 4.4 g, 1 h 37 min instead of 1 h 57 min; the four magnet
-coupons 5.6 g instead of 5.8 g, 43 min instead of 45 min. Not for tall parts: it leaves overhangs bare in `head_back` and
-`base_tub`, which keep tree supports. Not printed yet, and not opened in Bambu Studio yet.
+against its organic tree supports, `head_face` takes 1.5 g of support instead of 4.4 g, and 1 h 35 min instead of 1 h 57 min. In the
+first print (2026-12-23, walls every 4 mm, 0.4 mm from the part) they fused with the floor coupon; now they are every 6 mm,
+0.8 mm away, and flat undersides are held only in the middle. That version is not printed yet. Not for tall parts: `head_back`
+and `base_tub` keep tree supports.
 
 ### Test prints first
 
@@ -120,7 +121,8 @@ test.
 
 One-off check (2026-12-22): the panda's four pieces with their magnet pads do not overlap the head or the base at rest, and
 its head pads clear the neck and dome over the tilt range. The other skins still have the screw version, until the magnet
-test (`stl/test/iman_*`) is printed.
+test (`stl/test/iman_*`) is done. Printed 2026-12-23: the magnets fit in the mask, chest and floor coupons, not in the head's, whose
+pocket prints lying down with its mouth leaning down and had no support under the lip. Its v3 is 0.2 mm wider, with a 45° roof.
 
 One-off checks (2026-12-21, not scripted here): the eight skins, with their screw pads, against the base, neck, dome and
 body skins at the same five angles (no overlap); both motors have a way in without the shelf; the Pi and Crickit, as

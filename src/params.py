@@ -42,6 +42,8 @@ MAG_L_D, MAG_L_T = 7.8, 2.8       # measured by the owner (diameter, thickness)
 MAG_S_D, MAG_S_T = 4.8, 1.5
 MAG_FIT_T = 0.2                   # pocket depth over the magnet's thickness
 MAG_FIT_D = 0.2                   # pocket diameter over the magnet's, before HOLE_COMP: 0.6 drawn, as the validated pins
+MAG_HEAD_FIT_D = 0.4              # the same for the mask's magnets in the head, whose pockets print lying down
+MAG_ROOF = 0.5                    #   and the height of the roof over them
 MAG_BOSS_D = 11.6                 # 1.6 mm of wall around the pocket
 # Plastic a magnet pulls against, at least 1.0 mm (5 layers, or 2 lines where it prints standing up): the first test, at
 # 0.4 to 0.8 mm, printed as one or two layers and looked too weak for these magnets.

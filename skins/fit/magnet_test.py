@@ -21,6 +21,7 @@ import params as p
 import parts as P
 from screws import from_mf, rigid, to_mf
 
+VERSION = {"iman_cabeza_esqueleto": "v3"}      # of the file's name, raised when a coupon changes
 SKINS = pathlib.Path(sys.argv[1])
 PLACE = json.loads((HERE / "print_placement.json").read_text())
 
@@ -66,7 +67,7 @@ def main():
     out["iman_piso_pecho"] = chest
     for name, m in out.items():
         m.apply_translation(-m.bounds[0])
-        m.export(ROOT / "stl" / "test" / f"{name}_v2.stl")
+        m.export(ROOT / "stl" / "test" / f"{name}_{VERSION.get(name, 'v2')}.stl")
         print(name, "watertight", m.is_watertight, "bodies", m.body_count, m.extents.round(1), f"{m.volume / 1000:.2f} cm3")
 
 

@@ -2,8 +2,9 @@
 
     python3 src/supports.py OUT.3mf part.stl [part.stl:onpart ...]     (STLs already in print orientation)
 
-Thin walls (0.5 mm, one line) every 4 mm under the overhangs, tied across, on a thin foot, ending one layer (0.2 mm)
-below the part and 0.4 mm away from its sides. Nothing starts on the part, so magnet pockets and screw holes stay clear;
+Thin walls (0.5 mm, one line) every 6 mm under the overhangs, tied across, on a thin foot, ending one layer (0.2 mm)
+below the part and 0.8 mm away from its sides (0.4 mm where a slope closes in). Flat undersides are held only in the
+middle: the 2.5 mm next to the part's own walls, and spans up to 8 mm, print as bridges. Nothing starts on the part, so magnet pockets and screw holes stay clear;
 `:onpart` allows it (head_face needs one, in the camera's window). Good for low overhangs (under ~20 mm). It leaves
 places unsupported on tall parts such as head_back: use the slicer's tree supports there. Reports what is left bare.
 """
@@ -45,20 +46,26 @@ def bridge(o,below,L):
         last=np.maximum.accumulate(np.where(b,idx,-10**6),0); nxt=np.minimum.accumulate(np.where(b,idx,10**6)[::-1],0)[::-1]
         out|=np.moveaxis((nxt-last)*PX<=L,0,ax)
     return o&out
-def overhangs(V,angle=32,maxbridge=10):
+def flat_middle(o,below,edge):
+    """Wide flat undersides: leave out the strip next to the part's walls, which hold it; narrow ones stay whole."""
+    mid=o&~nd.binary_dilation(below,disk(edge)); l,c=nd.label(o,np.ones((3,3)))
+    for q in range(1,c+1):
+        if (mid&(l==q)).sum()*PX*PX>1.: o=o&((l!=q)|mid)
+    return o
+def overhangs(V,angle=32,maxbridge=8,edge=2.5):
     """angle: steepest slope from the bed that still needs support"""
     k0=3; r=k0*LH/np.tan(np.radians(angle)); D=disk(r); O=np.zeros_like(V)
     for k in range(1,len(V)):
         b=V[max(0,k-k0)] if k>=k0 else V[0]
-        o=V[k]&~nd.binary_dilation(b,D)&~nd.binary_dilation(V[k-1],disk(.21))|0
         o=V[k]&~nd.binary_dilation(V[k-1],disk(LH/np.tan(np.radians(angle))+.1)) if k<k0 else V[k]&~nd.binary_dilation(b,D)
         # only the underside: nothing solid right below
         o&=~V[k-1]
-        o&=~bridge(o,V[k-1],maxbridge); O[k]=nd.binary_opening(o,disk(.2)) if o.any() else o
+        o&=~bridge(o,V[k-1],maxbridge); O[k]=flat_middle(nd.binary_opening(o,disk(.2)),V[k-1],edge) if o.any() else o
     return O
-def build(m,S=4.0,T=.5,tie=10.,gap=1,side=.4,grow=.8,foot_w=1.2,onpart=False,**kw):
+def build(m,S=6.0,T=.5,tie=12.,gap=1,side=.8,slope=.4,grow=.8,foot_w=1.2,onpart=False,**kw):
     V,lo,pad=layers(m); O=overhangs(V,**kw); n,W,H=V.shape
-    near=np.stack([nd.binary_dilation(v,disk(side)) for v in V])
+    # clear of the part's upright walls by `side`; under a slope, by `slope` (more would leave it unsupported)
+    near=np.stack([nd.binary_dilation(V[k],disk(slope))|nd.binary_dilation(V[k]&V[max(0,k-4)],disk(side)) for k in range(n)])
     U=np.zeros_like(V); act=np.zeros((W,H),bool)
     for k in range(n-1,-1,-1):
         if k+1+gap<n and O[k+1+gap].any(): act|=nd.binary_dilation(O[k+1+gap],disk(grow))
@@ -93,11 +100,9 @@ def build(m,S=4.0,T=.5,tie=10.,gap=1,side=.4,grow=.8,foot_w=1.2,onpart=False,**k
         ex=[(ii.min()*PX,ii.max()*PX),(jj.min()*PX,jj.max()*PX)]
         ax=0 if ex[0][1]-ex[0][0]>=ex[1][1]-ex[1][0] else 1       # walls across the long side
         h=U[:,mk].any(1).sum()*LH
-        for a,s in((ax,S),(1-ax,tie if ex[1-ax][1]-ex[1-ax][0]>tie else 6.)):
-            A,B=ex[a][0]+T/2,ex[a][1]-T/2; N=max(1,int(np.ceil((B-A)/s))) if B>A else 0
-            ps=list(np.linspace(A,B,N+1) if N else [(A+B)/2])
-
-            for p in ps: wall(a,p,mk)
+        for a,s,one in((ax,S,3.),(1-ax,tie,tie)):
+            A,B=ex[a][0]+T/2,ex[a][1]-T/2
+            for p in ([(A+B)/2] if B-A<=one else np.linspace(A,B,int(np.ceil((B-A)/s))+1)): wall(a,p,mk)
         for k,ce in isl:
             i,j=int(ce[0]),int(ce[1])
             if mk[max(0,i-3):i+4,max(0,j-3):j+4].any():

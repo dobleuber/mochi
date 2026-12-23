@@ -91,7 +91,7 @@
     "material": "PLA",
     "qty": 1,
     "volume_cm3": 57.7,
-    "mass_g": 71.6,
+    "mass_g": 71.5,
     "size_mm": [
       64.1,
       117.3,
@@ -118,9 +118,9 @@
     ],
     "head_shell_g": 99.1,
     "head_shell_com": [
-      0.42,
+      0.41,
       0.11,
-      119.13
+      119.15
     ],
     "rim_g": 4.0,
     "tire_g": 2.9,
