@@ -103,6 +103,10 @@ The Pico, modelled with its headers, lies parts up in `pico_carrier`, held by tw
 about 12 N and 1.4 % strain to click in). In the model it tilts in at 3 to 4 degrees touching only the hook. Its pins end 1 mm above
 the Crickit, so there is no room for Dupont plugs.
 
+The owner's ball casters (bought 2026-12, N20 / 3PI type: 12 mm ball, 22 x 15 mm housing) are not the loose 9.5 mm balls the base is
+drawn for. `src/caster_test.py` makes a pocket for them. The base still has the old sockets: at the same ride height the front
+housing needs the space of the buck regulator, so the base waits for that part's size.
+
 ### Several plates in one file
 
 `src/print_project.py` writes one Bambu Studio project for the P1P with a named plate for each piece and its settings stored on the
