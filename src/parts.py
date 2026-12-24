@@ -431,24 +431,27 @@ def buck_seat():
     return out
 
 
-def _caster_ears(z0, z1, g=0.0):
-    r, y = p.CASTER_EAR_W / 2 + g, (p.CASTER_L - p.CASTER_EAR_W) / 2
+def _caster_ears(z0, z1, length, width):
+    r, y = width / 2, (length - width) / 2
     return box(-r, r, -y, y, z0, z1) + zcyl(0, y, z0, z1, 2 * r) + zcyl(0, -y, z0, z1, 2 * r)
 
 
 def caster():
     """A bought ball caster at x = 0, standing on the ground."""
     h = p.CASTER_H
-    c = zcyl(0, 0, h - p.CASTER_HOUSING_H, h, p.CASTER_D) + _caster_ears(h - p.CASTER_EAR_H, h)
+    c = zcyl(0, 0, h - p.CASTER_HOUSING_H, h, p.CASTER_D) + _caster_ears(h - p.CASTER_EAR_H, h, p.CASTER_L, p.CASTER_EAR_W)
     return c + bd.Pos(0, 0, p.CASTER_BALL_D / 2) * bd.Rot(90, 0, 0) * bd.Sphere(p.CASTER_BALL_D / 2)
 
 
-def caster_pocket():
-    """(add, cut) of the floor for a caster at x = 0: a pocket open downwards, its roof on the caster's mounting face."""
-    z, h, g = p.FLOOR_Z, p.CASTER_H, p.CASTER_GAP
-    t = g + p.CASTER_WALL
-    add = zcyl(0, 0, z, h + p.CASTER_ROOF, p.CASTER_D + 2 * t) + _caster_ears(z, h + p.CASTER_ROOF, t)
-    cut = zcyl(0, 0, 0, h, p.CASTER_D + 2 * g) + _caster_ears(0, h, g)
+def caster_pocket(h=p.CASTER_H + p.CASTER_LIFT):
+    """(add, cut) of the floor for a caster at x = 0: a pocket open downwards, its roof (at z = h) on the caster's
+    mounting face, its mouth flared for the first layer's squash."""
+    z, t = p.FLOOR_Z, 2 * p.CASTER_WALL
+    d, l, w = p.CASTER_POCKET_D, p.CASTER_POCKET_L, p.CASTER_POCKET_EAR
+    add = zcyl(0, 0, z, h + p.CASTER_ROOF, d + t) + _caster_ears(z, h + p.CASTER_ROOF, l + t, w + t)
+    cut = zcyl(0, 0, 0, h, d) + _caster_ears(0, h, l, w)
+    for k, g in ((1, 0.8), (2, 0.4)):
+        cut += zcyl(0, 0, 0, z + 0.2 * k, d + g) + _caster_ears(0, z + 0.2 * k, l + g, w + g)
     y0, y1 = (d / 2 for d in p.CASTER_HOLES)
     w = p.CASTER_SLOT_W + p.HOLE_COMP
     for s in (1, -1):
@@ -501,6 +504,13 @@ def base_parts():
     lip = (superellipsoid(**p.BASE, grow=-p.WALL + 0.01, floor=p.FLOOR_Z) - superellipsoid(**p.BASE, grow=-p.WALL - p.LIP, floor=p.FLOOR_Z))
     lip = lip & box(-80, 80, -80, 80, p.SPLIT_Z - 1, p.SPLIT_Z + 3) - wells(p.WALL)
     tub += lip
+    # under it the wall thickens at 45 deg, so that the lip prints without supports
+    a, b, e = p.SPLIT_Z - 1 - p.LIP, p.SPLIT_Z - 1, 0.15         # e: the pieces overlap, they do not just touch
+
+    def facets(grow, z):
+        return bd.make_face(bd.Polyline(*_outline(grow, z).edge().positions([k / 96 for k in range(96)]), close=True))
+    ring = bd.extrude(facets(-p.WALL + 0.6, a - e), amount=p.LIP + 2 * e, dir=(0, 0, 1))
+    tub += ring - bd.loft([facets(-p.WALL + e, a - e), facets(-p.WALL - p.LIP - e, b + e)]) - wells(p.WALL)
     # room for the lip only: the posts and the well walls run on down to the split
     room = superellipsoid(**p.BASE, grow=-p.WALL + 0.25, floor=p.FLOOR_Z) - superellipsoid(**p.BASE, grow=-p.WALL - p.LIP - 0.3, floor=p.FLOOR_Z)
     dome -= room & box(-80, 80, -80, 80, p.SPLIT_Z - 1, p.SPLIT_Z + 3.2) - wells(p.WALL - 0.3)
@@ -812,11 +822,44 @@ def head_cable_hole(grow=0.0):
     return zcyl(p.HEAD_CABLE_X, p.HEAD_CABLE_Y, 60, 86, p.CABLE_D + 2 * grow)
 
 
+def gusset(face, towards, length=26.0):
+    """Material under an inside feature of the head, so that it grows out of the wall at 45 deg as the back prints (+x
+    up) and does not start in mid-air: `face` (its underside, or the end disc of a boss lying on its side) swept down
+    and towards the wall, `towards` being the (y, z) direction of that wall. Clip it to the inside of the shell."""
+    u = np.array(towards, float)
+    u /= np.linalg.norm(u)
+    d = np.array([-1.0, *u]) / 2 ** 0.5
+    return bd.extrude(face, amount=length, dir=tuple(map(float, d)))
+
+
+def undersides(part):
+    """The flat faces of `part` that look down as the back of the head prints."""
+    return [f for f in part.faces() if f.geom_type == bd.GeomType.PLANE and f.normal_at().X < -0.99]
+
+
+def head_break_away():
+    """Break-away support for the one inside feature with no room for a gusset: the servo's front block, 21 mm over the
+    rear one with the servo's own place in between. Two walls and a tie, 0.2 mm off both blocks; it snaps out sideways
+    through the open back before the servo goes in."""
+    x0, x1 = servo_x()
+    lo, hi = x0 - p.SERVO_TAB_L / 2 + 3 + 0.2, x1 + p.SERVO_TAB_L / 2 - 3 - 0.2
+    ty, t = p.SERVO_Y0 + p.SERVO_TAB_Z, 0.8
+    top = p.SERVO_SHAFT[1] + p.SERVO_W / 2 + p.SERVO_BLOCK_EXTRA
+    out = bd.Part()
+    for z in (top - 1.0, top - 7.0):
+        out += box(lo, hi + 1.0, ty + 0.2, ty + 7.8, z - t / 2, z + t / 2)
+    out += box(lo, hi + 1.0, ty + 3.6, ty + 3.6 + t, top - 7.0, top - 1.0)
+    # its top follows the block's stepped underside, one layer below it
+    blk = box(hi + 0.2, hi + 6.2, ty, ty + 8, 50, top) - servo(0.2)
+    return out - blk - bd.Pos(-0.2, 0, 0) * blk
+
+
 def head_shell():
     """The head in one piece: shell, windows, mounts and the slots the neck and link move through."""
     outer, inner = HEAD_OUT(), HEAD_IN()
     h = outer - inner
     keep = inner
+    moving = neck_sweep_in_head() + link_sweep_in_head() + horn_sweep()
     # eye windows and bezels
     for s in (1, -1):
         h -= xcyl(0, 60, s * p.EYE_Y, p.EYE_Z, p.EYE_WINDOW_D)
@@ -872,11 +915,16 @@ def head_shell():
         blk = box(x - 3, x + 3, ty, ty + 8, 50, sz + p.SERVO_W / 2 + p.SERVO_BLOCK_EXTRA) - servo(0.2) - pi_stack(0.5)
         blk -= ycyl(x, ty - 1, ty + 9, sz + p.SERVO_BLOCK_EXTRA, hole(1.8))     # the tab holes move with the tabs
         h += blk & keep
+        if x < 0:                                     # the front block has the servo below it: head_break_away
+            for f in undersides(blk):
+                h += gusset(f, (0, -1)) & keep
     h -= servo(0.3)                                   # relief where a tab corner meets the curved floor
     # pivot bosses on the inside of the walls, M3 shoulder screw from outside
     for s in (1, -1):
         y0, y1 = sorted((s * (p.ARM_Y1 + 0.5), s * 70))
-        h += ycyl(p.PIVOT_X, y0, y1, p.PIVOT_Z, p.PIVOT_BOSS_D) & outer
+        boss = ycyl(p.PIVOT_X, y0, y1, p.PIVOT_Z, p.PIVOT_BOSS_D)
+        h += boss & outer
+        h += gusset(boss.faces().sort_by(bd.Axis.Y)[0 if s > 0 else -1], (s, 0)) & outer
         h -= ycyl(p.PIVOT_X, *sorted((s * 40, s * 70)), p.PIVOT_Z, hole(3.3))
     # joining bosses across the face/back split: screwed from the front, under the mask
     for y, z in p.JOINTS:
@@ -884,18 +932,20 @@ def head_shell():
         if z < 90:                                    # it stands clear of the shell: a web down to it
             b += box(p.HEAD_SPLIT_X - 6, p.HEAD_SPLIT_X + 6, y - 3.75, y + 3.75, 70, z)
         h += (b & keep) - eyes(0.3)
+        # the low one leans on the servo's front block (y > 0), the servo is in the way of the floor
+        for f in undersides(b):
+            h += gusset(f, (1, 0) if z < 90 else (y, 0) if y else (0, 1), 10.4 if z < 90 else 26.0) & keep
         h -= xcyl(p.HEAD_SPLIT_X - 5, p.HEAD_SPLIT_X, y, z, hole(p.SCREW_TAP_M25))
         h -= _countersink(np.array([p.JOIN_SEAT_X, y, z]), np.array([1.0, 0, 0]), 0.0)
         h -= xcyl(p.JOIN_SEAT_X, 60, y, z, 6.0)
     # slots for the neck arms, the link pin post and the dome top over the whole tilt range
-    h -= neck_sweep_in_head()
-    h -= link_sweep_in_head()
-    h -= horn_sweep()
+    h -= moving
     # cables from the base, beside the servo; the nape / hood has the same hole
     h -= head_cable_hole()
     # mic: a sleeve for the capsule behind the hole in the left side (a drop of hot glue on the board)
     y = p.MIC_CAP_Y - p.MIC_CAP_L
-    h += ycyl(p.MIC_X, y + 1.5, 60, p.MIC_CAP_Z, p.MIC_CAP_D + 4) & keep
+    sleeve = ycyl(p.MIC_X, y + 1.5, 60, p.MIC_CAP_Z, p.MIC_CAP_D + 4)
+    h += (sleeve + gusset(sleeve.faces().sort_by(bd.Axis.Y)[0], (1, 0))) & keep
     h -= mic(0.3) + ycyl(p.MIC_X, p.MIC_CAP_Y - 1, 70, p.MIC_CAP_Z, p.MIC_HOLE_D)
     # Pico: two bosses from the back wall, for the screws of its carrier
     ys, zs = p.CARRIER_SCREW
@@ -906,8 +956,16 @@ def head_shell():
     # skin magnets underneath, and the slots for the ears-cap tongues
     bosses, pockets = head_skin_magnets()
     h += bosses & keep
+    for x, y in p.SKIN_MAGNETS_HEAD[:1]:              # the front pair; the rear one sits low on the nape
+        for s in (1, -1):
+            q, n = underside_point(p.HEAD, x, s * y)
+            end = q - n * (p.MAG_HEAD_COVER[0] + p.MAG_L_T + p.MAG_FIT_T)
+            disc = bd.Plane(origin=tuple(map(float, end)), z_dir=tuple(map(float, n))) * bd.make_face(bd.Edge.make_circle(p.MAG_BOSS_D / 2))
+            h += (gusset(disc, n[1:]) & keep) - moving
     cuts, backs = cap_tongue_slots()
     h += backs & keep
+    for f in undersides(backs):
+        h += (gusset(f, (f.center().Y, 0)) & keep) - moving
     h -= cuts
     h -= cap_recess()
     h -= pockets

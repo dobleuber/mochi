@@ -2,7 +2,8 @@
 
     python3 src/print_project.py OUT.3mf PROFILES_BBL "Plate name=piece.stl:tree" "Plate name=piece_with_supports.3mf" ...
 
-A .stl (already in print orientation) prints with the slicer's tree supports (:tree) or none; a .3mf made by src/supports.py
+A .stl (already in print orientation) prints with the slicer's tree supports (:tree; :outside keeps them to those that
+stand on the bed) or none. piece.stl+break_away.stl carries a support of our own as a second part; a .3mf made by src/supports.py
 keeps its own supports as a second part. PROFILES_BBL is the slicer's folder of Bambu profiles (resources/profiles/BBL).
 """
 import json
@@ -21,6 +22,7 @@ BED, STRIDE = 256.0, 256.0 * 1.2
 PRINTER, PROCESS, FILAMENT = "Bambu Lab P1P 0.4 nozzle", "0.20mm Standard @BBL P1P", "Bambu PLA Basic @BBL P1P"
 COMMON = dict(extruder=1, layer_height=0.2, wall_loops=3, wall_generator="arachne", brim_type="outer_only", brim_width=5)
 TREE = dict(enable_support=1, support_type="tree(auto)", support_threshold_angle=30)
+OUTSIDE = dict(TREE, support_on_build_plate_only=1)      # nothing that stands on the piece, inside it
 SUPPORT_PART = dict(wall_loops=1, sparse_infill_density="0%", top_shell_layers=0, bottom_shell_layers=1)
 NS = "{http://schemas.microsoft.com/3dmanufacturing/core/2015/02}"
 
@@ -68,7 +70,8 @@ def pieces(spec):
                 out.append((o.get("name"), trimesh.Trimesh(v, f, process=False)))
         return out, dict(enable_support=0)
     path, _, mode = spec.partition(":")
-    return [(pathlib.Path(path).stem, trimesh.load(path))], TREE if mode == "tree" else dict(enable_support=0)
+    parts = [(pathlib.Path(q).stem, trimesh.load(q)) for q in path.split("+")]
+    return parts, {"tree": TREE, "outside": OUTSIDE}.get(mode, dict(enable_support=0))
 
 
 def meta(d):

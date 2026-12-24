@@ -101,10 +101,13 @@ CLAMP_T = 2.0               # motor clamp strap over the gearbox
 # are 15 apart and shows 16.2, so they are slots. It goes in from below; its two screws go in from inside the base.
 CASTER_BALL_D = 12.0
 CASTER_X = (26.0, -32.0)          # the back one just clears the skins' magnets
-CASTER_D, CASTER_L, CASTER_H = 16.0, 22.0, 15.0     # housing, over the ears (along Y), table to mounting face
-CASTER_HOUSING_H, CASTER_EAR_W, CASTER_EAR_H = 11.6, 5.0, 8.5
+CASTER_D, CASTER_L, CASTER_H = 15.8, 22.0, 15.0     # housing, over the ears (along Y), table to mounting face
+CASTER_HOUSING_H, CASTER_EAR_W, CASTER_EAR_H = 11.6, 5.5, 8.5     # D, L and this height measured by the owner; ears on photos
 CASTER_HOLES = (15.0, 16.2)
-CASTER_GAP, CASTER_WALL, CASTER_ROOF, CASTER_SLOT_W = 0.3, 1.6, 2.0, 2.4
+# the pocket as drawn: the first one (16.6 x 22.6, ears 5.6) printed 0.5 smaller and did not take the caster
+CASTER_POCKET_D, CASTER_POCKET_L, CASTER_POCKET_EAR = 17.0, 23.6, 7.0
+CASTER_LIFT = 0.3                                     # the balls hang this far off the ground: the wheels carry
+CASTER_WALL, CASTER_ROOF, CASTER_SLOT_W = 1.6, 2.0, 2.4
 
 # ------------------------------------------------------------------ inside the base
 BATT_L, BATT_W, BATT_H = 77.0, 41.0, 21.0      # 2 x 18650 holder, on a shelf over the motors

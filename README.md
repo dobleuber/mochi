@@ -64,7 +64,7 @@ Shells print solid; the neck, clamps and rims at about 60 % fill.
 
 | Part | Material | Qty | Size (mm) | Mass (g) |
 |------|----------|-----|-----------|----------|
-| base_tub | PLA | 1 | 111 × 76 × 35 | 63 |
+| base_tub | PLA | 1 | 111 × 76 × 35 | 64 |
 | battery_shelf | PLA | 1 | 86 × 62 × 5 | 10 |
 | base_dome | PLA | 1 | 109 × 76 × 24 | 32 |
 | neck | PLA | 1 | 56 × 100 × 71 | 15 |
@@ -72,7 +72,7 @@ Shells print solid; the neck, clamps and rims at about 60 % fill.
 | wheel_rim | PLA | 2 | 34 × 8 × 34 | 4 |
 | tire | TPU | 2 | 40 × 6 × 40 | 3 |
 | head_face | PLA | 1 | 18 × 105 × 84 | 28 |
-| head_back | PLA | 1 | 64 × 117 × 94 | 71 |
+| head_back | PLA | 1 | 64 × 117 × 94 | 73 |
 | link | PLA | 1 | 14 × 3 × 18 | 0.4 |
 | pico_carrier | PLA | 1 | 14 × 72 × 12 | 4 |
 
@@ -105,13 +105,16 @@ about 12 N and 1.4 % strain to click in). In the model it tilts in at 3 to 4 deg
 the Crickit, so there is no room for Dupont plugs.
 
 The owner's ball casters (bought 2026-12, N20 / 3PI type: 12 mm ball, 22 x 15 mm housing) each go in a pocket of the floor, at the
-same ride height as before; the back one moved 10 mm forward. `src/caster_test.py` makes a coupon of the pocket. It has not been
-printed yet, and `base_tub` waits for it.
+same ride height as before; the back one moved 10 mm forward. The first
+coupon (2026-12-24, 16.6 x 22.6 mm drawn) printed about 0.5 mm smaller, 16.1 x 22, and did not take the caster, measured at
+15.8 x 22 x 11.6 mm without the ball. The pocket is now drawn 17.0 x 23.6 mm with ears 7 mm wide and is 7.3 mm deep; the balls then
+hang 0.3 mm off the ground. The owner suggested 10 mm deep, which would leave them 3 mm up in the base. `src/caster_test.py` makes a
+coupon with both depths (the notch marks the base's). It has not been printed yet, and `base_tub` waits for it.
 
 ### Several plates in one file
 
 `src/print_project.py` writes one Bambu Studio project for the P1P with a named plate for each piece and its settings stored on the
-object. The head (`head_face` with its own supports, `head_back` with tree supports) was checked by slicing both plates with OrcaSlicer
+object. The head (`head_face` with its own supports, `head_back` with tree supports outside and one break-away part inside) was checked by slicing both plates with OrcaSlicer
 2.5.3 (2026-12-24), whose profiles it uses; it has not been opened in Bambu Studio itself.
 
 ### Supports in the file
@@ -122,7 +125,14 @@ first print (2026-12-23, walls every 4 mm, 0.4 mm from the part) they fused with
 0.8 mm away, and flat undersides are held only in the middle. Printed the same day, they came off well, but the
 far ends of overhangs sagged: a wall now runs under every free edge, so the span back to the part prints as a bridge, and a post
 under every tip that starts in mid-air. The script lists any free edge left bare. Not for tall parts: `head_back`
-and `base_tub` keep tree supports.
+and `base_tub` keep tree supports, standing on the bed only.
+
+Nothing inside `head_back` starts in mid-air any more. Until 2026-12-24 the screw bosses, pivot bosses, microphone sleeve, magnet bosses
+and servo blocks did, seven of them, and the owner could not print it. Each now grows out of the wall at 45 degrees (`gusset` in
+`src/parts.py`; straight, because a fillet ends almost flat). The front servo block has the servo itself below it, so it keeps one support,
+`head_break_away`, which comes out through the open back. Checked on the layers of the sliced file: 0.1 g of tree support reaches
+past the wall, at the slots' edges. The tub's lip got the same 45 degrees underneath, which takes the trees out of the tub (5.1 g of
+support down to 2.9 g).
 
 ### Test prints first
 
