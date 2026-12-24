@@ -103,6 +103,8 @@ def build(role, robot, theme):
         out = out + clip_rib(cad(rib), robot)
     if cut is not None:
         out = out - cad(cut)
+    if role in ("mask", "nape", "cap"):         # the skins' microphone hole, made longer down to the capsule's axis
+        out = out - cad(P.ycyl(p.MIC_X, 40, 80, p.MIC_CAP_Z, 10))
     return out
 
 

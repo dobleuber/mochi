@@ -95,8 +95,7 @@ so a skin cannot ride over a bump; a spring tongue in the skeleton was tried too
 
 `src/component_test.py` cuts one display's seat, the speaker's cup, the microphone's sleeve and the bosses of the Pico's carrier out of the
 head's STLs, as they print, and checks that each modelled part goes in without touching (no overlap over the last 15 mm).
-Not printed yet: the display board (photo, ±0.5 mm), and the microphone board (catalogues) are not
-measured on the real parts; the speaker (28.4 mm frame, 8.6 mm thick) is. The N20 cradle, clamp and rim were printed 2026-12-23 and the motor fitted.
+All four fitted the real parts (reported 2026-12-24). The N20 cradle, clamp and rim were printed 2026-12-23 and the motor fitted.
 
 The first microphone and Pico coupons (printed 2026-12-24) showed two mistakes: the hole in the head stood 2 mm above the capsule's
 axis, and the Pico was modelled without headers, so four posts met its USB shell and header solder. The hole is now on the axis.
