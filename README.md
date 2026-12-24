@@ -191,12 +191,12 @@ at 3 N the arms move 0.9 mm, and the Pi has 2 mm of room on each side.
 
 | Check | Result |
 |-------|--------|
-| Weight on wheels / front caster / back caster | 65 % / 23 % / 12 %; centre of mass 71 mm up, 2 mm ahead of the axle |
+| Weight on wheels / front caster / back caster | 65 % / 23 % / 12 %; centre of mass 69 mm up, 2 mm ahead of the axle |
 | Head's centre of mass from the tilt axis | under 1 mm; holding the head takes 0.002–0.013 kg·cm |
 | Tilt 0° → 35° / 35° → −8° | 0.22 s / 0.25 s (the servo slews at full torque) |
 | Top speed | 0.35 m/s |
-| Start and full stop from top speed | pitch under 1.4°, head moves 1.4°, servo peak 0.09 kg·cm; stops in 27 mm (without a skin) |
-| Spin in place | 439°/s, a turn in 0.82 s, the centre drifts 1 mm |
+| Start and full stop from top speed | pitch under 1.4°, head moves 1.3°, servo peak 0.09 kg·cm; stops in 26 mm (without a skin) |
+| Spin in place | 441°/s, a turn in 0.82 s, the centre drifts 1 mm |
 | Desk edge, 50 ms from the TCRT seeing it to braking | safe up to 0.15 m/s, stopping the motors or reversing them; at 0.20 m/s the front ball passes the edge by 3 mm, at 0.25 m/s it falls |
 
 What that means for the software: near an edge, drive at 0.10 m/s, never over 0.15 m/s.
