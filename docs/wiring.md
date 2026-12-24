@@ -43,6 +43,10 @@ The MAX9814 is analog and the Pi has no analog input, so a Pico samples it and s
 | Pico GND, pin 38 | Pi GND |
 | Pico GP0 (TX), pin 1 | Pi GPIO 5 (RX of UART3) |
 
+The Pico lies above the Crickit with its header pins down, 1 mm from it: Dupont plugs do not fit. Solder the wires to the pins,
+close to the black plastic, cover them with heat-shrink, trim those pins just past the solder, and put insulating tape on the
+Crickit's top edge.
+
 Leave the MAX9814's GAIN and A/R pins unconnected (60 dB, the most sensitive). Never power the Pico from USB and the Pi at
 the same time: unplug one first.
 

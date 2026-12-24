@@ -52,6 +52,7 @@ def build():
     head = P.head_shell()
     face, back = P.split_head(head)
     link = P.link()
+    carrier = P.pico_carrier()
 
     # Printable parts, in the assembled frame (lay them on their flat side to slice). Shells are thin,
     # so they print solid; chunky parts at the usual infill.
@@ -60,6 +61,7 @@ def build():
         "base_dome": (dome, "PLA", 1, True), "neck": (neck, "PLA", 1, False),
         "motor_clamp": (clamp_l, "PLA", 2, False), "wheel_rim": (rim, "PLA", 2, False), "tire": (tire, "TPU", 2, True),
         "head_face": (face, "PLA", 1, True), "head_back": (back, "PLA", 1, True), "link": (link, "PLA", 1, True),
+        "pico_carrier": (carrier, "PLA", 1, True),
     }
     report = {}
     for name, (part, mat, qty, solid) in printed.items():
@@ -82,7 +84,7 @@ def build():
     export(head, MESH / "head.stl", 0.04, at=pivot)
     export(P.pi_stack(), MESH / "head_pi.stl", 0.1, at=pivot)
     export(P.eyes(), MESH / "head_eyes.stl", 0.1, at=pivot)
-    export(P.camera() + P.speaker() + P.servo(), MESH / "head_parts.stl", 0.1, at=pivot)
+    export(P.camera() + P.speaker() + P.servo() + P.pico() + carrier, MESH / "head_parts.stl", 0.1, at=pivot)
 
     # Masses and centres the model uses.
     def centre(part):
@@ -92,7 +94,7 @@ def build():
     report["_sim"] = {
         "base_g": round(mass_g(tub + dome + shelf, "PLA", True) + mass_g(neck, "PLA") + 2 * mass_g(clamp_l, "PLA"), 1),
         "base_com": centre(tub + dome + shelf + neck),
-        "head_shell_g": round(mass_g(head, "PLA", True), 1),
+        "head_shell_g": round(mass_g(head + carrier, "PLA", True), 1),
         "head_shell_com": centre(head),
         "rim_g": round(mass_g(rim, "PLA"), 1), "tire_g": round(mass_g(tire, "TPU"), 1),
         "link_g": round(mass_g(link, "PLA", True), 1),

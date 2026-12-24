@@ -1,7 +1,7 @@
 """Mochi's parts in build123d, all in the assembled frame (see params.py).
 
 Printed: base_tub, battery_shelf, base_dome, neck, motor_clamp (x2), wheel_rim (x2), tire (x2, TPU), head_face, head_back,
-link. Bought parts are drawn as simple blocks for the renders, the checks and the simulation.
+pico_carrier, link. Bought parts are drawn as simple blocks for the renders, the checks and the simulation.
 """
 import math
 
@@ -637,10 +637,47 @@ def mic(grow=0.0):
 
 
 def pico(grow=0.0):
-    """Raspberry Pi Pico under the top of the head."""
-    g = grow
-    out = box(p.PICO_X - p.PICO_W / 2 - g, p.PICO_X + p.PICO_W / 2 + g, -p.PICO_L / 2 - g, p.PICO_L / 2 + g, p.PICO_Z - p.PICO_T - g, p.PICO_Z)
-    return out + box(p.PICO_X - 8 - g, p.PICO_X + 8 + g, -p.PICO_L / 2 + 2, p.PICO_L / 2 + 1.3 + g, p.PICO_Z - p.PICO_T - p.PICO_PARTS - g, p.PICO_Z - p.PICO_T)
+    """Raspberry Pi Pico with its headers soldered, under the top of the head: parts up, pins down, USB at +Y."""
+    g, x, z, end = grow, p.PICO_X, p.PICO_Z, p.PICO_L / 2
+    top = z + p.PICO_T
+    out = box(x - p.PICO_W / 2 - g, x + p.PICO_W / 2 + g, -end - g, end + g, z - g, top + g)
+    out += box(x - 6.5 - g, x + 6.5 + g, -end + 4 - g, end - 7 + g, top, top + p.PICO_PARTS + g)
+    out += box(x - p.PICO_USB_W / 2 - g, x + p.PICO_USB_W / 2 + g, end - 7, end + p.PICO_USB_OUT + g, top, top + p.PICO_PARTS + g)
+    for s in (1, -1):
+        r = x + s * p.PICO_ROW
+        out += box(r - 1.0 - g, r + 1.0 + g, -end + 0.4, end - 0.4, top, top + p.PICO_SOLDER + g)
+        out += box(r - 1.27 - g, r + 1.27 + g, -end + 0.1, end - 0.1, z - p.PICO_HEADER_T - g, z)
+        out += box(r - 0.35 - g, r + 0.35 + g, -end + 1, end - 1, z - p.PICO_PIN_L - g, z)
+    return out
+
+
+def pico_carrier():
+    """What holds the Pico: a bar between its header rows, with two lips at the USB end and a hook that bends at the other.
+
+    It prints standing on the side that meets the bosses (-X down), so the hook bends along its layers.
+    """
+    w, z, end = p.CARRIER_W / 2, p.PICO_Z, p.PICO_L / 2
+    x0, x1 = p.PICO_X - w, p.PICO_X + w
+    z0, top = z - 8.5, z + p.PICO_T + 0.25            # its underside; the underside of the lips
+    ys, zs = p.CARRIER_SCREW
+    c = box(x0, x1, -ys - 4, ys + 4, z0, z0 + p.CARRIER_FLOOR)
+    c += box(x0, x1, -end + 1.3, -end + 4.5, z0, z) + box(x0, x1, end - 3.5, end + 0.3, z0, z)      # the board rests here
+    c += box(x0, x1, end + 0.3, end + 2.3, z0, top + 1.3) + box(x0, x1, end - 0.8, end + 2.3, top, top + 1.3)
+    # the hook: an arm 0.9 mm thick (about 12 N to click in, 1.4 % strain) and a nose with a ramp the board pushes it back with
+    nose = bd.Plane.YZ * bd.Polygon((-end - 0.3, top), (-end + 0.9, top), (-end - 0.3, top + 1.8), align=None)
+    c += box(x0, x1, -end - 1.2, -end - 0.3, z0, top + 1.8) + bd.Pos(x0, 0, 0) * bd.extrude(nose, x1 - x0, dir=(1, 0, 0))
+    # room for the USB shell and the pads at the other end; the sides slope so nothing prints over air
+    g, zt = p.PICO_USB_W / 2 + 0.4, z + p.PICO_T
+    gap = bd.Plane.XZ * bd.Polygon((p.PICO_X - g, zt - 0.3), (p.PICO_X + g, zt - 0.3), (p.PICO_X + g + 2.3, zt + 2.9), (p.PICO_X - g, zt + 2.9), align=None)
+    c -= bd.extrude(gap, 40, both=True)
+    for s in (1, -1):
+        y0, y1 = sorted((s * (end + (2.2 if s > 0 else 2.9)), s * (ys + 4)))     # the hook keeps room to bend
+        c -= box(x0 + p.CARRIER_TAB_T, x1 + 1, y0, y1, z0 - 1, z0 + 9)
+        c += box(x0, x0 + p.CARRIER_TAB_T, y0, y1, z0, zs + 3.5)
+        c -= xcyl(x0 - 1, x1, s * ys, zs, hole(2.5))
+        cone = bd.Plane(origin=(x0 + p.CARRIER_TAB_T, s * ys, zs), z_dir=(-1, 0, 0)) * bd.Cone(2.7, 1.2, 1.5, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
+        c -= cone
+    return c
 
 
 def camera(grow=0.0):
@@ -823,12 +860,13 @@ def head_shell():
     # mic: a sleeve for the capsule behind the hole in the left side (a drop of hot glue on the board)
     y = p.MIC_CAP_Y - p.MIC_CAP_L
     h += ycyl(p.MIC_X, y + 1.5, 60, p.MIC_CAP_Z, p.MIC_CAP_D + 4) & keep
-    h -= mic(0.3) + ycyl(p.MIC_X, p.MIC_CAP_Y - 1, 70, p.MIC_Z, 10)
-    # Pico: four posts from the top of the head
-    for dx in (-p.PICO_HOLES[0] / 2, p.PICO_HOLES[0] / 2):
-        for y in (-p.PICO_HOLES[1] / 2, p.PICO_HOLES[1] / 2):
-            h += zcyl(p.PICO_X + dx, y, p.PICO_Z, 170, 5.0) & keep
-            h -= zcyl(p.PICO_X + dx, y, p.PICO_Z - 1, p.PICO_Z + 6, hole(1.6))
+    h -= mic(0.3) + ycyl(p.MIC_X, p.MIC_CAP_Y - 1, 70, p.MIC_CAP_Z, p.MIC_HOLE_D)
+    # Pico: two bosses from the back wall, for the screws of its carrier
+    ys, zs = p.CARRIER_SCREW
+    xb = p.PICO_X - p.CARRIER_W / 2
+    for s in (1, -1):
+        h += xcyl(-60, xb, s * ys, zs, 7) & keep
+        h -= xcyl(xb - 6, xb + 1, s * ys, zs, hole(p.SCREW_TAP_M25))
     # skin magnets underneath, and the slots for the ears-cap tongues
     bosses, pockets = head_skin_magnets()
     h += bosses & keep

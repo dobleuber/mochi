@@ -41,7 +41,7 @@ microphone with a Raspberry Pi Pico, an 8 Ω 0.5 W speaker, a
 2S 18650 pack with BMS and a 5 V 5 A buck regulator feeding the Crickit's jack. Full list with
 quantities in the proposal, connections in [`docs/wiring.md`](docs/wiring.md). Plus: M3 x 6 countersunk screws (4 neck
 to dome, 4 dome to tub), 6 M3 x 6 for the displays, 2 M3 for the tilt axis, M2.5 x 6 countersunk screws (4 for the
-battery shelf, 4 for the head halves), M2 screws (motor clamps, servo, link, camera, Pico) and magnets: 8 of 7.8 x 2.8 mm
+battery shelf, 4 for the head halves, 2 for the Pico's carrier), M2 screws (motor clamps, servo, link, camera) and magnets: 8 of 7.8 x 2.8 mm
 in the robot, 4 more and 4 of 4.8 x 1.5 mm in each skin.
 
 ## Assembly order
@@ -49,9 +49,11 @@ in the robot, 4 more and 4 of 4.8 x 1.5 mm in each skin.
 1. Tub: motors (shaft first through the wall), clamps, buck, then the battery shelf, then the battery. Snap in the balls.
 2. Neck onto the dome with four M3 x 6 from inside the dome; pass the cables up through the hole in both.
 3. Dome onto the tub with four M3 x 6 dropped down the bores beside the neck; wheels onto the shafts.
-4. Head: camera (connector down, M2 screws from behind through its four holes), displays (three M3 x 6 each, from behind), speaker, servo, microphone, Pico (already
-   programmed), and the Pi with its Crickit, which has to be turned on its
-   way into the back half. Lower the back half over the arms, cables through the hole beside the servo, tilt screws, link.
+4. Head: camera (connector down, M2 screws from behind through its four holes), displays (three M3 x 6 each, from behind), speaker, servo, microphone,
+   and the Pi with its Crickit, which has to be turned on its
+   way into the back half. Then the Pico, already programmed and wired: slide its USB end under the lips of
+   `pico_carrier`, press the other end down until the hook clicks, and screw the carrier to its two bosses with M2.5 x 6 from
+   the front. Lower the back half over the arms, cables through the hole beside the servo, tilt screws, link.
 5. Face onto the back with four M2.5 x 6 from the front; the mask hides them.
 
 ## Printed parts
@@ -71,6 +73,7 @@ Shells print solid; the neck, clamps and rims at about 60 % fill.
 | head_face | PLA | 1 | 18 × 105 × 84 | 28 |
 | head_back | PLA | 1 | 64 × 117 × 94 | 71 |
 | link | PLA | 1 | 14 × 3 × 18 | 0.4 |
+| pico_carrier | PLA | 1 | 14 × 72 × 12 | 4 |
 
 The head shell is where the Meshy design goes (see the Meshy plan): its outside can change as long as
 the mounts, windows and slots stay.
@@ -90,10 +93,16 @@ so a skin cannot ride over a bump; a spring tongue in the skeleton was tried too
 
 ### Component fit coupons
 
-`src/component_test.py` cuts one display's seat, the speaker's cup, the microphone's sleeve and the Pico's posts out of the
+`src/component_test.py` cuts one display's seat, the speaker's cup, the microphone's sleeve and the bosses of the Pico's carrier out of the
 head's STLs, as they print, and checks that each modelled part goes in without touching (no overlap over the last 15 mm).
 Not printed yet: the display board (photo, ±0.5 mm), and the microphone board (catalogues) are not
 measured on the real parts; the speaker (28.4 mm frame, 8.6 mm thick) is. The N20 cradle, clamp and rim were printed 2026-12-23 and the motor fitted.
+
+The first microphone and Pico coupons (printed 2026-12-24) showed two mistakes: the hole in the head stood 2 mm above the capsule's
+axis, and the Pico was modelled without headers, so four posts met its USB shell and header solder. The hole is now on the axis.
+The Pico, modelled with its headers, lies parts up in `pico_carrier`, held by two lips and a hook 0.9 mm thick (by beam formula,
+about 12 N and 1.4 % strain to click in). In the model it tilts in at 3 to 4 degrees touching only the hook. Its pins end 1 mm above
+the Crickit, so there is no room for Dupont plugs.
 
 ### Supports in the file
 

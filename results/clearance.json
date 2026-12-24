@@ -6,8 +6,9 @@
     "camera": 0,
     "speaker": 0,
     "servo": 9.1,
-    "mic": 11.4,
-    "pico": 0
+    "mic": 4.3,
+    "pico": 0,
+    "pico carrier": 0
   },
   "-8 deg": {
     "horn_deg": -2.1,

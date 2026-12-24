@@ -90,8 +90,8 @@
   "head_back": {
     "material": "PLA",
     "qty": 1,
-    "volume_cm3": 56.4,
-    "mass_g": 69.9,
+    "volume_cm3": 57.1,
+    "mass_g": 70.8,
     "size_mm": [
       64.1,
       117.3,
@@ -109,6 +109,17 @@
       17.9
     ]
   },
+  "pico_carrier": {
+    "material": "PLA",
+    "qty": 1,
+    "volume_cm3": 2.9,
+    "mass_g": 3.5,
+    "size_mm": [
+      14.4,
+      72.0,
+      11.6
+    ]
+  },
   "_sim": {
     "base_g": 121.6,
     "base_com": [
@@ -116,11 +127,11 @@
       0.0,
       38.08
     ],
-    "head_shell_g": 97.5,
+    "head_shell_g": 101.9,
     "head_shell_com": [
-      1.0,
-      0.12,
-      119.18
+      0.76,
+      0.15,
+      119.4
     ],
     "rim_g": 4.0,
     "tire_g": 2.9,

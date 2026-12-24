@@ -55,14 +55,14 @@
         <geom type="mesh" mesh="head_pi" material="board" mass="0"/>
         <geom type="mesh" mesh="head_eyes" material="eye" mass="0"/>
         <geom type="mesh" mesh="head_parts" material="dark" mass="0"/>
-        <geom type="sphere" size=".004" pos="0.001 0.00012 0.00318" mass="0.0975" rgba="0 0 0 0"/>
+        <geom type="sphere" size=".004" pos="0.00076 0.00015 0.0034" mass="0.1019" rgba="0 0 0 0"/>
         <geom type="box" size=".013 .042 .028" pos="-0.002 -0 0.002" mass="0.076" rgba="0 0 0 0"/>
         <geom type="box" size=".004 .04 .019" pos="0.02412 0.0008 -0.00418" mass="0.03" rgba="0 0 0 0"/>
         <geom type="box" size=".006 .012 .012" pos="0.03001 -0 0.01978" mass="0.003" rgba="0 0 0 0"/>
         <geom type="box" size=".003 .02 .02" pos="-0.0342 0 0.002" mass="0.008" rgba="0 0 0 0"/>
         <geom type="box" size=".011 .011 .006" pos="-0.00672 -0.00234 -0.034" mass="0.009" rgba="0 0 0 0"/>
         <geom type="sphere" size=".004" pos="0.001 0.04 0.021" mass="0.003" rgba="0 0 0 0"/>
-        <geom type="box" size=".0105 .0255 .002" pos="-0.004 0 0.034" mass="0.003" rgba="0 0 0 0"/>
+        <geom type="box" size=".0105 .0255 .002" pos="-0.0005 0 0.0395" mass="0.003" rgba="0 0 0 0"/>
         <geom type="box" size=".01 .01 .01" pos="0 0 -.016" mass="0.0100" rgba="0 0 0 0"/>
         <camera name="eye_cam" pos="0.0332 0 0.02" xyaxes="0 -1 0 0 0 1" fovy="41"/>
         <body name="horn" pos="-0.012 0.0117 -0.034">

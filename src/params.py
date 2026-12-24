@@ -181,15 +181,23 @@ JOIN_SEAT_X = 25.2
 # MAX9814 electret microphone board, read by a Raspberry Pi Pico that sends the sound on to the Pi (firmware/mic_pico).
 # The board (clone of Adafruit's 1713; sizes from photos and catalogues, on the safe side) stands on its edge inside
 # the left wall, its capsule behind the hole the skins have there, the pins towards the back.
-MIC_X, MIC_Z = 1.0, 137.0         # the hole in the shell and the skins
-MIC_CAP_Z, MIC_CAP_Y = 135.0, 54.0          # capsule: its height, its front face
+MIC_X, MIC_Z = 1.0, 137.0         # the 10 mm hole in the skins
+MIC_CAP_Z, MIC_CAP_Y = 134.0, 54.0          # capsule: its height, its front face. As high as the wall's curve lets it
+MIC_HOLE_D = 8.4                            # hole in the head, on the capsule's axis: a lip stops the capsule
 MIC_CAP_D, MIC_CAP_L = 9.7, 7.0
 MIC_L, MIC_W, MIC_IN = 27.0, 15.2, 6.5      # board; capsule centre from the board's end
 MIC_BACK_T = 2.6                            # board and the parts behind it
 # Raspberry Pi Pico (51 x 21, holes 47 x 11.4) under the top of the head, over the Pi, its parts downwards
 PICO_L, PICO_W, PICO_T, PICO_PARTS = 51.0, 21.0, 1.0, 2.8
-PICO_X, PICO_Z = -4.0, 152.0                # centre; its flat side, against four posts, M2 x 5 from below
-PICO_HOLES = (11.4, 47.0)
+PICO_X, PICO_Z = -0.5, 155.5                # centre; underside of the board. Parts upwards, header pins downwards
+PICO_USB_W, PICO_USB_OUT = 8.0, 1.3         # micro-USB shell: width, how far it stands past the board
+PICO_ROW, PICO_SOLDER = 8.89, 1.6           # header rows at +-PICO_ROW from the middle; solder above the board
+PICO_HEADER_T, PICO_PIN_L = 2.5, 8.5        # header plastic, and its pins' tips, below the board
+# pico_carrier: the board slides under the lips at its USB end and clicks under the hook at the other; two M2.5 x 6
+# from the front hold the carrier to two bosses of head_back
+CARRIER_W, CARRIER_FLOOR = 14.4, 2.0        # it fits between the header rows
+CARRIER_TAB_T = 3.0
+CARRIER_SCREW = (32.0, 150.0)               # |y|, z
 
 # TS90A / SG90-class micro servo, in the bottom of the head, shaft along +Y
 SERVO_L, SERVO_W, SERVO_H = 22.5, 11.8, 22.7
