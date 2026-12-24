@@ -64,7 +64,7 @@ Shells print solid; the neck, clamps and rims at about 60 % fill.
 
 | Part | Material | Qty | Size (mm) | Mass (g) |
 |------|----------|-----|-----------|----------|
-| base_tub | PLA | 1 | 111 × 76 × 35 | 64 |
+| base_tub | PLA | 1 | 111 × 76 × 38 | 78 |
 | battery_shelf | PLA | 1 | 86 × 62 × 5 | 10 |
 | base_dome | PLA | 1 | 109 × 76 × 24 | 32 |
 | neck | PLA | 1 | 56 × 100 × 71 | 15 |
@@ -107,15 +107,24 @@ the Crickit, so there is no room for Dupont plugs.
 The owner's ball casters (bought 2026-12, N20 / 3PI type: 12 mm ball, 22 x 15 mm housing) each go in a pocket of the floor, at the
 same ride height as before; the back one moved 10 mm forward. The first
 coupon (2026-12-24, 16.6 x 22.6 mm drawn) printed about 0.5 mm smaller, 16.1 x 22, and did not take the caster, measured at
-15.8 x 22 x 11.6 mm without the ball. The pocket is now drawn 17.0 x 23.6 mm with ears 7 mm wide and is 7.3 mm deep; the balls then
-hang 0.3 mm off the ground. The owner suggested 10 mm deep, which would leave them 3 mm up in the base. `src/caster_test.py` makes a
-coupon with both depths (the notch marks the base's). It has not been printed yet, and `base_tub` waits for it.
+15.8 x 22 x 11.6 mm without the ball. The pocket is now drawn 17.0 x 23.6 mm with ears 7 mm wide,
+and it fits (reported 2026-12-24). The coupon had one pocket 7.3 mm deep, as deep as the floor allowed, and one 10 mm deep, which the
+owner preferred. So that the balls still reach the ground (they hang 0.3 mm off it), the floor grows 2.7 mm downwards around both
+pockets (`keel()`, sides at 45 degrees, open where the skins' tabs go in). The base now clears the ground by 5.3 mm instead of 8.
+`src/caster_test.py` makes the coupon.
 
 ### Several plates in one file
 
-`src/print_project.py` writes one Bambu Studio project for the P1P with a named plate for each piece and its settings stored on the
-object. The head (`head_face` with its own supports, `head_back` with tree supports outside and one break-away part inside) was checked by slicing both plates with OrcaSlicer
-2.5.3 (2026-12-24), whose profiles it uses; it has not been opened in Bambu Studio itself.
+`src/print_project.py` writes one Bambu Studio project for the P1P with named plates, one or several pieces on each, and the settings
+stored on the objects. The first head project (2026-12-24) sliced in OrcaSlicer, but Bambu Studio loaded only its geometry: it lacked
+`filament_self_index`, which Bambu Studio 2.9 needs one of per `filament_extruder_variant`, and OrcaSlicer does not check. The script now
+writes it, repeats the tests of Bambu Studio's `check_project_config`, and takes the profiles from Bambu Studio's repository.
+The new files are checked against that source and sliced with OrcaSlicer 2.5.3; they have not been opened in Bambu Studio itself.
+
+```sh
+python3 src/print_project.py mochi_base.3mf PROFILES_BBL "1 Base=base_tub.stl:outside" \
+  "2 Domo y cuello=base_dome.stl:tree;neck.stl:tree" "3 Piezas chicas=battery_shelf.stl;wheel_rim.stl*2;motor_clamp.stl*2;link.stl"
+```
 
 ### Supports in the file
 

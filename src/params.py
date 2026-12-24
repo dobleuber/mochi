@@ -11,7 +11,8 @@ short link to a pin on the neck.
 # |x/a|^E + |y/b|^E combined with |z/c|^E; c is ctop above the centre and cbot below it.
 E = 2.5
 BASE = dict(cx=2.0, cz=32.0, a=55.4, b=39.57, ctop=31.66, cbot=39.57)
-FLOOR_Z = 8.0           # flat underside of the base: ground clearance
+FLOOR_Z = 8.0           # underside of the base's floor, where the skins end
+KEEL_Z = 5.3            # the floor is thicker inside that outline, down to here: 10 mm deep caster pockets; ground clearance
 WALL = 2.5              # base wall and floor
 SPLIT_Z = 40.0          # the base tub and dome part here; the battery goes in from above
 LIP = 1.2               # registration lip of the tub into the dome
@@ -52,6 +53,7 @@ MAG_HEAD_COVER = (1.9, 1.55)      # in the head, at the magnet's centre, mask / 
 MAG_BASE_COVER = 1.0              # in the tub's floor, over the tab's recess
 SCREW_TAP_M25 = 2.2               # M2.5 threaded into plastic, drawn before HOLE_COMP, as the Pi posts (validated)
 SKIN_BASE_TAB_T = 2.7             # skin tab under the floor: cover, small magnet, 0.2; its recess is 0.2 deeper, and
+KEEL_TAB_GAP = 0.6                # the keel stays this far off the skins' tabs
 SKIN_BASE_ROOF_T = 1.2            #   the floor (2.5) rises over the recess so this much stays above it
 SKIN_BASE_TAB_W, SKIN_BASE_TAB_IN = 10.0, 5.0   # tab width; how far it reaches past the magnet, inwards
 # Ears-cap tongues: the cap has no edge underneath, so it has four tongues that hang down at the sides into

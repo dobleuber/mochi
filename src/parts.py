@@ -320,7 +320,7 @@ def wells(grow=0.0):
 def _base_body():
     """The base as one part, before it is split into tub and dome."""
     outer, inner = BASE_OUT(), BASE_IN()
-    body = outer - inner
+    body = outer - inner + keel()
     body -= wells()
     # well walls, with the motor shaft hole
     for s in (1, -1):
@@ -446,7 +446,7 @@ def caster():
 def caster_pocket(h=p.CASTER_H + p.CASTER_LIFT):
     """(add, cut) of the floor for a caster at x = 0: a pocket open downwards, its roof (at z = h) on the caster's
     mounting face, its mouth flared for the first layer's squash."""
-    z, t = p.FLOOR_Z, 2 * p.CASTER_WALL
+    z, t = p.KEEL_Z, 2 * p.CASTER_WALL
     d, l, w = p.CASTER_POCKET_D, p.CASTER_POCKET_L, p.CASTER_POCKET_EAR
     add = zcyl(0, 0, z, h + p.CASTER_ROOF, d + t) + _caster_ears(z, h + p.CASTER_ROOF, l + t, w + t)
     cut = zcyl(0, 0, 0, h, d) + _caster_ears(0, h, l, w)
@@ -495,6 +495,31 @@ def _outline(grow, z, npts=144):
     return bd.Face(bd.Wire([bd.Edge.make_spline(pts, periodic=True)]))
 
 
+def _facets(grow, z, inset=0.0, at=None):
+    """The same section as a 96-sided polygon, each side moved in by `inset`, drawn at height `at`: lofts between these
+    are safer than between splines."""
+    q = np.array([(v.X, v.Y) for v in _outline(grow, z).edge().positions([k / 96 for k in range(96)])])
+    t = np.roll(q, -1, 0) - np.roll(q, 1, 0)
+    n = np.stack([t[:, 1], -t[:, 0]], 1) / np.linalg.norm(t, axis=1)[:, None]
+    if ((q - q.mean(0)) * n).sum() < 0:
+        n = -n
+    q = q - inset * n
+    return bd.make_face(bd.Polyline(*[(x, y, z if at is None else at) for x, y in q], close=True))
+
+
+def keel():
+    """The thicker floor under the base, its sides leaning in at 45 deg so that it needs no supports, open where the
+    skins' tabs go."""
+    d = p.FLOOR_Z - p.KEEL_Z
+    out = bd.loft([_facets(0, p.FLOOR_Z, 0.05, p.FLOOR_Z + 0.3), _facets(0, p.FLOOR_Z, d + 0.05, p.KEEL_Z)], ruled=True)
+    g = p.KEEL_TAB_GAP
+    for x, y in p.SKIN_MAGNETS_BASE:
+        o = 1 if x > 0 else -1
+        for s in (1, -1):
+            out -= box(*sorted((x - o * (p.SKIN_BASE_TAB_IN + g), o * 80)), s * y - p.SKIN_BASE_TAB_W / 2 - g, s * y + p.SKIN_BASE_TAB_W / 2 + g, 0, p.FLOOR_Z)
+    return out
+
+
 def base_parts():
     """(tub, dome): the base split at SPLIT_Z, with a lip on the tub that the dome sits over."""
     body = _base_body()
@@ -506,11 +531,8 @@ def base_parts():
     tub += lip
     # under it the wall thickens at 45 deg, so that the lip prints without supports
     a, b, e = p.SPLIT_Z - 1 - p.LIP, p.SPLIT_Z - 1, 0.15         # e: the pieces overlap, they do not just touch
-
-    def facets(grow, z):
-        return bd.make_face(bd.Polyline(*_outline(grow, z).edge().positions([k / 96 for k in range(96)]), close=True))
-    ring = bd.extrude(facets(-p.WALL + 0.6, a - e), amount=p.LIP + 2 * e, dir=(0, 0, 1))
-    tub += ring - bd.loft([facets(-p.WALL + e, a - e), facets(-p.WALL - p.LIP - e, b + e)]) - wells(p.WALL)
+    ring = bd.extrude(_facets(-p.WALL + 0.6, a - e), amount=p.LIP + 2 * e, dir=(0, 0, 1))
+    tub += ring - bd.loft([_facets(-p.WALL + e, a - e), _facets(-p.WALL - p.LIP - e, b + e)]) - wells(p.WALL)
     # room for the lip only: the posts and the well walls run on down to the split
     room = superellipsoid(**p.BASE, grow=-p.WALL + 0.25, floor=p.FLOOR_Z) - superellipsoid(**p.BASE, grow=-p.WALL - p.LIP - 0.3, floor=p.FLOOR_Z)
     dome -= room & box(-80, 80, -80, 80, p.SPLIT_Z - 1, p.SPLIT_Z + 3.2) - wells(p.WALL - 0.3)

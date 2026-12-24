@@ -27,7 +27,7 @@
       <geom type="mesh" mesh="neck" material="shell" mass="0"/>
       <geom type="mesh" mesh="base_parts" material="dark" mass="0"/>
       <!-- masses where they sit -->
-      <geom type="sphere" size=".005" pos="0.00283 0 0.03804" mass="0.1229" rgba="0 0 0 0"/>
+      <geom type="sphere" size=".005" pos="0.00267 0 0.03501" mass="0.1370" rgba="0 0 0 0"/>
       <geom type="box" size="0.0385 0.0205 0.0105" pos="0.002 0 0.0385" mass="0.109" rgba="0 0 0 0"/>
       <geom type="box" size="0.009 0.015 0.00275" pos="0.026 0 0.02255" mass="0.005" rgba="0 0 0 0"/>
       <geom type="box" size=".006 .025 .005" pos="0 0 0.02" mass="0.02" rgba="0 0 0 0"/>
