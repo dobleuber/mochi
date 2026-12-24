@@ -103,6 +103,12 @@ The Pico, modelled with its headers, lies parts up in `pico_carrier`, held by tw
 about 12 N and 1.4 % strain to click in). In the model it tilts in at 3 to 4 degrees touching only the hook. Its pins end 1 mm above
 the Crickit, so there is no room for Dupont plugs.
 
+### Several plates in one file
+
+`src/print_project.py` writes one Bambu Studio project for the P1P with a named plate for each piece and its settings stored on the
+object. The head (`head_face` with its own supports, `head_back` with tree supports) was checked by slicing both plates with OrcaSlicer
+2.5.3 (2026-12-24), whose profiles it uses; it has not been opened in Bambu Studio itself.
+
 ### Supports in the file
 
 `src/supports.py` writes a 3MF with thin break-away walls under the overhangs and the slicer's supports off. Sliced in PrusaSlicer
