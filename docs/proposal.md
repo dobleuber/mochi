@@ -45,13 +45,13 @@ Only the ones that fit without buying anything:
 | TCRT5000 IR sensor | 5 (1 pack) | 2 | Desk edge |
 | 18650 cell, same brand | 2 | 2 | 2S battery, 7.4 V |
 | 2 × 18650 holder + 2S BMS | 1 | 1 | Holds and protects the battery |
-| 5 V 5 A buck regulator | 1 | 1 | Feeds the Crickit's jack, which feeds the Pi |
+| 5 V buck regulator, Mini560 (5 V fixed, 4 A continuous) | 1 | 1 | Feeds the Crickit's jack, which feeds the Pi |
 | VL53L0X distance sensor | 1 | 1 | Obstacles ahead |
 | MAX9814 microphone board | 1 | 1 | Listening |
 | Raspberry Pi Pico | already owned | 1 | Turns the microphone's analog signal into digital sound for the Pi |
 | 8 Ω 0.5 W 40 mm speaker | 2 (1 spare) | 1 | Voice, from the Crickit's amplifier |
 | Magnets, 7.8 × 2.8 mm / 4.8 × 1.5 mm | 20 / 10 | 12 / 4 | Hold the skins: 8 large in the robot, 4 large and 4 small in each skin |
-| 9.5 mm ball caster ball | 2 | 2 | Front and back support |
+| Ball caster, N20 / 3PI type (12 mm ball, 22 × 15 mm housing, with screws) | 2 | 2 | Front and back support |
 | Switch, 32 GB microSD, wires, connectors | 1 lot | 1 | Misc. |
 | Raspberry Pi 4, Crickit HAT, Pi camera v1 (Rev 1.3), TS90A servo | already owned | 1 each | |
 

@@ -18,8 +18,8 @@ About 111 × 117 × 165 mm (base 111 × 76 mm, head 117 mm wide) and 547 g.
 ## Body
 
 - **Base:** a round tub and dome (split at 40 mm) holding the two N20s on a centre axle, a ball caster
-  in front and one behind, the battery on a shelf over the motors, the buck regulator flat on the floor
-  ahead of the axle, two TCRT5000 windows in the floor ahead of the front caster and a VL53L0X window
+  in front and one behind, the battery on a shelf over the motors, the 5 V regulator (Mini560) over
+  the front caster, two TCRT5000 windows in the floor ahead of the front caster and a VL53L0X window
   in front. The wheels run in wells cut into the base.
   The shelf is a separate part, screwed to four posts, because the motors only go in without it.
 - **Neck:** a saddle screwed to the dome from inside, with two arms that rise inside the head to the tilt axis,
@@ -38,7 +38,7 @@ About 111 × 117 × 165 mm (base 111 × 76 mm, head 117 mm wide) and 547 g.
 Raspberry Pi 4 with an Adafruit Crickit HAT, two N20 6 V 200 rpm gear motors run at 5 V, a TS90A servo, two
 GC9A01 round displays on 36 × 50 mm boards, a Raspberry Pi camera v1 (Rev 1.3), a VL53L0X, two TCRT5000, a MAX9814
 microphone with a Raspberry Pi Pico, an 8 Ω 0.5 W speaker, a
-2S 18650 pack with BMS and a 5 V 5 A buck regulator feeding the Crickit's jack. Full list with
+2S 18650 pack with BMS and a Mini560 5 V regulator feeding the Crickit's jack. Full list with
 quantities in the proposal, connections in [`docs/wiring.md`](docs/wiring.md). Plus: M3 x 6 countersunk screws (4 neck
 to dome, 4 dome to tub), 6 M3 x 6 for the displays, 2 M3 for the tilt axis, M2.5 x 6 countersunk screws (4 for the
 battery shelf, 4 for the head halves, 2 for the Pico's carrier), M2 screws (motor clamps, servo, link, camera) and magnets: 8 of 7.8 x 2.8 mm
@@ -46,7 +46,8 @@ in the robot, 4 more and 4 of 4.8 x 1.5 mm in each skin.
 
 ## Assembly order
 
-1. Tub: motors (shaft first through the wall), clamps, buck, then the battery shelf, then the battery. Snap in the balls.
+1. Tub: the two casters from below, with their own screws from inside; motors (shaft first through the wall), clamps, the
+   regulator on its four posts over the front caster, then the battery shelf, then the battery.
 2. Neck onto the dome with four M3 x 6 from inside the dome; pass the cables up through the hole in both.
 3. Dome onto the tub with four M3 x 6 dropped down the bores beside the neck; wheels onto the shafts.
 4. Head: camera (connector down, M2 screws from behind through its four holes), displays (three M3 x 6 each, from behind), speaker, servo, microphone,
@@ -63,7 +64,7 @@ Shells print solid; the neck, clamps and rims at about 60 % fill.
 
 | Part | Material | Qty | Size (mm) | Mass (g) |
 |------|----------|-----|-----------|----------|
-| base_tub | PLA | 1 | 111 × 76 × 40 | 62 |
+| base_tub | PLA | 1 | 111 × 76 × 35 | 63 |
 | battery_shelf | PLA | 1 | 86 × 62 × 5 | 10 |
 | base_dome | PLA | 1 | 109 × 76 × 24 | 32 |
 | neck | PLA | 1 | 56 × 100 × 71 | 15 |
@@ -103,9 +104,9 @@ The Pico, modelled with its headers, lies parts up in `pico_carrier`, held by tw
 about 12 N and 1.4 % strain to click in). In the model it tilts in at 3 to 4 degrees touching only the hook. Its pins end 1 mm above
 the Crickit, so there is no room for Dupont plugs.
 
-The owner's ball casters (bought 2026-12, N20 / 3PI type: 12 mm ball, 22 x 15 mm housing) are not the loose 9.5 mm balls the base is
-drawn for. `src/caster_test.py` makes a pocket for them. The base still has the old sockets: at the same ride height the front
-housing needs the space of the buck regulator, so the base waits for that part's size.
+The owner's ball casters (bought 2026-12, N20 / 3PI type: 12 mm ball, 22 x 15 mm housing) each go in a pocket of the floor, at the
+same ride height as before; the back one moved 10 mm forward. `src/caster_test.py` makes a coupon of the pocket. It has not been
+printed yet, and `base_tub` waits for it.
 
 ### Several plates in one file
 
@@ -171,12 +172,12 @@ at 3 N the arms move 0.9 mm, and the Pi has 2 mm of room on each side.
 
 | Check | Result |
 |-------|--------|
-| Weight on wheels / front caster / back caster | 66 % / 24 % / 10 %; centre of mass 72 mm up, 2 mm ahead of the axle |
+| Weight on wheels / front caster / back caster | 65 % / 23 % / 12 %; centre of mass 71 mm up, 2 mm ahead of the axle |
 | Head's centre of mass from the tilt axis | under 1 mm; holding the head takes 0.002–0.013 kg·cm |
 | Tilt 0° → 35° / 35° → −8° | 0.22 s / 0.25 s (the servo slews at full torque) |
 | Top speed | 0.35 m/s |
 | Start and full stop from top speed | pitch under 1.4°, head moves 1.4°, servo peak 0.09 kg·cm; stops in 27 mm (without a skin) |
-| Spin in place | 435°/s, a turn in 0.83 s, the centre drifts 1 mm |
+| Spin in place | 439°/s, a turn in 0.82 s, the centre drifts 1 mm |
 | Desk edge, 50 ms from the TCRT seeing it to braking | safe up to 0.15 m/s, stopping the motors or reversing them; at 0.20 m/s the front ball passes the edge by 3 mm, at 0.25 m/s it falls |
 
 What that means for the software: near an edge, drive at 0.10 m/s, never over 0.15 m/s.

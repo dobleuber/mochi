@@ -15,7 +15,7 @@ Run from the repository root:  python3 src/coupons.py [NAME ...]   (writes stl/t
 - servo_cradle_20: the head's servo cradle and the floor under it, with the tab blocks 2 mm taller than the
   modelled servo face and the M2 holes 2 mm along with them (the first, flush with the face, left the real tabs
   standing past the blocks; 2 mm covers them).
-- caster_socket: one ball caster socket with the floor around it (use a real 9.5 mm ball).
+- caster_pocket: the pocket for a bought ball caster, made by src/caster_test.py.
 - n20_cradle: one motor cradle, its well wall with the shaft hole and the floor under it (use a real
   motor_clamp on it).
 - latch_wall / latch_skin: the spring latch for the skins: a tongue in the skeleton wall with a square tooth,
@@ -196,12 +196,9 @@ def latch_skin():
 
 
 def base_coupons(tub=None):
-    """n20_cradle and caster_socket, cut from the base tub: a motor drops into the first with its clamp (motor_clamp),
-    a 9.5 mm ball should snap into the second from below, turn freely and stay when it is turned over."""
+    """n20_cradle, cut from the base tub: a motor drops into it with its clamp (motor_clamp)."""
     tub = tub or P.base_parts()[0]
     export(tub & P.box(-11, 11, 0, p.WELL_Y + p.WALL + 1, 0, p.AXLE_Z + 4), "n20_cradle")
-    cx = p.CASTER_X[0]
-    export(tub & P.box(cx - 11, cx + 11, -11, 11, 0, P.FLOOR_TOP), "caster_socket")
 
 
 def main():

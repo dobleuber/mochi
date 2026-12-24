@@ -97,8 +97,14 @@ MOTOR_Y1 = WELL_Y           # gearbox face, against the well wall
 CLAMP_T = 2.0               # motor clamp strap over the gearbox
 
 # Two ball casters, front and back: the robot rocks a little between them.
-CASTER_BALL_D = 9.5
-CASTER_X = (26.0, -42.0)
+# N20 / 3PI type, bought: 12 mm ball in a 16 mm housing with two ears, from the seller's drawing. The drawing says the holes
+# are 15 apart and shows 16.2, so they are slots. It goes in from below; its two screws go in from inside the base.
+CASTER_BALL_D = 12.0
+CASTER_X = (26.0, -32.0)          # the back one just clears the skins' magnets
+CASTER_D, CASTER_L, CASTER_H = 16.0, 22.0, 15.0     # housing, over the ears (along Y), table to mounting face
+CASTER_HOUSING_H, CASTER_EAR_W, CASTER_EAR_H = 11.6, 5.0, 8.5
+CASTER_HOLES = (15.0, 16.2)
+CASTER_GAP, CASTER_WALL, CASTER_ROOF, CASTER_SLOT_W = 0.3, 1.6, 2.0, 2.4
 
 # ------------------------------------------------------------------ inside the base
 BATT_L, BATT_W, BATT_H = 77.0, 41.0, 21.0      # 2 x 18650 holder, on a shelf over the motors
@@ -106,8 +112,10 @@ SHELF_Z = 28.0                                 # top of the battery shelf, a sep
 BATT_X = 2.0                                   # centred under the dome
 SHELF_T = 2.0
 SHELF_POSTS = [(30.0, 29.0), (-30.0, 29.0)]    # M2.5 x 6 countersunk down into posts on the base wall, both sides
-BUCK_L, BUCK_W, BUCK_T = 52.0, 27.0, 15.0      # 5 V 5 A buck, flat on the floor ahead of the axle
-BUCK_X0 = 11.4
+# 5 V regulator (Mini560, 29 x 18 x 5.5; its panel strip snapped off), over the front caster with air under it.
+BUCK_L, BUCK_W, BUCK_T = 30.0, 18.0, 5.5       # along Y, along X, height
+BUCK_X, BUCK_Z = 26.0, 19.8                    # centre; underside of the board, clear of the caster's screw heads
+VENTS = [(17.0, 20.0), (22.0, 20.0), (27.0, 20.0)]     # x, |y| of slots in the floor beside it
 TCRT_X = 44.0           # TCRT5000 windows in the floor, ahead of the front caster
 TCRT_Y = 16.0
 VL53_W, VL53_H = 13.0, 18.0
@@ -215,7 +223,7 @@ LINK_T = 3.0                      # printed link thickness
 
 # ------------------------------------------------------------------ masses, grams (catalogue or estimates)
 MASS = {
-    "pi4": 46, "crickit": 30, "battery": 2 * 47 + 15, "buck": 20, "n20": 2 * 10, "servo": 9,
+    "pi4": 46, "crickit": 30, "battery": 2 * 47 + 15, "buck": 5, "n20": 2 * 10, "servo": 9,
     "eyes": 2 * 15, "camera": 3, "speaker": 8, "mic": 3, "pico": 3, "wiring": 25,
 }
 PLA_DENSITY = 1.24e-3    # g/mm^3

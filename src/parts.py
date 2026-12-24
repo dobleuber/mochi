@@ -341,13 +341,9 @@ def _base_body():
         for dx in (-8.5, 8.5):
             cradle -= zcyl(p.AXLE_X + dx, s * (MOTOR_Y0 + p.MOTOR_Y1) / 2, p.AXLE_Z - 8, p.AXLE_Z + 0.1, hole(1.8))
         body += cradle & keep_in
-    # caster sockets: the ball snaps in past a mouth 0.2 mm smaller, between four fingers
-    r = p.CASTER_BALL_D / 2
+    # caster pockets
     for cx in p.CASTER_X:
-        body += zcyl(cx, 0, r - 1.8, p.FLOOR_Z + 2, p.CASTER_BALL_D + 4)
-        body -= (bd.Pos(cx, 0, r) * bd.Sphere(r + 0.25)) & box(cx - 9, cx + 9, -9, 9, -1, 2 * r + 0.1)   # flat top: a pole meshes badly
-        for ang in (45, 135):
-            body -= bd.Pos(cx, 0, (r - 3 + p.FLOOR_Z - 0.5) / 2) * bd.Rot(0, 0, ang) * bd.Box(20, 1.0, p.FLOOR_Z - 0.5 - r + 3)
+        body += bd.Pos(cx, 0, 0) * caster_pocket()[0]
     # posts for the battery shelf (screwed on after the motors and the buck) and for the dome, against the walls
     posts = bd.Part()
     for x, y in p.SHELF_POSTS:
@@ -355,10 +351,7 @@ def _base_body():
             posts += zcyl(x, s * y, FLOOR_TOP - 0.5, p.SHELF_Z - p.SHELF_T, 6.5)
     for x, y in p.DOME_POSTS:
         posts += zcyl(x, y, FLOOR_TOP - 0.5, p.SPLIT_Z, 6.4) + zcyl(x, y, p.SPLIT_Z, 80, p.M3_HEAD_D + 3.0)
-    # a low fence ahead of the buck; the cradles hold it from behind, the shelf from above
-    bx = p.BUCK_X0 + p.BUCK_W + 0.4
-    for s in (1, -1):
-        posts += box(bx, bx + 1.6, *sorted((s * 3, s * 9)), FLOOR_TOP - 0.5, FLOOR_TOP + 4)
+    posts += buck_seat()
     body += posts & keep_in
     for x, y in p.SHELF_POSTS:
         for s in (1, -1):
@@ -371,8 +364,10 @@ def _base_body():
         zs = dome_z(x, y)
         body += zcyl(x, y, zs - p.WALL - 1.6, zs, p.M3_HEAD_D + 3.0) & outer
         body -= csk_from_below(x, y, zs - p.NECK_SCREW_GRIP, zs + 5)
-    # the buck's corners come within the wall: relieve it there
-    body -= buck(0.3)
+    # air for the regulator
+    for x, y in p.VENTS:
+        for s in (1, -1):
+            body -= box(x - 1, x + 1, s * y - 4, s * y + 4, 0, FLOOR_TOP + 0.5)
     # windows: TCRT pairs in the floor, VL53L0X at the front, cable hole at the top
     for s in (1, -1):
         body -= box(p.TCRT_X - p.TCRT_L / 2, p.TCRT_X + p.TCRT_L / 2, s * p.TCRT_Y - p.TCRT_W / 2, s * p.TCRT_Y + p.TCRT_W / 2, 0, FLOOR_TOP + 0.5)
@@ -394,6 +389,8 @@ def _base_body():
             body += zcyl(x, s * y, FLOOR_TOP - 0.5, z1, p.MAG_BOSS_D) & keep_in
             body -= box(x0, x1, s * y - w, s * y + w, -1, top)
             body -= zcyl(x, s * y, z0, z1 + 3, hole(p.MAG_L_D + p.MAG_FIT_D))
+    for cx in p.CASTER_X:                             # last: the magnets' roofs come up to the back caster
+        body -= bd.Pos(cx, 0, 0) * caster_pocket()[1]
     return body
 
 
@@ -417,7 +414,46 @@ def csk_from_below(x, y, seat, z1):
 
 def buck(grow=0.0):
     g = grow
-    return box(p.BUCK_X0 - g, p.BUCK_X0 + p.BUCK_W + g, -p.BUCK_L / 2 - g, p.BUCK_L / 2 + g, FLOOR_TOP, FLOOR_TOP + p.BUCK_T + g)
+    return box(p.BUCK_X - p.BUCK_W / 2 - g, p.BUCK_X + p.BUCK_W / 2 + g, -p.BUCK_L / 2 - g, p.BUCK_L / 2 + g, p.BUCK_Z - g, p.BUCK_Z + p.BUCK_T + g)
+
+
+def buck_seat():
+    """Four posts under the regulator's long edges and a stop at each end, between its wire pads. The shelf keeps it down."""
+    out = bd.Part()
+    w, l, z = p.BUCK_W / 2, p.BUCK_L / 2, p.BUCK_Z
+    for sx in (1, -1):
+        for sy in (1, -1):
+            y0, y1 = sorted((sy * 5.5, sy * 9.5))
+            out += box(*sorted((p.BUCK_X + sx * (w - 1.2), p.BUCK_X + sx * (w + 1.8))), y0, y1, FLOOR_TOP - 0.5, z)
+            out += box(*sorted((p.BUCK_X + sx * (w + 0.25), p.BUCK_X + sx * (w + 1.8))), y0, y1, z - 0.1, z + 3.5)
+    for sy in (1, -1):
+        out += box(p.BUCK_X - 1.5, p.BUCK_X + 1.5, *sorted((sy * (l + 0.25), sy * (l + 2.2))), FLOOR_TOP - 0.5, z + 3)
+    return out
+
+
+def _caster_ears(z0, z1, g=0.0):
+    r, y = p.CASTER_EAR_W / 2 + g, (p.CASTER_L - p.CASTER_EAR_W) / 2
+    return box(-r, r, -y, y, z0, z1) + zcyl(0, y, z0, z1, 2 * r) + zcyl(0, -y, z0, z1, 2 * r)
+
+
+def caster():
+    """A bought ball caster at x = 0, standing on the ground."""
+    h = p.CASTER_H
+    c = zcyl(0, 0, h - p.CASTER_HOUSING_H, h, p.CASTER_D) + _caster_ears(h - p.CASTER_EAR_H, h)
+    return c + bd.Pos(0, 0, p.CASTER_BALL_D / 2) * bd.Rot(90, 0, 0) * bd.Sphere(p.CASTER_BALL_D / 2)
+
+
+def caster_pocket():
+    """(add, cut) of the floor for a caster at x = 0: a pocket open downwards, its roof on the caster's mounting face."""
+    z, h, g = p.FLOOR_Z, p.CASTER_H, p.CASTER_GAP
+    t = g + p.CASTER_WALL
+    add = zcyl(0, 0, z, h + p.CASTER_ROOF, p.CASTER_D + 2 * t) + _caster_ears(z, h + p.CASTER_ROOF, t)
+    cut = zcyl(0, 0, 0, h, p.CASTER_D + 2 * g) + _caster_ears(0, h, g)
+    y0, y1 = (d / 2 for d in p.CASTER_HOLES)
+    w = p.CASTER_SLOT_W + p.HOLE_COMP
+    for s in (1, -1):
+        cut += zcyl(0, s * y0, 0, h + 4, w) + zcyl(0, s * y1, 0, h + 4, w) + box(-w / 2, w / 2, *sorted((s * y0, s * y1)), 0, h + 4)
+    return add, cut
 
 
 def battery():
@@ -891,7 +927,7 @@ def head_inside():
 
 def base_inside():
     """Bought parts in the base."""
-    return battery() + buck() + n20(1) + n20(-1)
+    return battery() + buck() + n20(1) + n20(-1) + bd.Pos(p.CASTER_X[0], 0, 0) * caster() + bd.Pos(p.CASTER_X[1], 0, 0) * caster()
 
 
 # ------------------------------------------------------------------ wheels (same as before)

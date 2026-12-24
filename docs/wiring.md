@@ -30,6 +30,18 @@ stands upright with the pins at the top, so the picture is turned 90° in softwa
 | A0/DC | 25 |
 | RESET | 24 |
 
+## 5 V regulator (Mini560)
+
+Battery to IN, OUT to the Crickit's jack, with short thick wires (20 AWG or thicker) soldered to both holes of each pad. Snap off
+the blank strip of panel along its scored line first: the seat is for the 18 mm board. Check for 5 V at OUT with a meter before
+anything else is connected.
+
+- Sellers rate it 5 A at most and 4 A continuous with a heat sink. Estimated load: about 2.5 A driving and talking, up to about 5 A
+  for an instant if both motors and the servo stall, so do not let the software hold a stall.
+- The 5 V version needs at least 7 V in. A 2S pack falls to 7 V at 3.5 V per cell, well before a BMS cuts off: stop and charge there,
+  or the Pi will brown out.
+- It gives off about 1 W. It sits over the front caster with air under it and slots in the floor; do not wrap it in tape or foam.
+
 ## Microphone (MAX9814 and a Raspberry Pi Pico)
 
 The MAX9814 is analog and the Pi has no analog input, so a Pico samples it and sends the sound over a serial line.

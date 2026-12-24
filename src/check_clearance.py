@@ -8,6 +8,7 @@ import json
 import math
 import pathlib
 
+import build123d as bd
 import numpy as np
 
 import params as p
@@ -25,7 +26,7 @@ def main():
     tub, dome = P.base_parts()
     clamp, rim, tire = P.motor_clamp(), P.wheel_rim(), P.tire()
     base = {"tub": tub, "dome": dome, "shelf": P.battery_shelf(), "neck": P.neck(), "clamp": clamp, "rim": rim, "tire": tire,
-            "motor": P.n20(1), "other motor": P.n20(-1), "battery": P.battery(), "buck": P.buck(), "link": P.link()}
+            "motor": P.n20(1), "other motor": P.n20(-1), "battery": P.battery(), "buck": P.buck(), "front caster": bd.Pos(p.CASTER_X[0], 0, 0) * P.caster(), "back caster": bd.Pos(p.CASTER_X[1], 0, 0) * P.caster(), "link": P.link()}
     fixed = {"base": tub + dome + base["shelf"], "neck": P.neck(), "base parts": P.base_inside()}
     head = P.head_shell()
     inside = {"pi + crickit": P.pi_stack(), "eyes": P.eyes(), "camera": P.camera(), "speaker": P.speaker(), "servo": P.servo(), "mic": P.mic(), "pico": P.pico(), "pico carrier": P.pico_carrier()}

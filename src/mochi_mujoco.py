@@ -83,11 +83,11 @@ def model(table_edge_x=None):
       <!-- masses where they sit -->
       <geom type="sphere" size=".005" pos="{v(*(c * MM for c in s['base_com']))}" mass="{s['base_g'] / 1000:.4f}" rgba="0 0 0 0"/>
       <geom type="box" size="{v(p.BATT_L / 2 * MM, p.BATT_W / 2 * MM, p.BATT_H / 2 * MM)}" pos="{v(p.BATT_X * MM, 0, (p.SHELF_Z + p.BATT_H / 2) * MM)}" mass="{g['battery']}" rgba="0 0 0 0"/>
-      <geom type="box" size="{v(p.BUCK_W / 2 * MM, p.BUCK_L / 2 * MM, p.BUCK_T / 2 * MM)}" pos="{v((p.BUCK_X0 + p.BUCK_W / 2) * MM, 0, (P.FLOOR_TOP + p.BUCK_T / 2) * MM)}" mass="{g['buck']}" rgba="0 0 0 0"/>
+      <geom type="box" size="{v(p.BUCK_W / 2 * MM, p.BUCK_L / 2 * MM, p.BUCK_T / 2 * MM)}" pos="{v(p.BUCK_X * MM, 0, (p.BUCK_Z + p.BUCK_T / 2) * MM)}" mass="{g['buck']}" rgba="0 0 0 0"/>
       <geom type="box" size=".006 .025 .005" pos="{v(p.AXLE_X * MM, 0, p.AXLE_Z * MM)}" mass="{g['n20']}" rgba="0 0 0 0"/>
       <geom type="box" size=".02 .02 .01" pos="0 0 .045" mass="{g['wiring'] * 0.6:.4f}" rgba="0 0 0 0"/>
       <!-- collisions: the two caster balls, and the base for anything that scrapes -->
-      {"".join(f'<geom name="caster_{i}" class="col" type="sphere" size="{p.CASTER_BALL_D / 2 * MM}" pos="{v(cx * MM, 0, p.CASTER_BALL_D / 2 * MM)}" friction="0.02 0.005 0.0001" condim="1" mass="0.0035"/>' for i, cx in zip(("front", "back"), p.CASTER_X))}
+      {"".join(f'<geom name="caster_{i}" class="col" type="sphere" size="{p.CASTER_BALL_D / 2 * MM}" pos="{v(cx * MM, 0, p.CASTER_BALL_D / 2 * MM)}" friction="0.02 0.005 0.0001" condim="1" mass="0.0097"/>' for i, cx in zip(("front", "back"), p.CASTER_X))}
       <geom name="belly" class="col" type="ellipsoid" friction="0.4 0.005 0.0001" condim="3" size="{v(b['a'] * 0.95 * MM, b['b'] * 0.95 * MM, 0.022)}" pos="{v(b['cx'] * MM, 0, 0.035)}" mass="0"/>
       <site name="tcrt_l" pos="{v(p.TCRT_X * MM, p.TCRT_Y * MM, p.FLOOR_Z * MM)}" size=".002"/>
       <site name="tcrt_r" pos="{v(p.TCRT_X * MM, -p.TCRT_Y * MM, p.FLOOR_Z * MM)}" size=".002"/>

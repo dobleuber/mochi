@@ -2,12 +2,12 @@
   "base_tub": {
     "material": "PLA",
     "qty": 1,
-    "volume_cm3": 50.2,
-    "mass_g": 62.2,
+    "volume_cm3": 51.0,
+    "mass_g": 63.3,
     "size_mm": [
       110.8,
       75.9,
-      40.1
+      35.0
     ]
   },
   "battery_shelf": {
@@ -121,11 +121,11 @@
     ]
   },
   "_sim": {
-    "base_g": 121.6,
+    "base_g": 122.6,
     "base_com": [
-      2.71,
+      2.83,
       0.0,
-      38.08
+      38.04
     ],
     "head_shell_g": 101.9,
     "head_shell_com": [
