@@ -208,3 +208,12 @@ python3 render_assembly.py              # media/assembly/*.png (pip install pyvi
 `src/params.py` holds every dimension; change it and rerun the steps. The tilt linkage
 (`SERVO_SHAFT`, `HORN_R`, `HORN_ANGLE0`, `NECK_PIN`) was chosen by a search for a toggle-free
 4-bar with the horn and link clear of the base; recheck the clearances if any of it moves.
+
+## License
+
+- **Code** (every `.py`, `.js` and `.sh` file): [MIT](LICENSE).
+- **Everything else** (models, print files, skins, documentation, images): [CC BY 4.0](LICENSE-CC-BY-4.0). Credit it as
+  "Mochi by Dobleuber, https://github.com/dobleuber/mochi".
+- **Made by others, under their own terms:** the leather jacket in `video/blender/props/jacket_ready.glb` is by Zoe McCue
+  ([CC BY 4.0](video/blender/props/LICENSE-jacket_ready.txt)), and the textures in `video/blender/textures/` are from Poly Haven
+  ([CC0](video/blender/textures/LICENSE.txt)).
