@@ -25,6 +25,9 @@ PRINTER, PROCESS, FILAMENT = "Bambu Lab P1P 0.4 nozzle", "0.20mm Standard @BBL P
 COMMON = dict(extruder=1, layer_height=0.2, wall_loops=3, wall_generator="arachne", brim_type="outer_only", brim_width=5)
 TREE = dict(enable_support=1, support_type="tree(auto)", support_threshold_angle=30)
 OUTSIDE = dict(TREE, support_on_build_plate_only=1)      # nothing that stands on the piece, inside it
+# The chunky pieces print denser than the shells, which three walls already fill: what the neck's strength check assumes
+DENSE = dict(wall_loops=4, sparse_infill_density="60%")
+BY_NAME = dict(neck=DENSE, motor_clamp=DENSE, wheel_rim=DENSE)
 SUPPORT_PART = dict(wall_loops=1, sparse_infill_density="0%", top_shell_layers=0, bottom_shell_layers=1)
 NS = "{http://schemas.microsoft.com/3dmanufacturing/core/2015/02}"
 
@@ -140,7 +143,7 @@ def main():
                            + "".join(f'<component objectid="{k}"/>' for k in ids) + "</components></object>")
             x, y = BED / 2 + (n % cols) * STRIDE + dx, BED / 2 - (n // cols) * STRIDE + dy
             items.append(f'<item objectid="{i}" transform="1 0 0 0 1 0 0 0 1 {x:.3f} {y:.3f} 0" printable="1"/>')
-            config.append(f'<object id="{i}">' + meta(dict(name=name, **COMMON, **settings))
+            config.append(f'<object id="{i}">' + meta({"name": name, **COMMON, **settings, **BY_NAME.get(name, {})})
                           + "".join(f'<part id="{k}" subtype="normal_part">' + meta(dict(name=q, **(SUPPORT_PART if j else {}))) + "</part>"
                                     for j, (k, (q, _)) in enumerate(zip(ids, parts))) + "</object>")
             instances.append("<model_instance>" + meta(dict(object_id=i, instance_id=0, identify_id=serial)) + "</model_instance>")

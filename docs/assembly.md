@@ -1,0 +1,111 @@
+# Assembly guide
+
+How to put Mochi's skeleton together. **Draft:** the order and the screws come from the CAD model and the fit tests; the whole robot
+has not been assembled yet, so photos and corrections will follow. Points still open are listed at the end: read them first.
+
+- Files to print: [`print/`](../print/README.md)
+- What to buy: [parts list](proposal.md#parts-to-buy) and [screws](#screws)
+- Connections: [`wiring.md`](wiring.md)
+
+You also need a soldering iron, thin wire, 20 AWG wire for the battery and regulator, heat-shrink, insulating tape, glue for the
+magnets, a little silicone and hot glue, a multimeter, and small hex and Phillips drivers.
+
+## Screws
+
+They all cut their own thread in the plastic: stop as soon as they are snug.
+
+| Screw | Qty | Where |
+|-------|-----|-------|
+| M3 x 6 countersunk | 8 | 4 neck to dome, 4 dome to tub |
+| M3 x 6 | 6 | 3 for each display |
+| M3 x 12 | 2 | Tilt axis, through the head into the neck arms (length from the model) |
+| M2.5 x 6 countersunk | 10 | 4 battery shelf, 4 face to back, 2 `pico_carrier` |
+| M2.5, long | 4 | Pi and Crickit to the posts in `head_back` (length open, see the end) |
+| M2 x 12 (x 10 also works) | 4 | 2 for each motor clamp |
+| M2 x 8 | 3 | 2 servo, 1 link to neck (lengths from the model) |
+| M2 x 6 | 1 | Link to servo horn; a longer one would touch the servo's case |
+| M2 x 4 | 4 | Camera |
+| The casters' own | 4 | 2 for each ball caster |
+
+## 1. Before you start
+
+1. Remove the supports and brims. In `head_back`, take out the support between the servo blocks first.
+2. Glue the eight 7.8 x 2.8 mm magnets into their pockets, four in the floor of `base_tub` and four in the bottom of `head_back`.
+   Mark their poles first: all eight go in with the same face towards the outside of the robot. The skins' magnets then go the
+   opposite way round.
+3. Test the electronics on the table before anything goes inside: 5 V from the regulator, both displays, the camera, and the
+   microphone with its Pico (`firmware/mic_pico`, steps in [`wiring.md`](wiring.md#microphone-max9814-and-a-raspberry-pi-pico)).
+4. Set the servo to the middle of its travel and work out which spline position its horn needs: at mid-travel the horn points almost
+   straight down, 72 degrees below forward. It swings from 2 degrees below forward (head fully down) to 142 (head fully up); with the
+   head level it is at 10. Fit the horn once the servo is in the head.
+
+## 2. Base
+
+![Exploded view of the base](../media/assembly/1_base.png)
+
+1. Push the two ball casters into their pockets from below and screw them from inside the tub.
+2. Fit the two edge sensors in the front floor windows and the distance sensor in the front window, looking out.
+3. Lower each motor in at an angle, shaft first through the hole in the wall, until its gearbox rests against the wall. Put on
+   the clamp with two M2 x 12. Solder the motor wires before this if you can.
+4. Snap the blank strip off the Mini560, solder its wires, and set it on its four posts over the front caster.
+5. Bring all the wires up beside the motors and screw down `battery_shelf` with four M2.5 x 6. The motors and the regulator
+   cannot come out once it is on.
+6. Put the switch in the round hole at the back and the battery on the shelf, between the rails. Leave the switch off.
+
+## 3. Dome, neck and wheels
+
+![Exploded view of the dome, neck and wheels](../media/assembly/2_body.png)
+
+1. Put the neck on the dome and screw it from inside the dome with four M3 x 6.
+2. Pass the wires for the head up through the 12 mm hole in the dome and neck: 5 V and ground, both motors, both edge sensors and
+   the distance sensor.
+3. Close the dome over the tub's lip and drop four M3 x 6 down the bores: the front two go through the neck, the back two are
+   just behind it.
+4. Stretch a tyre over each rim until its rib sits in the groove, and press the rims onto the shafts, flat side to flat side.
+
+## 4. Head
+
+![Exploded view of the head](../media/assembly/3_head.png)
+
+In `head_face`, from behind:
+
+1. The camera, connector down, with four M2 x 4. Plug its ribbon in first.
+2. The displays, pins up and cut to 4.5 mm with the wires already soldered, with three M3 x 6 each. The fourth hole stays empty.
+
+In `head_back`:
+
+3. The speaker in its cup, facing the grille, solder pads down, held with a bead of silicone.
+4. The servo in the bottom, shaft towards the robot's left, with two M2 x 8. Then its horn, at the angle from part 1.
+5. The microphone, capsule in the sleeve on the left side, with a drop of hot glue on the board.
+6. The Pi with the Crickit on it, turned on its way in, USB ports towards the robot's left. The display, Pico and distance sensor
+   wires have to be on the Pi's pads already.
+7. The Pico, programmed and wired: slide its USB end under the lips of `pico_carrier`, press the other end down until the hook
+   clicks, and screw the carrier to its two bosses with M2.5 x 6 from the front. Put insulating tape on the Crickit's top edge: the
+   Pico's pins end 1 mm above it.
+
+## 5. Head onto the body
+
+1. Lower `head_back` over the neck arms, with the wires from the base going in through the hole beside the servo.
+2. Put in the two M3 tilt screws from the sides. The head must turn freely by hand.
+3. Screw the link to the servo horn (M2 x 6) and to the pin on the neck (M2 x 8).
+4. Tilt the head by hand over its whole travel, from 8 degrees down to 35 degrees up. Nothing should rub or pull on a wire.
+5. Make the last connections, check them with the meter, and only then switch on.
+6. Close the face onto the back with four M2.5 x 6 from the front.
+
+## First power-up
+
+- Charge the battery first, and stop using it at 7 V: under that the regulator cannot hold 5 V.
+- Never have the Pico on USB and the Pi on at the same time.
+- Keep the speaker at 60 % volume or less.
+- Lift the wheels off the table the first time the motors run. Near a desk edge, drive at 0.10 m/s, never over 0.15 m/s.
+
+## Still open
+
+- **Pi and Crickit screws.** The posts are ready for M2.5 screws, but the screw length and any spacers between the boards have to be
+  measured on the real stack.
+- **Sensors and switch.** The base has windows for the edge sensors, the distance sensor and a 12 mm switch, but no mounts for the
+  sensors: plan on hot glue.
+- **Edge sensor circuit.** The wiring of the two TCRT5000 is not written down yet.
+- **Charging.** There is no charging port. The cells have to come out, or a connector has to be added.
+- **Display pins.** The displays use the Pi's SPI pins, which the Crickit covers. Both running at once has not been tested.
+- **Software.** Only the microphone's code is in the repository.

@@ -15,6 +15,10 @@ pads on the underside of the Pi, or go through a stacking header if it fits. Che
 
 The motors, the servo and the two TCRT5000 go to the Crickit's own terminals.
 
+The distance sensor (VL53L0X) is on the same I2C pins: SDA to 2, SCL to 3, VIN to 3.3 V, GND to GND.
+
+The circuit of the TCRT5000 (their resistors, if they come as bare sensors) is still to be written down.
+
 ## Displays (TFT-CIRC-1.28-GC9A01-SD, two)
 
 Cut the pins to about 4.5 mm and solder the wires straight to them: a connector does not fit in the head. The board
@@ -32,7 +36,7 @@ stands upright with the pins at the top, so the picture is turned 90° in softwa
 
 ## 5 V regulator (Mini560)
 
-Battery to IN, OUT to the Crickit's jack, with short thick wires (20 AWG or thicker) soldered to both holes of each pad. Snap off
+Battery (through its BMS) to the switch, switch to IN, OUT to the Crickit's jack, with short thick wires (20 AWG or thicker) soldered to both holes of each pad. Snap off
 the blank strip of panel along its scored line first: the seat is for the 18 mm board. Check for 5 V at OUT with a meter before
 anything else is connected.
 

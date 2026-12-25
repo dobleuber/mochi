@@ -140,9 +140,9 @@ Interactive 3D viewer of Mochi and its skins: <!-- paste the shared artifact lin
 
 ## Update notes (not part of the form)
 
-Lines written for the finished robot that still depend on work in progress (as of 8 Dec 2026):
+Lines written for the finished robot that still depend on work in progress (as of 25 Dec 2026):
 
-- "What it is" and step 4-5: nothing is printed or assembled yet; parts were ordered 30 Nov.
+- "What it is" and step 4-5: the fit tests are done and the final parts are being printed; nothing is assembled yet.
 - Step 7 (software): not written yet. Decided (8 Dec): GPT Terra for thinking, Jev for fast decisions.
   GPT Terra thinks and writes the replies; ElevenLabs only listens and speaks (its agent with GPT Terra
   as the LLM); Jev is TypeSafe AI's hosted decision model. Check tool names (look, move, remember)
