@@ -318,7 +318,7 @@ def terminals():
     s.append(note(40, 640, 510, 128, t("Terminals", "Borneras"), [
         t("If a wheel turns the wrong way, swap that motor's two wires. Nothing breaks.", "Si una rueda gira al revés, intercambia los dos cables de ese motor. No se daña nada."),
         t("The speaker has no polarity. Neither of its wires goes to GND.", "El parlante no tiene polaridad. Ninguno de sus cables va a GND."),
-        t("Go by what is printed on the Crickit. The servo's header reads SIGNAL, 5V, GND.", "Guíate por lo impreso en el Crickit. En el del servo dice SIGNAL, 5V, GND.")], MOT, 12))
+        t("Go by what is printed on the Crickit. SIGNAL has sockets: solder those wires to male pins.", "Guíate por lo impreso en el Crickit. SIGNAL trae huecos: suelda esos cables a pines macho.")], MOT, 12))
     s.append(note(565, 640, 525, 128, t("Left empty", "Quedan vacíos"), [
         t("Crickit: DRIVE, NEOPIXEL, CAP TOUCH, SERVO 2 to 4, SIGNAL 3 to 8 and its USB.", "Crickit: DRIVE, NEOPIXEL, CAP TOUCH, SERVO 2 a 4, SIGNAL 3 a 8 y su USB."),
         t("Distance sensor: XSHUT and GPIO1.", "Sensor de distancia: XSHUT y GPIO1."),

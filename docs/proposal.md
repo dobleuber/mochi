@@ -44,16 +44,23 @@ Only the ones that fit without buying anything:
 | GC9A01 1.28" round SPI display on a 36 × 50 mm board (TFT-CIRC-1.28-GC9A01-SD) | 2 | 2 | Eyes |
 | TCRT5000 IR sensor | 5 (1 pack) | 2 | Desk edge |
 | 18650 cell, same brand | 2 | 2 | 2S battery, 7.4 V |
-| 2 × 18650 holder + 2S BMS | 1 | 1 | Holds and protects the battery |
-| 5 V buck regulator, Mini560 (5 V fixed, 4 A continuous) | 1 | 1 | Feeds the Crickit's jack, which feeds the Pi |
+| 2 × 18650 holder, 77.4 × 40 × 15 mm, open, with a solder tab at both ends of each cell | 1 | 1 | Holds the battery |
+| **2S BMS** (protection board for two lithium cells in series): 5 A or more, pads B+, BM (or MB), B−, P+, P−, up to 45 × 34 × 5 mm (47 × 23 mm fits after trimming the shelf) | 1 | 1 | Protects the cells from shorts, overcharge and running flat. A separate board from the regulator: do not run without it |
+| 18650 charger (4.2 V per cell) | 1 | 0 | Charges the cells out of the robot, which has no charging port |
+| 5 V buck regulator, Mini560 (5 V fixed, 4 A continuous) | 1 | 1 | Feeds the Crickit and the Pi, over a pair of wires each |
 | VL53L0X distance sensor | 1 | 1 | Obstacles ahead |
 | MAX9814 microphone board | 1 | 1 | Listening |
 | Raspberry Pi Pico | already owned | 1 | Turns the microphone's analog signal into digital sound for the Pi |
 | 8 Ω 0.5 W speaker, 28.4 mm across, 8.6 mm thick | 2 (1 spare) | 1 | Voice, from the Crickit's amplifier |
 | Magnets, 7.8 × 2.8 mm / 4.8 × 1.5 mm | 20 / 10 | 12 / 4 | Hold the skins: 8 large in the robot, 4 large and 4 small in each skin |
 | Ball caster, N20 / 3PI type (12 mm ball, 22 × 15 mm housing, with screws) | 2 | 2 | Front and back support |
-| Screws, M3 / M2.5 / M2 | 1 lot | 46 | 16 M3, 14 M2.5, 12 M2 and the casters' own 4; sizes in [`assembly.md`](assembly.md#screws) |
-| Switch (12 mm hole), 32 GB microSD, wires, connectors | 1 lot | 1 | Misc. |
+| Screws, M3 / M2.5 / M2 | 1 lot | 48 | 16 M3, 14 M2.5, 14 M2 and the casters' own 4; sizes in [`assembly.md`](assembly.md#screws) |
+| Switch for a 12 mm hole, 5 A DC or more | 1 | 1 | Cuts the battery's + |
+| Resistors, 150 Ω and 10 kΩ (1/4 W) | 2 of each | 2 of each | Edge sensors, only if they come bare (4 legs) and not on a small board |
+| Male pin strip, 2.54 mm | 1 | 4 pins | Plugs the edge sensors' wires into the Crickit's SIGNAL sockets |
+| Wire: 20 AWG, 22 AWG and 30 AWG, red and black at least | 1 m or more of each | | Battery and regulator, the Pi's 5 V, signals |
+| Heat-shrink tube and insulating tape | 1 lot | | Every joint, and around the BMS |
+| 32 GB microSD | 1 | 1 | The Pi's system |
 | Raspberry Pi 4, Crickit HAT, Pi camera v1 (Rev 1.3), TS90A servo | already owned | 1 each | |
 
 Printed parts are listed in the README, and the files to print are in [`../print/`](../print/README.md).
