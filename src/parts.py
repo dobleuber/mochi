@@ -549,6 +549,30 @@ def motor_clamp():
     return c
 
 
+def n20_back(side=1):
+    """An N20 as it really ends at the back: body, bearing boss and terminals (n20() is the room left for it)."""
+    y = p.MOTOR_Y1 - p.N20_BODY_L
+    m = box(p.AXLE_X - p.N20_W / 2, p.AXLE_X + p.N20_W / 2, *sorted((side * y, side * p.MOTOR_Y1)), p.AXLE_Z - p.N20_H / 2, p.AXLE_Z + p.N20_H / 2)
+    m += ycyl(p.AXLE_X, *sorted((side * (y - p.N20_BOSS_L), side * y)), p.AXLE_Z, p.N20_BOSS_D)
+    for x in (-p.N20_TERM_X, p.N20_TERM_X):
+        m += box(x - 0.3, x + 0.3, *sorted((side * (y - p.N20_TERM_L), side * y)), p.AXLE_Z - 1, p.AXLE_Z + 1)
+    return m
+
+
+def motor_stop(width, number=None):
+    """T-shaped block between the two motors, dropped in from above: its top bar meets the upper edge of both bodies, over
+    their bosses and terminals, and the battery shelf keeps it down. Wires leave sideways under the bar."""
+    x, top = p.STOP_X / 2, p.SHELF_Z - p.SHELF_T - 0.4
+    under = p.AXLE_Z + p.N20_BOSS_D / 2 + 0.4
+    s = box(-x, x, -2.4, 2.4, FLOOR_TOP + 0.2, top)
+    s += box(-x, x, -3.8, 3.8, FLOOR_TOP + 0.2, FLOOR_TOP + 3)               # foot, narrow enough to pass the terminals
+    s += box(-x, x, -width / 2, width / 2, under, top)
+    if number:                                                            # on the end, with the bar up
+        plane = bd.Plane(origin=(x, 0, p.AXLE_Z - 1), x_dir=(0, 1, 0), z_dir=(1, 0, 0))
+        s -= bd.extrude(plane * bd.Text(str(number), font_size=5.5, font_style=bd.FontStyle.BOLD), amount=-0.6)
+    return s
+
+
 # ------------------------------------------------------------------ neck
 
 

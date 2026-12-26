@@ -6,6 +6,7 @@ Made for a Bambu Lab P1P with a 0.4 mm nozzle. In Bambu Studio use File > Open P
 |------|------|----------|
 | `mochi_head.3mf` | plate 1: head_face, with its own supports; plate 2: head_back | PLA |
 | `mochi_base.3mf` | plate 1: base_tub; plate 2: base_dome and neck; plate 3: battery_shelf, 2 wheel_rim, 2 motor_clamp, link | PLA |
+| `mochi_motor_stops.3mf` | six widths of `motor_stop`, numbered from the narrowest; the robot uses one, the widest that goes in | PLA |
 | `pico_carrier.stl` | 1, as it lies, no supports | PLA |
 | `tire.stl` | 2, as they lie, no supports | TPU |
 

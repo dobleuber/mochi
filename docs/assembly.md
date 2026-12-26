@@ -47,6 +47,8 @@ They all cut their own thread in the plastic: stop as soon as they are snug.
 2. Fit the two edge sensors in the front floor windows and the distance sensor in the front window, looking out.
 3. Lower each motor in at an angle, shaft first through the hole in the wall, until its gearbox rests against the wall. Put on
    the clamp with two M2 x 12. Solder the motor wires before this if you can.
+   Then hold both motors against their walls and drop `motor_stop` between them, foot down, with the wires going out sideways under its
+   bar. Of the six widths, use the widest that goes in by hand. Without it the motors slide in when the wheels go on.
 4. Snap the blank strip off the Mini560, solder its wires, and set it on its four posts over the front caster.
 5. Bring all the wires up beside the motors and screw down `battery_shelf` with four M2.5 x 6. The motors and the regulator
    cannot come out once it is on.

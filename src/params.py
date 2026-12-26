@@ -97,6 +97,13 @@ N20_LEN = 26.0
 N20_SHAFT_D, N20_SHAFT_L, N20_SHAFT_FLAT = 3.0, 10.0, 2.5
 MOTOR_Y1 = WELL_Y           # gearbox face, against the well wall
 CLAMP_T = 2.0               # motor clamp strap over the gearbox
+# the motor's real back (Pololu's drawing of the same size): the body ends 24 to 24.4 mm behind the gearbox face, short of
+# N20_LEN, which includes the terminals; a 5 mm bearing boss stands 0.8 to 1.2 mm out of it and the two terminals 1.8 mm
+N20_BODY_L, N20_BOSS_D, N20_BOSS_L = 24.2, 5.0, 1.2
+N20_TERM_X, N20_TERM_L = 3.45, 1.8
+# motor stop: a block between the two motors, so that pushing a wheel on cannot push its motor in. The owner uses the widest that goes in
+STOP_WIDTHS = (11.2, 11.6, 12.0, 12.4, 12.8, 13.2)
+STOP_X = 11.0               # length along the car; the cradles are 12.3 wide inside
 
 # Two ball casters, front and back: the robot rocks a little between them.
 # N20 / 3PI type, bought: 12 mm ball in a 16 mm housing with two ears, from the seller's drawing. The drawing says the holes

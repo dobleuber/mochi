@@ -60,6 +60,7 @@ The shells come out solid with 3 walls; the neck, clamps and rims take 4 walls a
 | base_dome | PLA | 1 | 109 × 76 × 24 | 32 |
 | neck | PLA | 1 | 56 × 100 × 71 | 15 |
 | motor_clamp | PLA | 2 | 22 × 15 × 7 | 1 |
+| motor_stop_1 to 6 | PLA | 1 of the 6 | 15 × 11 to 13 × 11 | 1 |
 | wheel_rim | PLA | 2 | 34 × 8 × 34 | 4 |
 | tire | TPU | 2 | 40 × 6 × 40 | 3 |
 | head_face | PLA | 1 | 18 × 105 × 84 | 28 |
@@ -103,6 +104,16 @@ and it fits (reported 2026-12-24). The coupon had one pocket 7.3 mm deep, as dee
 owner preferred. So that the balls still reach the ground (they hang 0.3 mm off it), the floor grows 2.7 mm downwards around both
 pockets (`keel()`, sides at 45 degrees, open where the skins' tabs go in). The base now clears the ground by 5.3 mm instead of 8.
 `src/caster_test.py` makes the coupon.
+
+### Motor stop
+
+Found while assembling the base (2026-12-26): nothing stood behind the N20s, so pushing a wheel on pushed its motor in, and then the
+wheel came off. The clamps only hold the motors down. The cradles are open at the back because the motors go in at an angle, and the
+26 mm drawn for the motor includes its terminals: by Pololu's drawing of the same size, the body ends 24 to 24.4 mm behind the gearbox
+face, so a motor could slide about 10 mm. `motor_stop` is a block that drops in between the two motors, bears on the upper edge of both
+bodies, clear of their bosses and terminals, and is kept down by the battery shelf; no other part changes. The gap should be 12.2 to
+12.6 mm, but N20s vary, so it comes in six widths, 11.2 to 13.2 mm, numbered from the narrowest: use the widest that goes in by hand.
+Not tried on the robot yet, and neither is how hard the rim's D bore grips the shaft (6.5 of its 8 mm) once the motor stays put.
 
 ### Several plates in one file
 

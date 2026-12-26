@@ -37,6 +37,13 @@ def mass_g(part, mat, solid=False):
     return part.volume * dens * fill
 
 
+def export_stops():
+    """The motor stop in each width, on end with its number up, the way it prints."""
+    for k, width in enumerate(p.STOP_WIDTHS, 1):
+        part = bd.Rot(0, -90, 0) * P.motor_stop(width, k)
+        export(bd.Pos(0, 0, -part.bounding_box().min.Z) * part, STL / f"motor_stop_{k}.stl", 0.03)
+
+
 def build():
     STL.mkdir(exist_ok=True)
     MESH.mkdir(parents=True, exist_ok=True)
@@ -72,6 +79,8 @@ def build():
             "mass_g": round(mass_g(part, mat, solid), 1),
             "size_mm": [round(bb.size.X, 1), round(bb.size.Y, 1), round(bb.size.Z, 1)],
         }
+
+    export_stops()
 
     # Meshes for the simulation and renders, each in its moving body's frame.
     pivot = (p.PIVOT_X, 0, p.PIVOT_Z)

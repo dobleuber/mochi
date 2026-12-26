@@ -38,6 +38,15 @@ def main():
             v = vol(pa, pb)
             if v > 0.05 and {a, b} != {"rim", "motor"}:      # the D bore grips the (round) shaft drawn for the motor
                 rest[f"{a} x {b}"] = round(v, 2)
+    # the widest motor stop, against everything it does not hold, and one that fits on its way down past the motors' backs
+    for k, part in base.items():
+        if "motor" not in k and vol(P.motor_stop(p.STOP_WIDTHS[-1]), part) > 0.05:
+            rest[f"motor stop x {k}"] = round(vol(P.motor_stop(p.STOP_WIDTHS[-1]), part), 2)
+    fits = max(w for w in p.STOP_WIDTHS if w <= 2 * (p.MOTOR_Y1 - p.N20_BODY_L))
+    motors = P.n20_back(1) + P.n20_back(-1)
+    down = max(vol(bd.Pos(0, 0, d) * P.motor_stop(fits), motors) for d in range(0, 16, 2))
+    if down > 0.05:
+        rest["motor stop x motors, going in"] = round(down, 2)
     out["parts at rest, mm3"] = rest
     # what rides in the head must stay inside its shell
     inner = P.HEAD_IN()

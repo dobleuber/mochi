@@ -27,7 +27,7 @@ TREE = dict(enable_support=1, support_type="tree(auto)", support_threshold_angle
 OUTSIDE = dict(TREE, support_on_build_plate_only=1)      # nothing that stands on the piece, inside it
 # The chunky pieces print denser than the shells, which three walls already fill: what the neck's strength check assumes
 DENSE = dict(wall_loops=4, sparse_infill_density="60%")
-BY_NAME = dict(neck=DENSE, motor_clamp=DENSE, wheel_rim=DENSE)
+BY_NAME = dict(neck=DENSE, motor_clamp=DENSE, wheel_rim=DENSE, **{f"motor_stop_{k}": DENSE for k in range(1, 7)})
 SUPPORT_PART = dict(wall_loops=1, sparse_infill_density="0%", top_shell_layers=0, bottom_shell_layers=1)
 NS = "{http://schemas.microsoft.com/3dmanufacturing/core/2015/02}"
 
