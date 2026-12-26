@@ -73,6 +73,19 @@ near 3.3 V. The circuit has not been measured on the robot yet: set the threshol
 - To charge, take the cells out, or put an 8.4 V charger for 2S lithium on P+ and P− with the switch off. A new board may give no output until
   it has been charged for a moment.
 
+## Without the BMS, for now
+
+Never run on bare 18650 cells without protection. Until there is a BMS (not tried on the robot yet):
+
+- **On the table.** A 5 V wall adapter of 2 A or more (5.5 x 2.1 mm plug, centre positive) in the Crickit's jack, for the motors, servo and sound, and
+  the Pi on its own USB-C supply. The Crickit's 1 A diode only lets current through towards the Pi, so the two supplies do not fight. Leave
+  pair 2 unconnected, its ends insulated. Unplug both to switch off.
+- **Moving about.** A 5 V USB power bank, 3 A or more in total, in place of the cells, BMS, switch and Mini560: one USB-A output to pair 1, the other to
+  pair 2, with the USB-C unplugged. Cut the USB cables short and carry on in 20 AWG: 1 m of thin USB cable loses most of a volt at 2 A. The
+  wires go in through the empty 12 mm switch hole. Only a bank of 77 x 40 x 20 mm, plug included, fits inside.
+- Adafruit warns that some power banks cut out at the motors' peaks. Ramp the motors up, do not start them while the head moves, cap them at
+  about half power and stop a stalled wheel at once.
+
 ## Displays (TFT-CIRC-1.28-GC9A01-SD, two)
 
 Cut the pins to about 4.5 mm and solder the wires straight to them: a connector does not fit in the head. The board
