@@ -82,8 +82,9 @@ In `head_back`:
 3. The speaker in its cup, facing the grille, solder pads down, held with a bead of silicone.
 4. The servo in the bottom, shaft towards the robot's left, with two M2 x 8. Then its horn, at the angle from part 1.
 5. The microphone, capsule in the sleeve on the left side, with a drop of hot glue on the board.
-6. The Pi with the Crickit on it, turned on its way in, USB ports towards the robot's left. The display, Pico and distance sensor
-   wires have to be on the Pi's pads already.
+6. The Pi with the Crickit on it, turned on its way in, USB ports towards the robot's left. The display, Pico, distance
+   sensor and 5 V wires have to be soldered to the Crickit's 40 holes already, the card in and tested, and the camera ribbon and speaker
+   connected: see [room for plugs](wiring.md#room-for-plugs-in-the-head).
 7. The Pico, programmed and wired: slide its USB end under the lips of `pico_carrier`, press the other end down until the hook
    clicks, and screw the carrier to its two bosses with M2.5 x 6 from the front. Put insulating tape on the Crickit's top edge: the
    Pico's pins end 1 mm above it.

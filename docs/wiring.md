@@ -2,8 +2,26 @@
 
 For the components bought on 2026-12-22. Pin numbers are BCM GPIO numbers; "Pi" is the Raspberry Pi 4.
 
-The Crickit HAT covers the Pi's header, so wires to the Pi's own pins (displays, Pico) are soldered to the header's
-pads on the underside of the Pi, or go through a stacking header if it fits. Check with a meter before powering up.
+The Crickit HAT covers the Pi's header but repeats its 40 pins as empty plated holes along its own edge. In the head they face the
+back, with room: solder the wires to the Pi's pins (displays, Pico, distance sensor, 5 V) there. Check with a meter before powering up.
+
+## Room for plugs in the head
+
+The model holds the Pi and the Crickit as one block; plugs and the bend of the cables were not modelled. Measured in it afterwards
+(2026-12-26; the Crickit's own connectors are placed from Adafruit's photos, so theirs are approximate):
+
+| Connector | Used | Free in front of it |
+|-----------|------|---------------------|
+| USB-C, HDMI, audio (top edge) | no | about 2 mm, to the Pico's carrier |
+| USB, Ethernet (robot's left) | no | 2 to 7 mm |
+| microSD (robot's right) | yes | about 6 mm: write the card before the Pi goes in |
+| Camera ribbon, over the top edge of the Pi | yes | 1 mm under the Pico's carrier: lay it flat before the Pico goes in, taped |
+| Crickit's DC jack | soldered | 2 to 8 mm: no plug fits |
+| Crickit's servo and signal headers | yes | 10 to 24 mm |
+| Crickit's motor terminals | yes | over 20 mm |
+| Crickit's speaker terminal | yes | from 1 mm upwards: thin wire, fitted before the Pico |
+
+With the head closed the Pi is reached over Wi-Fi only (SSH): set both up when writing the card, and test everything on the table first.
 
 ## Used by the Crickit
 
@@ -36,10 +54,14 @@ stands upright with the pins at the top, so the picture is turned 90° in softwa
 
 ## 5 V regulator (Mini560)
 
-Battery (through its BMS) to the switch, switch to IN, OUT to the Crickit's jack, with short thick wires (20 AWG or thicker) soldered to both holes of each pad. Snap off
+Battery (through its BMS) to the switch, switch to IN, OUT to the Crickit and to the Pi (below), with short thick wires (20 AWG or thicker) soldered to both holes of each pad. Snap off
 the blank strip of panel along its scored line first: the seat is for the 18 mm board. Check for 5 V at OUT with a meter before
 anything else is connected.
 
+- **Two pairs of wires from OUT.** One to the solder tails of the DC jack, under the Crickit (centre positive), for the motors, servo and
+  amplifier. One to the 5 V (pin 2 or 4) and GND (pin 6) holes, for the Pi. The Crickit's schematic feeds the Pi from the jack through a
+  1 A Schottky diode, too little for a Pi 4 and with a voltage drop. Leave the Crickit's switch on. Nothing protects the
+  Pi's pins from reversed or high voltage: measure first, and never plug in the USB-C while the regulator is on.
 - Sellers rate it 5 A at most and 4 A continuous with a heat sink. Estimated load: about 2.5 A driving and talking, up to about 5 A
   for an instant if both motors and the servo stall, so do not let the software hold a stall.
 - The 5 V version needs at least 7 V in. A 2S pack falls to 7 V at 3.5 V per cell, well before a BMS cuts off: stop and charge there,
