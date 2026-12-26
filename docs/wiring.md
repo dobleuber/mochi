@@ -1,5 +1,10 @@
 # Wiring
 
+**Drawn, sheet by sheet: [schematic/mochi_wiring.pdf](schematic/mochi_wiring.pdf)** (power, the Crickit's 40 holes, displays and camera, Pico
+and microphone, motors and sensors, soldering order and checks). `python3 docs/schematic/build.py` draws it; change it together with this file.
+
+![The Crickit's 40 holes](schematic/mochi_wiring_2.png)
+
 For the components bought on 2026-12-22. Pin numbers are BCM GPIO numbers; "Pi" is the Raspberry Pi 4.
 
 The Crickit HAT covers the Pi's header but repeats its 40 pins as empty plated holes along its own edge. In the head they face the
@@ -29,13 +34,44 @@ With the head closed the Pi is reached over Wi-Fi only (SSH): set both up when w
 |---------|-----|
 | 2, 3 | I2C, to the Crickit (0x49) and the VL53L0X |
 | 16 | mutes the amplifier |
-| 18, 19, 21 | I2S to the amplifier (`dtoverlay=max98357a`) |
+| 18, 19, 21 | I2S to the amplifier (`dtoverlay=max98357a,sdmode-pin=16`) |
+| 14, 15 | serial line to the Crickit's microcontroller |
+
+Checked against Adafruit's schematic of the Crickit HAT (rev B): the SPI pins (7 to 11), 5, 24 and 25 are free, so the displays and the Pico
+do not clash with it. `sdmode-pin=16` matters: without it the sound driver takes GPIO 4, which `dtoverlay=uart3` also sets up as its TX.
 
 The motors, the servo and the two TCRT5000 go to the Crickit's own terminals.
 
 The distance sensor (VL53L0X) is on the same I2C pins: SDA to 2, SCL to 3, VIN to 3.3 V, GND to GND.
 
-The circuit of the TCRT5000 (their resistors, if they come as bare sensors) is still to be written down.
+## Edge sensors (TCRT5000, two)
+
+All at the Crickit's 3.3 V, never 5 V: the signal goes straight into its microcontroller. Pins as in Vishay's datasheet: with the lenses towards you
+and the cut corners at the right, C and E are at the left (C on top), anode and cathode at the right (anode on top).
+
+| Bare sensor | To |
+|-------------|----|
+| Anode | 3.3 V through 150 ohm (about 14 mA) |
+| Cathode, E | GND |
+| C | SIGNAL 1 (SIGNAL 2 for the other), and 3.3 V through 10 kohm |
+
+A ready-made module needs no resistors: VCC to 3.3 V, GND to GND, AO to the signal. Table below reads low, an edge or a broken signal wire reads
+near 3.3 V. The circuit has not been measured on the robot yet: set the threshold there.
+
+## Battery and BMS
+
+| From | To |
+|------|----|
+| Cell 1 − | BMS B− |
+| Cell 1 + joined to cell 2 − | BMS BM (or MB) |
+| Cell 2 + | BMS B+ |
+| BMS P+ | switch, then Mini560 IN+ |
+| BMS P− | Mini560 IN− |
+
+- A 2S board of 5 A or more. It lies under the holder between the shelf's rails, taped: 45 x 34 x 5 mm free. A 47 x 23 mm board needs 1 mm
+  trimmed off the inner end of each block.
+- To charge, take the cells out, or put an 8.4 V charger for 2S lithium on P+ and P− with the switch off. A new board may give no output until
+  it has been charged for a moment.
 
 ## Displays (TFT-CIRC-1.28-GC9A01-SD, two)
 

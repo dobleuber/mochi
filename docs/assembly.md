@@ -111,7 +111,7 @@ In `head_back`:
   measured on the real stack.
 - **Sensors and switch.** The base has windows for the edge sensors, the distance sensor and a 12 mm switch, but no mounts for the
   sensors: plan on hot glue.
-- **Edge sensor circuit.** The wiring of the two TCRT5000 is not written down yet.
-- **Charging.** There is no charging port. The cells have to come out, or a connector has to be added.
-- **Display pins.** The displays use the Pi's SPI pins, which the Crickit covers. Both running at once has not been tested.
+- **Edge sensors.** Their circuit is in [wiring](wiring.md#edge-sensors-tcrt5000-two) but has not been tried on the robot.
+- **Charging.** There is no charging port. The cells come out, or a 2S charger goes on the BMS ([wiring](wiring.md#battery-and-bms)).
+- **Display pins.** By its schematic the Crickit leaves the displays' SPI pins free. Both running at once has not been tested.
 - **Software.** Only the microphone's code is in the repository.
