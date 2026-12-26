@@ -460,20 +460,40 @@ def caster_pocket(h=p.CASTER_H + p.CASTER_LIFT):
 
 
 def battery():
-    return box(p.BATT_X - p.BATT_L / 2, p.BATT_X + p.BATT_L / 2, -p.BATT_W / 2, p.BATT_W / 2, p.SHELF_Z, p.SHELF_Z + p.BATT_H)
+    """The holder with its two cells and its solder tabs, at both ends."""
+    x0, x1, z = p.BATT_X - p.BATT_L / 2, p.BATT_X + p.BATT_L / 2, p.BATT_Z
+    b = box(x0, x1, -p.BATT_W / 2, p.BATT_W / 2, z, z + p.BATT_RIM_H)
+    c = (p.BATT_TAB_GAP + p.BATT_TAB_W) / 2
+    for s in (1, -1):
+        b += xcyl(p.BATT_X - 33, p.BATT_X + 33, s * c, z + p.BATT_H - 9.25, 18.5)
+        b += box(x0 - p.BATT_TAB_L, x1 + p.BATT_TAB_L, *sorted((s * (c - p.BATT_TAB_W / 2), s * (c + p.BATT_TAB_W / 2))), z, z + 1)
+    return b
 
 
 def battery_shelf():
-    """Plate over the motors and the buck, screwed to four posts in the tub; low rails keep the battery in place.
-    Two windows leave room for the motor clamps and wires."""
-    z0, z1 = p.SHELF_Z - p.SHELF_T, p.SHELF_Z
+    """Plate over the motors, their stop and the buck, screwed to four posts in the tub. The battery holder lies on two ledges and two
+    blocks, between low rails that leave its tabs free at both ends. Each block has a tunnel for a battery_nut, laid in the open
+    groove beside it and slid in under the holder's hole, for an M2 x 6 or x 8 from above."""
+    z0, z1, zb = p.SHELF_Z - p.SHELF_T, p.SHELF_Z, p.BATT_Z
     s = box(-41, 45, -32, 32, z0, z1)
     for y in (1, -1):
         s -= box(-12, 12, *sorted((y * 4, y * 40)), z0 - 1, z1 + 1)
+    w, x0, x1 = p.BATT_W / 2 + 0.4, p.BATT_X - 33, p.BATT_X + 33          # some holders have a peg below, 36 mm from the middle
     for y in (1, -1):
-        s += box(-34, 34, *sorted((y * (p.BATT_W / 2 + 0.4), y * (p.BATT_W / 2 + 2.0))), z0 + 1.6, z1 + 3)
-    for x in (1, -1):
-        s += box(*sorted((p.BATT_X + x * (p.BATT_L / 2 + 0.4), p.BATT_X + x * (p.BATT_L / 2 + 2.0))), -10, 10, z0, z1 + 3)
+        s += box(x0, x1, *sorted((y * (w - 3), y * (w + 1.6))), z0 + 1.6, zb)
+        s += box(x0, x1, *sorted((y * w, y * (w + 1.6))), z0 + 1.6, zb + 3)
+    for y in (1, -1):                                                      # they cross the windows as bridges, clear of the clamps
+        s -= box(-12, 12, *sorted((y * 10, y * 30)), z0 - 1, z1 + 1.2)
+    for e in (1, -1):
+        def span(a, b):                                                    # distances from the holder's end, inwards
+            return sorted((p.BATT_X + e * (p.BATT_L / 2 - a), p.BATT_X + e * (p.BATT_L / 2 - b)))
+        (near, far), (_, nw, nh) = p.BATT_HOLE, p.BATT_NUT
+        s += box(*span(-2.0, far + 4), -4.5, 4.5, z0, zb) + box(*span(-2.0, -0.4), -4.5, 4.5, z0, zb + 3)
+        s -= box(*span(near, far), -1.5, 1.5, z0 - 1, zb + 1)
+        for a in (near, far):
+            s -= zcyl(span(a, a)[0], 0, z0 - 1, zb + 1, 3.0)
+        s -= box(*span(near - p.BATT_NUT[0] / 2, far + 12.5), -nw / 2 - 0.2, nw / 2 + 0.2, z0 + 0.8, z0 + 0.8 + nh + 0.3)
+        s -= box(*span(far + 4, far + 12.5), -nw / 2 - 0.2, nw / 2 + 0.2, z0 + 0.8, zb + 1)
     # it goes down past the tub's lip
     s &= bd.extrude(_outline(-p.WALL - p.LIP - 0.6, p.SPLIT_Z + 3), amount=30, dir=(0, 0, -1))
     for y in (1, -1):
@@ -484,6 +504,13 @@ def battery_shelf():
     for x, y in p.DOME_POSTS:
         s -= zcyl(x, y, z0 - 1, z1 + 5, 7.0)
     return s
+
+
+def battery_nut():
+    """Sliding nut for an M2 screw, with a wide mouth on top to guide it."""
+    l, w, h = p.BATT_NUT
+    n = box(-l / 2, l / 2, -w / 2, w / 2, 0, h) - zcyl(0, 0, -1, h + 1, hole(1.8))
+    return n - bd.Pos(0, 0, h - 0.5) * bd.Cone(hole(1.8) / 2, hole(1.8) / 2 + 1.0, 1.0)
 
 
 def _outline(grow, z, npts=144):

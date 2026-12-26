@@ -56,7 +56,8 @@ The shells come out solid with 3 walls; the neck, clamps and rims take 4 walls a
 | Part | Material | Qty | Size (mm) | Mass (g) |
 |------|----------|-----|-----------|----------|
 | base_tub | PLA | 1 | 111 × 76 × 38 | 78 |
-| battery_shelf | PLA | 1 | 86 × 62 × 5 | 10 |
+| battery_shelf | PLA | 1 | 86 × 62 × 10 | 15 |
+| battery_nut | PLA | 2 | 8 × 5 × 5 | 0.2 |
 | base_dome | PLA | 1 | 109 × 76 × 24 | 32 |
 | neck | PLA | 1 | 56 × 100 × 71 | 15 |
 | motor_clamp | PLA | 2 | 22 × 15 × 7 | 1 |
@@ -114,6 +115,16 @@ face, so a motor could slide about 10 mm. `motor_stop` is a block that drops in 
 bodies, clear of their bosses and terminals, and is kept down by the battery shelf; no other part changes. The gap should be 12.2 to
 12.6 mm, but N20s vary, so it comes in six widths, 11.2 to 13.2 mm, numbered from the narrowest: use the widest that goes in by hand.
 Not tried on the robot yet, and neither is how hard the rim's D bore grips the shaft (6.5 of its 8 mm) once the motor stays put.
+
+### Battery shelf
+
+The first shelf was drawn for a closed 77 x 41 mm holder and did not take the owner's (2026-12-26): an open one for circuit boards,
+77.4 x 40 x 15 mm, whose solder tabs stand 5 mm out of the ends, where the shelf had rails, and which is screwed through two 2.3 mm
+holes. The new shelf leaves both ends open round a short rail in the middle, and holds the screws in two printed nuts (`battery_nut`)
+that slide in a tunnel, because the holes' place is known to about 1 mm only: 10.15 mm from the ends by the owner's measure, 9.3 to 10.6
+by a photo, 11 in the drawing of a similar holder (MYOUNG BH-18650). It takes 8.5 to 12. The holder sits 5 mm higher than the first
+shelf's floor, so that an M2 x 8 ends clear of the regulator, with about 3 mm left between the cells and the dome. The part over the motor
+stop is unchanged. Not printed yet.
 
 ### Several plates in one file
 

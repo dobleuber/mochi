@@ -13,12 +13,12 @@
   "battery_shelf": {
     "material": "PLA",
     "qty": 1,
-    "volume_cm3": 8.0,
-    "mass_g": 10.0,
+    "volume_cm3": 11.8,
+    "mass_g": 14.6,
     "size_mm": [
       86.0,
       62.2,
-      5.0
+      10.0
     ]
   },
   "base_dome": {
@@ -109,6 +109,17 @@
       17.9
     ]
   },
+  "battery_nut": {
+    "material": "PLA",
+    "qty": 2,
+    "volume_cm3": 0.2,
+    "mass_g": 0.2,
+    "size_mm": [
+      7.5,
+      5.3,
+      4.5
+    ]
+  },
   "pico_carrier": {
     "material": "PLA",
     "qty": 1,
@@ -121,11 +132,11 @@
     ]
   },
   "_sim": {
-    "base_g": 137.0,
+    "base_g": 141.6,
     "base_com": [
-      2.67,
+      2.66,
       0.0,
-      35.01
+      34.9
     ],
     "head_shell_g": 104.5,
     "head_shell_com": [

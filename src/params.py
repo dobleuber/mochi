@@ -119,8 +119,15 @@ CASTER_LIFT = 0.3                                     # the balls hang this far 
 CASTER_WALL, CASTER_ROOF, CASTER_SLOT_W = 1.6, 2.0, 2.4
 
 # ------------------------------------------------------------------ inside the base
-BATT_L, BATT_W, BATT_H = 77.0, 41.0, 21.0      # 2 x 18650 holder, on a shelf over the motors
+# 2 x 18650 holder for circuit boards, measured by the owner: 77.4 x 40 x 15 mm (the cells stand higher), solder tabs flat with its
+# underside that stand 5 mm out of the ends, 6.4 mm wide and 12.5 mm apart, and two 2.3 mm holes on the centre line, their near
+# edge 9 mm from the ends: centres at 10.15 mm. A photo gives 9.3 to 10.6, MYOUNG's drawing of a very similar one 11
+BATT_L, BATT_W, BATT_H = 77.4, 40.0, 20.5
+BATT_RIM_H, BATT_TAB_L, BATT_TAB_W, BATT_TAB_GAP = 15.0, 5.0, 6.4, 12.5
+BATT_HOLE = (8.5, 12.0)                        # range of the centres that the shelf takes
+BATT_Z = 33.0                                  # underside of the holder, on ledges of the shelf
 SHELF_Z = 28.0                                 # top of the battery shelf, a separate part: the motors go in first
+BATT_NUT = (7.5, 5.3, 4.5)                     # printed nut for an M2 screw that slides under each hole
 BATT_X = 2.0                                   # centred under the dome
 SHELF_T = 2.0
 SHELF_POSTS = [(30.0, 29.0), (-30.0, 29.0)]    # M2.5 x 6 countersunk down into posts on the base wall, both sides

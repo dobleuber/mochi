@@ -67,7 +67,7 @@ def build():
         "base_tub": (tub, "PLA", 1, True), "battery_shelf": (shelf, "PLA", 1, True),
         "base_dome": (dome, "PLA", 1, True), "neck": (neck, "PLA", 1, False),
         "motor_clamp": (clamp_l, "PLA", 2, False), "wheel_rim": (rim, "PLA", 2, False), "tire": (tire, "TPU", 2, True),
-        "head_face": (face, "PLA", 1, True), "head_back": (back, "PLA", 1, True), "link": (link, "PLA", 1, True),
+        "head_face": (face, "PLA", 1, True), "head_back": (back, "PLA", 1, True), "link": (link, "PLA", 1, True), "battery_nut": (P.battery_nut(), "PLA", 2, True),
         "pico_carrier": (carrier, "PLA", 1, True),
     }
     report = {}

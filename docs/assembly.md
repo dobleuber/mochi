@@ -22,7 +22,7 @@ They all cut their own thread in the plastic: stop as soon as they are snug.
 | M2.5 x 6 countersunk | 10 | 4 battery shelf, 4 face to back, 2 `pico_carrier` |
 | M2.5, long | 4 | Pi and Crickit to the posts in `head_back` (length open, see the end) |
 | M2 x 12 (x 10 also works) | 4 | 2 for each motor clamp |
-| M2 x 8 | 3 | 2 servo, 1 link to neck (lengths from the model) |
+| M2 x 8 | 5 | 2 servo, 1 link to neck (lengths from the model), 2 battery holder (x 6 also works, x 12 would touch the regulator) |
 | M2 x 6 | 1 | Link to servo horn; a longer one would touch the servo's case |
 | M2 x 4 | 4 | Camera |
 | The casters' own | 4 | 2 for each ball caster |
@@ -50,9 +50,12 @@ They all cut their own thread in the plastic: stop as soon as they are snug.
    Then hold both motors against their walls and drop `motor_stop` between them, foot down, with the wires going out sideways under its
    bar. Of the six widths, use the widest that goes in by hand. Without it the motors slide in when the wheels go on.
 4. Snap the blank strip off the Mini560, solder its wires, and set it on its four posts over the front caster.
-5. Bring all the wires up beside the motors and screw down `battery_shelf` with four M2.5 x 6. The motors and the regulator
+5. On the table: lay a `battery_nut` in each groove of `battery_shelf`, wide mouth up, and slide it into the tunnel until it shows through
+   the slot. Solder the wires to the holder's tabs with no cells in it, set it between the rails and screw it to the nuts with two M2 x 8.
+6. Bring all the wires up beside the motors and screw down the shelf with four M2.5 x 6. The motors and the regulator
    cannot come out once it is on.
-6. Put the switch in the round hole at the back and the battery on the shelf, between the rails. Leave the switch off.
+7. Put the switch in the round hole at the back and leave it off. With the cells in, check with the multimeter for 7 to 8.4 V and the
+   right polarity before the regulator is connected.
 
 ## 3. Dome, neck and wheels
 
