@@ -1,5 +1,9 @@
 # Wiring
 
+> **On hold since 2026-12-26: do not solder from this page or its sheets.** Nothing will be soldered to the Raspberry Pi. The new plan, still to be
+> agreed: motors, servo, speaker and edge sensors on the Crickit; displays, microphone and distance sensor on the Pico, joined to the Pi
+> by one USB cable; the Pi fed through the Crickit.
+
 **Drawn, sheet by sheet: [schematic/mochi_wiring.pdf](schematic/mochi_wiring.pdf)** (power, the Pi's pins from below, displays and camera, Pico
 and microphone, motors and sensors, soldering order and checks). `python3 docs/schematic/build.py` draws it; change it together with this file.
 Each sheet names the makers' documents it was checked against, and the parts that have none: for those, the label on the board wins.
