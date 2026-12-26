@@ -19,8 +19,7 @@ They all cut their own thread in the plastic: stop as soon as they are snug.
 | M3 x 6 countersunk | 8 | 4 neck to dome, 4 dome to tub |
 | M3 x 6 | 6 | 3 for each display |
 | M3 x 12 | 2 | Tilt axis, through the head into the neck arms (length from the model) |
-| M2.5 x 6 countersunk | 10 | 4 battery shelf, 4 face to back, 2 `pico_carrier` |
-| M2.5, long | 4 | Pi and Crickit to the posts in `head_back` (length open, see the end) |
+| M2.5 x 6 countersunk | 14 | 4 battery shelf, 4 face to back, 2 `pico_carrier`, 4 Pi to the posts in `head_back` |
 | M2 x 12 (x 10 also works) | 4 | 2 for each motor clamp |
 | M2 x 8 | 5 | 2 servo, 1 link to neck (lengths from the model), 2 battery holder (x 6 also works, x 12 would touch the regulator) |
 | M2 x 6 | 1 | Link to servo horn; a longer one would touch the servo's case |
@@ -82,9 +81,10 @@ In `head_back`:
 3. The speaker in its cup, facing the grille, solder pads down, held with a bead of silicone.
 4. The servo in the bottom, shaft towards the robot's left, with two M2 x 8. Then its horn, at the angle from part 1.
 5. The microphone, capsule in the sleeve on the left side, with a drop of hot glue on the board.
-6. The Pi with the Crickit on it, turned on its way in, USB ports towards the robot's left. The display, Pico, distance
-   sensor and 5 V wires have to be soldered to the Crickit's 40 holes already, the card in and tested, and the camera ribbon and speaker
-   connected: see [room for plugs](wiring.md#room-for-plugs-in-the-head).
+6. The Pi alone, card in and camera ribbon plugged, on the four posts with M2.5 x 6: chips towards the open face, USB ports towards the robot's
+   left. Then pass the ribbon through the Crickit's slot and press the Crickit onto the Pi's header, its 40 holes at the top. Its display, Pico,
+   distance sensor, 5 V, motor and speaker wires have to be on already: see
+   [how they sit](wiring.md#how-the-pi-and-the-crickit-sit-in-the-head).
 7. The Pico, programmed and wired: slide its USB end under the lips of `pico_carrier`, press the other end down until the hook
    clicks, and screw the carrier to its two bosses with M2.5 x 6 from the front. Put insulating tape on the Crickit's top edge: the
    Pico's pins end 1 mm above it.
@@ -107,8 +107,8 @@ In `head_back`:
 
 ## Still open
 
-- **Pi and Crickit screws.** The posts are ready for M2.5 screws, but the screw length and any spacers between the boards have to be
-  measured on the real stack.
+- **Pi and Crickit.** The Crickit is held by the header only. In the model the Pi's audio jack overlaps the servo's case by 0.4 mm: to be
+  checked on the robot.
 - **Sensors and switch.** The base has windows for the edge sensors, the distance sensor and a 12 mm switch, but no mounts for the
   sensors: plan on hot glue.
 - **Edge sensors.** Their circuit is in [wiring](wiring.md#edge-sensors-tcrt5000-two) but has not been tried on the robot.

@@ -703,7 +703,8 @@ def horn_angle(tilt_deg):
 
 
 def pi_stack(grow=0.0):
-    """Pi 4 + Crickit standing across the head: board at PI_BOARD_X, parts behind it, ports at +Y."""
+    """Room for the Pi 4 + Crickit standing across the head, USB ports at +Y. The Pi's underside sits on the posts at the back of this
+    box and the Crickit faces the front, its 40 holes at the top (src/check_pi_fit.py has the two boards in detail)."""
     g = grow
     stack = box(p.PI_BOARD_X - p.STACK_BACK - g, p.PI_BOARD_X + 4 + g, p.PI_Y0 - p.PI_L / 2 - g, p.PI_Y0 + p.PI_L / 2 + 3 + g, p.PI_Z0 - g, p.PI_Z0 + p.PI_W + g)
     return stack
@@ -976,7 +977,7 @@ def head_shell():
     ring -= box(x0 + p.SPEAKER_RIM_T, x0 + 9, -p.SPEAKER_NOTCH / 2, p.SPEAKER_NOTCH / 2, p.SPEAKER_Z - 40, p.SPEAKER_Z)
     h += ring & keep
     h -= grille
-    # Pi standoffs from the back wall to the Crickit's back face
+    # Pi standoffs from the back wall to the underside of the Pi
     for y, z in pi_holes():
         post = xcyl(-60, p.PI_BOARD_X - p.STACK_BACK, y, z, 6.5) - xcyl(-60, p.PI_BOARD_X + 2, y, z, hole(2.2))
         h += post & keep

@@ -124,12 +124,12 @@ def power():
 # ---------------------------------------------------------------- 2 the 40 holes
 def holes():
     s = []
-    x = lambda n: 960 - ((n - 1) // 2) * 46
-    yo, ye = 372, 420                                        # odd row, even row
+    x = lambda n: 160 + ((n - 1) // 2) * 46
+    ye, yo = 372, 420                                        # even row (at the edge, up), odd row
     s.append(rect(60, 262, 1000, 210, "#e9f3ea", "#2b8a3e", 10))
-    s.append(text(40, 68, t("The Crickit seen from the side where you solder, with the head seen from behind", "El Crickit visto por donde se suelda, con la cabeza vista desde atrás"), 13.5, "#2b8a3e", weight=700))
-    s.append(rect(62, 290, 34, 48, "#ccc") + text(104, 312, t("USB and", "USB y red de"), 12) + text(104, 328, t("network", "la Raspberry"), 12))
-    s.append(rect(1024, 290, 34, 48, "#444") + text(1056, 356, t("DC jack", "enchufe"), 12, anchor="end") + text(1056, 372, t("this end", "redondo"), 12, anchor="end"))
+    s.append(text(40, 68, t("Seen from the open face, with the robot upright: the holes are at the top", "Visto por la cara abierta, con el robot derecho: los agujeros quedan arriba"), 13.5, "#2b8a3e", weight=700))
+    s.append(rect(1024, 290, 34, 48, "#ccc") + text(1016, 312, t("USB and", "USB y red de"), 12, anchor="end") + text(1016, 328, t("network", "la Raspberry"), 12, anchor="end"))
+    s.append(rect(62, 290, 34, 48, "#444") + text(66, 356, t("DC jack", "enchufe"), 12) + text(66, 372, t("this end", "redondo"), 12))
     used = {1: V3, 3: SDA, 5: SCL, 9: GND, 17: V3, 19: DAT, 23: CLK, 29: TX, 2: V5, 4: V5, 6: GND, 14: GND, 18: RST, 20: GND, 22: DC, 24: CS, 26: CS}
     taken = {8, 10, 12, 35, 36, 40, 7}
     for n in range(1, 41):
@@ -139,19 +139,19 @@ def holes():
         s.append(f'<text x="{cx}" y="{cy + 5}" text-anchor="middle" font-size="13" font-weight="700" fill="{"#fff" if n in used else "#777"}">{n}</text>')
         if n in taken:
             s.append(f'<path d="M{cx - 11} {cy - 11} L{cx + 11} {cy + 11}" stroke="#c33" stroke-width="2"/>')
-    up = [(1, 86, "3.3 V", t("distance sensor VIN", "sensor de distancia VIN")), (3, 108, "SDA (GPIO 2)", t("distance sensor SDA", "sensor de distancia SDA")),
-          (5, 130, "SCL (GPIO 3)", t("distance sensor SCL", "sensor de distancia SCL")), (9, 152, "GND", t("distance sensor GND", "sensor de distancia GND")),
-          (17, 174, "3.3 V", t("displays, VCC and LED", "pantallas, VCC y LED")), (19, 196, "MOSI (GPIO 10)", t("displays SDA", "pantallas SDA")),
-          (23, 218, "SCLK (GPIO 11)", t("displays SCK", "pantallas SCK")), (29, 240, "RX (GPIO 5)", t("Pico GP0 (pin 1)", "Pico GP0 (pin 1)"))]
-    dn = [(2, 644, "5 V", t("regulator OUT+, pair 2", "regulador OUT+, par 2")), (4, 625, "5 V", t("Pico VSYS (pin 39)", "Pico VSYS (pin 39)")),
-          (6, 606, "GND", t("regulator OUT−, pair 2", "regulador OUT−, par 2")), (14, 587, "GND", t("Pico GND (pin 38)", "Pico GND (pin 38)")),
-          (18, 568, "GPIO 24", t("displays RESET", "pantallas RESET")), (20, 549, "GND", t("displays GND", "pantallas GND")),
-          (22, 530, "GPIO 25", t("displays A0/DC", "pantallas A0/DC")), (24, 511, "CE0 (GPIO 8)", t("left eye CS", "ojo izquierdo CS")),
-          (26, 492, "CE1 (GPIO 7)", t("right eye CS", "ojo derecho CS"))]
-    for n, y, a, b in up + dn:
+    odd = [(1, 634, "3.3 V", t("distance sensor VIN", "sensor de distancia VIN")), (3, 614, "SDA (GPIO 2)", t("distance sensor SDA", "sensor de distancia SDA")),
+          (5, 594, "SCL (GPIO 3)", t("distance sensor SCL", "sensor de distancia SCL")), (9, 574, "GND", t("distance sensor GND", "sensor de distancia GND")),
+          (17, 554, "3.3 V", t("displays, VCC and LED", "pantallas, VCC y LED")), (19, 534, "MOSI (GPIO 10)", t("displays SDA", "pantallas SDA")),
+          (23, 514, "SCLK (GPIO 11)", t("displays SCK", "pantallas SCK")), (29, 494, "RX (GPIO 5)", t("Pico GP0 (pin 1)", "Pico GP0 (pin 1)"))]
+    even = [(2, 84, "5 V", t("regulator OUT+, pair 2", "regulador OUT+, par 2")), (4, 104, "5 V", t("Pico VSYS (pin 39)", "Pico VSYS (pin 39)")),
+          (6, 124, "GND", t("regulator OUT−, pair 2", "regulador OUT−, par 2")), (14, 144, "GND", t("Pico GND (pin 38)", "Pico GND (pin 38)")),
+          (18, 164, "GPIO 24", t("displays RESET", "pantallas RESET")), (20, 184, "GND", t("displays GND", "pantallas GND")),
+          (22, 204, "GPIO 25", t("displays A0/DC", "pantallas A0/DC")), (24, 224, "CE0 (GPIO 8)", t("left eye CS", "ojo izquierdo CS")),
+          (26, 244, "CE1 (GPIO 7)", t("right eye CS", "ojo derecho CS"))]
+    for n, y, a, b in odd + even:
         cx, c = x(n), used[n]
-        s.insert(3, wire(c, (cx, yo - 16 if n % 2 else ye + 16), (cx, y), (cx - 14, y), w=2.5))
-        s.append(text(cx - 20, y + 4, f'<tspan font-weight="700" fill="{c}">{n} · {a}</tspan> → {b}', 12.5, anchor="end"))
+        s.insert(3, wire(c, (cx, yo + 16 if n % 2 else ye - 16), (cx, y), (cx + 14, y), w=2.5))
+        s.append(text(cx + 20, y + 4, f'<tspan font-weight="700" fill="{c}">{n} · {a}</tspan> → {b}', 12.5))
     s.append(note(40, 668, 330, 122, t("Find hole 1 with the meter, not by eye", "Ubica el agujero 1 con el multímetro, no a ojo"), [
         t("On continuity, hole 6 beeps with the outside of the DC jack. So do 9, 14, 20, 25, 30, 34 and 39.",
           "En continuidad, el agujero 6 pita con la parte de afuera del enchufe redondo. También 9, 14, 20, 25, 30, 34 y 39."),
@@ -340,8 +340,8 @@ def order():
           "<b>Alimentación:</b> portapilas, BMS, interruptor, regulador (hoja 1). Pon las pilas y haz las <b>pruebas B y C</b> sin nada en la salida del regulador."),
         t("<b>Everything on the table.</b> Switch off, join both 5 V pairs, repeat check A, then <b>check D</b>. Try displays, sound, servo and motors one by one.",
           "<b>Todo sobre la mesa.</b> Apaga, une los dos pares de 5 V, repite la prueba A y haz la <b>prueba D</b>. Prueba pantallas, sonido, servo y motores de a uno."),
-        t("<b>Only then into the robot.</b> 16 wires go up through the 12 mm hole: 4 of 5 V and GND, 4 of motors, 4 of edge sensors, 4 of the distance sensor. Join them to the Crickit's wires in the open head, staggered and under heat-shrink.",
-          "<b>Solo entonces, al robot.</b> Por el hueco de 12 mm suben 16 cables: 4 de 5 V y GND, 4 de motores, 4 de los sensores de borde y 4 del de distancia. Únelos a los del Crickit con la cabeza abierta, con las uniones escalonadas y termoencogible.")]
+        t("<b>Only then into the head:</b> the bare Raspberry on its four posts with M2.5 x 6, chips towards the face; its ribbon through the Crickit's slot; then the Crickit pressed on. 16 wires go up through the 12 mm hole: 4 of 5 V and GND, 4 of motors, 4 of edge sensors, 4 of the distance sensor. Join them to the Crickit's wires in the open head, staggered and under heat-shrink.",
+          "<b>Solo entonces, a la cabeza:</b> la Raspberry sola en sus cuatro postes con M2.5 x 6, con los chips hacia la cara; la cinta por la ranura del Crickit; y después el Crickit a presión. Por el hueco de 12 mm suben 16 cables: 4 de 5 V y GND, 4 de motores, 4 de los sensores de borde y 4 del de distancia. Únelos a los del Crickit con la cabeza abierta, con las uniones escalonadas y termoencogible.")]
     checks = [
         ("A", t("No shorts, all off", "Sin cortos, todo apagado"), t("Continuity: hole 2 with 6, 1 with 6, and 2 with 1", "Continuidad: agujero 2 con 6, 1 con 6 y 2 con 1"), t("no steady beep", "no pita de forma continua")),
         ("B", t("After the BMS", "Después del BMS"), t("Voltage between P+ and P−", "Voltaje entre P+ y P−"), t("7 to 8.4 V", "7 a 8,4 V")),

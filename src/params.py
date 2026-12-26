@@ -161,9 +161,9 @@ PIVOT_BOSS_D = 12.0
 PI_L, PI_W, PI_T = 85.0, 56.0, 1.5
 PI_HOLES = [(3.5, 3.5), (61.5, 3.5), (3.5, 52.5), (61.5, 52.5)]
 PI_Y0 = -1.5                      # the stack sits off centre so both neck arms clear it by 2 mm
-PI_BOARD_X = 9.0                  # the Pi stands across the head (85 mm along Y, 56 along Z); board plane
+PI_BOARD_X = 9.0                  # front of the room for the Pi and Crickit, less 4 (85 mm along Y, 56 along Z)
 PI_Z0 = 90.0                      # bottom edge of the board
-STACK_BACK = 26.0                 # Crickit and its parts reach this far behind the board
+STACK_BACK = 26.0                 # from there back to the posts, where the Pi's underside sits
 
 # Eyes: GC9A01 1.28" round displays on a red 50 x 36 board with a microSD socket (Didacticas Electronicas
 # TFT-CIRC-1.28-GC9A01-SD). The board's size is the shop's; the rest is measured on photos of the real ones, corrected
