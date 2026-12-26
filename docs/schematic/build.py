@@ -4,7 +4,7 @@ import pathlib, subprocess, sys, tempfile
 
 LANG = sys.argv[1] if len(sys.argv) > 1 else "en"
 OUT = pathlib.Path(sys.argv[2] if len(sys.argv) > 2 else pathlib.Path(__file__).parent).resolve()
-W, H = 1120, 792
+W, H = 1120, 836
 V5, BAT, V3, GND = "#d62828", "#8b1e5b", "#e8870a", "#222222"
 DAT, CLK, CS, DC, RST, SDA, SCL, TX, MOT, SPK, SIG = ("#1769c2", "#0a8f8f", "#6a3fc0", "#2b8a3e", "#a0522d", "#1769c2", "#0a8f8f",
                                                     "#2b8a3e", "#6a3fc0", "#a0522d", "#1769c2")
@@ -96,8 +96,8 @@ def power():
     s += [tag(845, 412, t("PAIR 1: motors, servo, sound", "PAR 1: motores, servo, sonido"), V5), tag(845, 522, t("PAIR 2: Raspberry and Pico", "PAR 2: Raspberry y Pico"), V5)]
     s.append(part(330, 352, 290, 100, t("Crickit, under the DC jack", "Crickit, debajo del enchufe redondo")))
     s += [pin(620, 392, t("+ (centre of the jack)", "+ (centro del enchufe)"), "r", V5), pin(620, 432, t("GND (outside of the jack)", "GND (parte de afuera)"), "r")]
-    s.append(part(330, 462, 290, 100, t("Crickit, the 40 holes (sheet 2)", "Crickit, los 40 agujeros (hoja 2)")))
-    s += [pin(620, 502, t("hole 2 (5 V)", "agujero 2 (5 V)"), "r", V5), pin(620, 542, t("hole 6 (GND)", "agujero 6 (GND)"), "r")]
+    s.append(part(330, 462, 290, 100, t("Raspberry, from below (sheet 2)", "Raspberry, por debajo (hoja 2)")))
+    s += [pin(620, 502, t("pin 2 (5 V)", "pin 2 (5 V)"), "r", V5), pin(620, 542, t("pin 6 (GND)", "pin 6 (GND)"), "r")]
     s.append(note(40, 352, 270, 200, t("How the holder is wired", "Cómo se cablea el portapilas"), [
         t("Follow the + and − marks in your holder: the drawing shows the cells facing opposite ways.",
           "Sigue las marcas + y − de tu portapilas: el dibujo muestra las pilas en sentidos contrarios."),
@@ -121,15 +121,18 @@ def power():
     return s
 
 
-# ---------------------------------------------------------------- 2 the 40 holes
-def holes():
+# ---------------------------------------------------------------- 2 the Pi's pins, from below
+def pins():
     s = []
-    x = lambda n: 160 + ((n - 1) // 2) * 46
-    ye, yo = 372, 420                                        # even row (at the edge, up), odd row
-    s.append(rect(60, 262, 1000, 210, "#e9f3ea", "#2b8a3e", 10))
-    s.append(text(40, 68, t("Seen from the open face, with the robot upright: the holes are at the top", "Visto por la cara abierta, con el robot derecho: los agujeros quedan arriba"), 13.5, "#2b8a3e", weight=700))
-    s.append(rect(1024, 290, 34, 48, "#ccc") + text(1016, 312, t("USB and", "USB y red de"), 12, anchor="end") + text(1016, 328, t("network", "la Raspberry"), 12, anchor="end"))
-    s.append(rect(62, 290, 34, 48, "#444") + text(66, 356, t("DC jack", "enchufe"), 12) + text(66, 372, t("this end", "redondo"), 12))
+    x = lambda n: 959 - ((n - 1) // 2) * 42                  # seen from below: pins 1 and 2 at the right
+    ye, yo = 370, 412                                        # even row (at the board's edge, up), odd row
+    s.append('<path d="M24 474 V322 Q24 312 34 312 H1086 Q1096 312 1096 322 V474" fill="#e3f0e6" stroke="#2b8a3e" stroke-width="1.5"/>')
+    s.append(text(40, 88, t("The Raspberry ALONE, turned over: you see the side without the ports, the pins' solder joints along the top edge",
+                            "La Raspberry SOLA, volteada: ves el lado sin puertos, con las soldaduras de los pines en el borde de arriba"), 13.5, "#2b8a3e", weight=700))
+    for cx in (81, 1039):
+        s.append(f'<circle cx="{cx}" cy="{ye}" r="50" fill="#fff" stroke="#c33" stroke-width="2" stroke-dasharray="5 4"/><circle cx="{cx}" cy="{ye}" r="20" fill="#d9d9d9" stroke="#777"/>')
+        s.append(text(cx, ye + 36, t("post", "poste"), 12, "#c33", "middle", 700))
+    s.append(text(40, 460, t("← USB and network end", "← lado de los USB y la red"), 13, weight=700) + text(1080, 460, "microSD →", 13, anchor="end", weight=700))
     used = {1: V3, 3: SDA, 5: SCL, 9: GND, 17: V3, 19: DAT, 23: CLK, 29: TX, 2: V5, 4: V5, 6: GND, 14: GND, 18: RST, 20: GND, 22: DC, 24: CS, 26: CS}
     taken = {8, 10, 12, 35, 36, 40, 7}
     for n in range(1, 41):
@@ -140,36 +143,38 @@ def holes():
         if n in taken:
             s.append(f'<path d="M{cx - 11} {cy - 11} L{cx + 11} {cy + 11}" stroke="#c33" stroke-width="2"/>')
     odd = [(1, 634, "3.3 V", t("distance sensor VIN", "sensor de distancia VIN")), (3, 614, "SDA (GPIO 2)", t("distance sensor SDA", "sensor de distancia SDA")),
-          (5, 594, "SCL (GPIO 3)", t("distance sensor SCL", "sensor de distancia SCL")), (9, 574, "GND", t("distance sensor GND", "sensor de distancia GND")),
-          (17, 554, "3.3 V", t("displays, VCC and LED", "pantallas, VCC y LED")), (19, 534, "MOSI (GPIO 10)", t("displays SDA", "pantallas SDA")),
-          (23, 514, "SCLK (GPIO 11)", t("displays SCK", "pantallas SCK")), (29, 494, "RX (GPIO 5)", t("Pico GP0 (pin 1)", "Pico GP0 (pin 1)"))]
-    even = [(2, 84, "5 V", t("regulator OUT+, pair 2", "regulador OUT+, par 2")), (4, 104, "5 V", t("Pico VSYS (pin 39)", "Pico VSYS (pin 39)")),
-          (6, 124, "GND", t("regulator OUT−, pair 2", "regulador OUT−, par 2")), (14, 144, "GND", t("Pico GND (pin 38)", "Pico GND (pin 38)")),
-          (18, 164, "GPIO 24", t("displays RESET", "pantallas RESET")), (20, 184, "GND", t("displays GND", "pantallas GND")),
-          (22, 204, "GPIO 25", t("displays A0/DC", "pantallas A0/DC")), (24, 224, "CE0 (GPIO 8)", t("left eye CS", "ojo izquierdo CS")),
-          (26, 244, "CE1 (GPIO 7)", t("right eye CS", "ojo derecho CS"))]
+           (5, 594, "SCL (GPIO 3)", t("distance sensor SCL", "sensor de distancia SCL")), (9, 574, "GND", t("distance sensor GND", "sensor de distancia GND")),
+           (17, 554, "3.3 V", t("displays, VCC and LED", "pantallas, VCC y LED")), (19, 534, "MOSI (GPIO 10)", t("displays SDA", "pantallas SDA")),
+           (23, 514, "SCLK (GPIO 11)", t("displays SCK", "pantallas SCK")), (29, 494, "RX (GPIO 5)", "Pico GP0 (pin 1)")]
+    even = [(2, 116, "5 V", t("regulator OUT+, pair 2", "regulador OUT+, par 2")), (4, 137, "5 V", "Pico VSYS (pin 39)"),
+            (6, 158, "GND", t("regulator OUT−, pair 2", "regulador OUT−, par 2")), (14, 179, "GND", "Pico GND (pin 38)"),
+            (18, 200, "GPIO 24", t("displays RESET", "pantallas RESET")), (20, 221, "GND", t("displays GND", "pantallas GND")),
+            (22, 242, "GPIO 25", t("displays A0/DC", "pantallas A0/DC")), (24, 263, "CE0 (GPIO 8)", t("left eye CS", "ojo izquierdo CS")),
+            (26, 284, "CE1 (GPIO 7)", t("right eye CS", "ojo derecho CS"))]
     for n, y, a, b in odd + even:
         cx, c = x(n), used[n]
-        s.insert(3, wire(c, (cx, yo + 16 if n % 2 else ye - 16), (cx, y), (cx + 14, y), w=2.5))
-        s.append(text(cx + 20, y + 4, f'<tspan font-weight="700" fill="{c}">{n} · {a}</tspan> → {b}', 12.5))
-    s.append(note(40, 668, 330, 122, t("Find hole 1 with the meter, not by eye", "Ubica el agujero 1 con el multímetro, no a ojo"), [
-        t("On continuity, hole 6 beeps with the outside of the DC jack. So do 9, 14, 20, 25, 30, 34 and 39.",
-          "En continuidad, el agujero 6 pita con la parte de afuera del enchufe redondo. También 9, 14, 20, 25, 30, 34 y 39."),
-        t("Holes 2 and 4 beep with each other, and so do 1 and 17.", "El 2 y el 4 pitan entre sí, y también el 1 y el 17.")], V5, 12))
-    s.append(note(385, 668, 340, 122, t("Do not solder to the crossed holes", "No sueldes en los agujeros tachados"), [
-        t("8, 10, 12, 35, 36 and 40 are used by the Crickit (serial and sound).", "8, 10, 12, 35, 36 y 40 los usa el Crickit (serie y sonido)."),
-        t("7 is switched on together with the Pico's line: leave it empty.", "El 7 se activa junto con la línea del Pico: déjalo vacío."),
+        s.insert(1, wire(c, (cx, yo + 16 if n % 2 else ye - 16), (cx, y), (cx - 14, y), w=2.5))
+        s.append(text(cx - 20, y + 4, f'<tspan font-weight="700" fill="{c}">{n} · {a}</tspan> → {b}', 12.5, anchor="end"))
+    s.append(note(40, 654, 345, 140, t("Find each pin with the meter", "Ubica cada pin con el multímetro"), [
+        t("Nothing powered, Crickit off. On continuity, touch the pin's tip on the chip side and its joint below: the right one beeps.",
+          "Todo apagado y sin el Crickit. En continuidad, toca la punta del pin por el lado del chip y su soldadura por debajo: pita la correcta."),
+        t("2 beeps with 4; 1 with 17; 6 with 9, 14, 20, 25, 30, 34 and 39.", "El 2 pita con el 4; el 1 con el 17; el 6 con 9, 14, 20, 25, 30, 34 y 39.")], V5, 12))
+    s.append(note(395, 654, 345, 140, t("How to solder and route", "Cómo soldar y por dónde van"), [
+        t("Wires lie flat, 25 cm long, and leave by the lower edge, beside the servo. Keep them off the four posts and the microSD.",
+          "Cables acostados, de 25 cm, que salen por el borde de abajo, al lado del servo. Lejos de los cuatro postes y de la microSD."),
+        t("Tape over the joints. 30 AWG for signals, 22 AWG for 2 and 6.", "Cinta aislante sobre las soldaduras. 30 AWG para señales, 22 AWG para el 2 y el 6."),
+        t("<b>Nothing goes in the Crickit's 40 holes.</b>", "<b>En los 40 agujeros del Crickit no va nada.</b>")], DC, 12))
+    s.append(note(750, 654, 335, 140, t("Careful", "Cuidado"), [
+        t("Only 2 and 4 carry 5 V. A solder bridge to a neighbour kills the Raspberry.", "Solo el 2 y el 4 llevan 5 V. Un puente con un vecino daña la Raspberry."),
+        t("Leave the crossed ones: the Crickit uses 8, 10, 12, 35, 36 and 40, and 7 is part of the Pico's serial port.",
+          "No uses los tachados: 8, 10, 12, 35, 36 y 40 son del Crickit, y el 7 es parte del puerto serie de la Pico."),
         t("3 and 5 are shared with the Crickit; that is correct (I2C).", "El 3 y el 5 se comparten con el Crickit; es correcto (I2C).")], "#c33", 12))
-    s.append(note(740, 668, 340, 122, t("Voltages", "Voltajes"), [
-        t("Only holes 2 and 4 carry 5 V. A slip from them to a neighbour kills the Raspberry.", "Solo el 2 y el 4 llevan 5 V. Un puente de soldadura con un vecino daña la Raspberry."),
-        t("Every signal here is 3.3 V.", "Todas las señales de aquí son de 3,3 V."),
-        t("30 AWG for signals; put heat-shrink or tape over the joints.", "Cable 30 AWG para señales; cubre las uniones con termoencogible o cinta.")], V3, 12))
     return s
 
 
 # ---------------------------------------------------------------- 3 displays and camera
 def displays():
-    s = [part(60, 90, 220, 400, t("Crickit holes", "Agujeros del Crickit"), t("see sheet 2", "ver hoja 2"), "#e9f3ea"),
+    s = [part(60, 90, 220, 400, t("Raspberry pins", "Pines de la Raspberry"), t("from below, sheet 2", "por debajo, hoja 2"), "#e9f3ea"),
          part(440, 90, 220, 400, t("LEFT eye", "Ojo IZQUIERDO"), t("Mochi's own left", "la izquierda de Mochi")),
          part(840, 90, 220, 400, t("RIGHT eye", "Ojo DERECHO"), t("Mochi's own right", "la derecha de Mochi"))]
     rows = [("VCC", "17 · 3.3 V", V3), ("GND", "20 · GND", GND), ("CS", "24 · GPIO 8", CS), ("RESET", "18 · GPIO 24", RST), ("A0/DC", "22 · GPIO 25", DC),
@@ -190,16 +195,16 @@ def displays():
     s.append(text(360, 140, "3.3 V", 12, V3, "middle", 700))
     s.append(text(750, 505, t("the right eye's CS has a wire of its own", "el CS del ojo derecho lleva su propio cable"), 12, CS, "middle", 700))
     s.append(note(40, 530, 340, 235, t("How to wire them", "Cómo cablearlas"), [
-        t("From each hole one wire goes to the left eye, and another carries on from the same pin to the right eye.",
-          "De cada agujero sale un cable al ojo izquierdo, y del mismo pin sigue otro al ojo derecho."),
+        t("From each pin one wire goes to the left eye, and another carries on from there to the right eye.",
+          "De cada pin de la Raspberry sale un cable al ojo izquierdo, y del ojo izquierdo sigue otro al ojo derecho."),
         t("Except CS: each eye has its own.", "Menos CS: cada ojo tiene el suyo."),
         t("LED is joined to VCC on the board itself.", "LED se une con VCC en la misma placa."),
         t("TF-CS, TF-MOSI, TF-MISO, TF-SCK and TF-CD stay empty: they are for the memory card.", "TF-CS, TF-MOSI, TF-MISO, TF-SCK y TF-CD quedan vacíos: son de la tarjeta de memoria."),
         t("Pins cut to 4.5 mm: they face up in the head.", "Pines cortados a 4,5 mm: en la cabeza quedan hacia arriba.")], CS))
     s.append(note(395, 530, 330, 235, t("Camera: no soldering", "Cámara: no se suelda"), [
         t("Its ribbon goes to the Raspberry's connector marked CAMERA, not DISPLAY.", "Su cinta va al conector CAMERA de la Raspberry, no a DISPLAY."),
-        t("At the Raspberry, the bare contacts face the HDMI ports and the blue side the USB ports.", "En la Raspberry, los contactos miran hacia los HDMI y el lado azul hacia los USB."),
-        t("At the camera, the contacts face the board and the blue side away from it.", "En la cámara, los contactos miran hacia la placa y el lado azul hacia afuera."),
+        t("Its metal contacts face <b>away from the flap</b> of the connector, the plastic piece you lift.", "Sus contactos de metal miran <b>al lado contrario de la pestaña</b> del conector, la pieza de plástico que se levanta."),
+        t("If the camera came with its ribbon on, leave that end as it is.", "Si la cámara vino con la cinta puesta, no toques ese extremo."),
         t("Power off while you plug it.", "Conéctala con todo apagado.")], DC))
     s.append(f'<foreignObject x="740" y="530" width="340" height="235"><div xmlns="http://www.w3.org/1999/xhtml" class="note" style="border-color:#444;font-size:12.5px">'
              f'<b>{t("Lines for /boot/firmware/config.txt", "Líneas para /boot/firmware/config.txt")}</b><pre>dtparam=spi=on\ndtparam=i2c_arm=on\ncamera_auto_detect=1\ndtoverlay=uart3\ndtoverlay=max98357a,sdmode-pin=16</pre>'
@@ -225,7 +230,7 @@ def pico():
         s.append(dot(x, y, c, 7 if n in use else 5))
         inside = f"{n} · {use[n][0]}" if n in use else str(n)
         s.append(text(x + (13 if n <= 20 else -13), y + 4, inside, 12.5 if n in use else 10, c if n in use else "#999", "start" if n <= 20 else "end", 700 if n in use else 400))
-    s.append(part(40, 88, 250, 202, t("Crickit holes (sheet 2)", "Agujeros del Crickit (hoja 2)"), fill="#e9f3ea"))
+    s.append(part(40, 88, 250, 202, t("Raspberry pins (sheet 2)", "Pines de la Raspberry (hoja 2)"), fill="#e9f3ea"))
     s += [pin(290, pos[1][1], t("29 · GPIO 5 (RX)", "29 · GPIO 5 (RX)"), "r", TX)]
     s.append(wire(TX, (290, pos[1][1]), pos[1]) + dot(*pos[1], TX, 7) + dot(290, pos[1][1], TX))
     s.append(text(396, pos[1][1] - 10, t("sound", "sonido"), 12, TX, "middle", 700))
@@ -250,7 +255,7 @@ def pico():
         t("Load MicroPython and firmware/mic_pico/main.py through its USB.", "Cárgale MicroPython y firmware/mic_pico/main.py por su USB."),
         t("<b>USB or Mochi's 5 V, never both.</b> Unsolder nothing: just switch Mochi off.", "<b>USB o los 5 V de Mochi, nunca los dos.</b> Basta con tener Mochi apagado."),
         t("The microphone runs on the Pico's 3.3 V, so its signal cannot pass 3.3 V.", "El micrófono usa los 3,3 V de la Pico, así que su señal no pasa de 3,3 V.")], TX))
-    s.append(note(40, 590, 350, 170, t("Why hole 29", "Por qué el agujero 29"), [
+    s.append(note(40, 590, 350, 170, t("Why pin 29", "Por qué el pin 29"), [
         t("It is the input of the Raspberry's third serial port. The usual one (8 and 10) belongs to the Crickit.",
           "Es la entrada del tercer puerto serie de la Raspberry. El habitual (8 y 10) lo ocupa el Crickit."),
         t("The Pico only talks, so one data wire is enough.", "La Pico solo envía, así que basta un cable de datos.")], DC))
@@ -284,7 +289,7 @@ def terminals():
     s.append(rect(296, 584, 204, 44, "#e9f3ea", "#2b8a3e"))
     for i, (h, c) in enumerate((("1", V3), ("9", GND), ("3", SDA), ("5", SCL))):
         s.append(dot(455 - i * 45, 584, c) + text(455 - i * 45, 604, h, 13, c, "middle", 700))
-    s.append(text(398, 621, t("Crickit holes (sheet 2)", "agujeros del Crickit (hoja 2)"), 11, "#2b8a3e", "middle", 700))
+    s.append(text(398, 621, t("Raspberry pins (sheet 2)", "pines de la Raspberry (hoja 2)"), 11, "#2b8a3e", "middle", 700))
     s[0] = rect(330, 84, 170, 390, "#e9f3ea", "#2b8a3e", 8)
     # TCRT circuit, twice
     s.append(text(810, 76, t("Edge sensors: build this circuit twice (bare TCRT5000)", "Sensores de borde: arma este circuito dos veces (TCRT5000 suelto)"), 14, anchor="middle", weight=700))
@@ -331,22 +336,22 @@ def order():
     steps = [
         t("<b>Prepare.</b> Write the microSD with Wi-Fi and SSH on, and load the Pico's program by USB. Cells out of the robot.",
           "<b>Prepara.</b> Graba la microSD con Wi-Fi y SSH activados, y carga el programa de la Pico por USB. Las pilas, fuera del robot."),
-        t("<b>Crickit, off the Raspberry.</b> Solder pair 1 under the DC jack, then the wires of the 40 holes (sheet 2). Leave about 15 cm on each and label them.",
-          "<b>Crickit, separado de la Raspberry.</b> Suelda el par 1 debajo del enchufe redondo y luego los cables de los 40 agujeros (hoja 2). Deja unos 15 cm en cada uno y ponles etiqueta."),
-        t("<b>Check A</b>, then the displays (sheet 3).", "<b>Prueba A</b> y después las pantallas (hoja 3)."),
-        t("<b>Microphone to Pico</b>, then Pico to the Crickit's wires (sheet 4).", "<b>Micrófono a la Pico</b> y después la Pico a los cables del Crickit (hoja 4)."),
+        t("<b>Boards apart.</b> Crickit: pair 1 to the solder tails of the DC jack, below the board. Raspberry, card out: the 17 wires of sheet 2, from below. Label them.",
+          "<b>Placas separadas.</b> Crickit: el par 1 a las patas del enchufe redondo, por debajo de la placa. Raspberry, sin la microSD: los 17 cables de la hoja 2, por debajo. Ponles etiqueta."),
+        t("<b>Check A.</b> Then the displays (sheet 3).", "<b>Prueba A.</b> Después, las pantallas (hoja 3)."),
+        t("<b>Microphone to Pico</b>, then Pico to the Raspberry's wires (sheet 4).", "<b>Micrófono a la Pico</b> y después la Pico a los cables de la Raspberry (hoja 4)."),
         t("<b>In the base:</b> motor wires, edge sensors with their resistors, distance sensor.", "<b>En la base:</b> cables de los motores, sensores de borde con sus resistencias y sensor de distancia."),
-        t("<b>Power:</b> holder, BMS, switch, regulator (sheet 1). Put the cells in and do <b>checks B and C</b> with nothing on the regulator's output.",
-          "<b>Alimentación:</b> portapilas, BMS, interruptor, regulador (hoja 1). Pon las pilas y haz las <b>pruebas B y C</b> sin nada en la salida del regulador."),
-        t("<b>Everything on the table.</b> Switch off, join both 5 V pairs, repeat check A, then <b>check D</b>. Try displays, sound, servo and motors one by one.",
-          "<b>Todo sobre la mesa.</b> Apaga, une los dos pares de 5 V, repite la prueba A y haz la <b>prueba D</b>. Prueba pantallas, sonido, servo y motores de a uno."),
-        t("<b>Only then into the head:</b> the bare Raspberry on its four posts with M2.5 x 6, chips towards the face; its ribbon through the Crickit's slot; then the Crickit pressed on. 16 wires go up through the 12 mm hole: 4 of 5 V and GND, 4 of motors, 4 of edge sensors, 4 of the distance sensor. Join them to the Crickit's wires in the open head, staggered and under heat-shrink.",
-          "<b>Solo entonces, a la cabeza:</b> la Raspberry sola en sus cuatro postes con M2.5 x 6, con los chips hacia la cara; la cinta por la ranura del Crickit; y después el Crickit a presión. Por el hueco de 12 mm suben 16 cables: 4 de 5 V y GND, 4 de motores, 4 de los sensores de borde y 4 del de distancia. Únelos a los del Crickit con la cabeza abierta, con las uniones escalonadas y termoencogible.")]
+        t("<b>Power:</b> holder, BMS, switch, regulator (sheet 1). Put the cells in and do <b>checks B and C</b> with nothing on the regulator's output. <b>No BMS yet: skip this step.</b>",
+          "<b>Alimentación:</b> portapilas, BMS, interruptor, regulador (hoja 1). Pon las pilas y haz las <b>pruebas B y C</b> sin nada en la salida del regulador. <b>Sin BMS todavía: sáltate este paso.</b>"),
+        t("<b>Everything on the table.</b> Switch off, join both 5 V pairs, repeat check A, then <b>check D</b>. Try displays, sound, servo and motors one by one. <b>No BMS yet:</b> a 5 V adapter in the Crickit's jack and the Raspberry on its USB-C, with pairs 1 and 2 loose, their ends insulated.",
+          "<b>Todo sobre la mesa.</b> Apaga, une los dos pares de 5 V, repite la prueba A y haz la <b>prueba D</b>. Prueba pantallas, sonido, servo y motores de a uno. <b>Sin BMS todavía:</b> adaptador de 5 V en el enchufe redondo del Crickit y la Raspberry por su USB-C, con los pares 1 y 2 sueltos y sus puntas aisladas."),
+        t("<b>Only then into the head:</b> the Raspberry on its four posts with M2.5 x 6, chips towards the face, its wires coming out below; the ribbon through the Crickit's slot; then the Crickit pressed on. 16 wires go up through the 12 mm hole: 4 of 5 V and GND, 4 of motors, 4 of edge sensors, 4 of the distance sensor. Join them in the open head, staggered and under heat-shrink.",
+          "<b>Solo entonces, a la cabeza:</b> la Raspberry en sus cuatro postes con M2.5 x 6, con los chips hacia la cara y sus cables saliendo por abajo; la cinta por la ranura del Crickit; y después el Crickit a presión. Por el hueco de 12 mm suben 16 cables: 4 de 5 V y GND, 4 de motores, 4 de los sensores de borde y 4 del de distancia. Únelos con la cabeza abierta, con las uniones escalonadas y termoencogible.")]
     checks = [
-        ("A", t("No shorts, all off", "Sin cortos, todo apagado"), t("Continuity: hole 2 with 6, 1 with 6, and 2 with 1", "Continuidad: agujero 2 con 6, 1 con 6 y 2 con 1"), t("no steady beep", "no pita de forma continua")),
+        ("A", t("No shorts, all off", "Sin cortos, todo apagado"), t("Continuity: Raspberry pin 2 with 6, 1 with 6, and 2 with 1", "Continuidad en la Raspberry: pin 2 con 6, 1 con 6 y 2 con 1"), t("no steady beep", "no pita de forma continua")),
         ("B", t("After the BMS", "Después del BMS"), t("Voltage between P+ and P−", "Voltaje entre P+ y P−"), t("7 to 8.4 V", "7 a 8,4 V")),
         ("C", t("Regulator, nothing connected", "Regulador, sin nada conectado"), t("Voltage between OUT+ and OUT−", "Voltaje entre OUT+ y OUT−"), t("4.9 to 5.2 V", "4,9 a 5,2 V")),
-        ("D", t("All connected, switched on", "Todo conectado y encendido"), t("Hole 2 with 6, then 1 with 6", "Agujero 2 con 6 y luego 1 con 6"), t("about 5 V, then 3.3 V", "unos 5 V y luego 3,3 V"))]
+        ("D", t("All connected, switched on", "Todo conectado y encendido"), t("Pin 2 with 6, then 1 with 6", "Pin 2 con 6 y luego 1 con 6"), t("about 5 V, then 3.3 V", "unos 5 V y luego 3,3 V"))]
     labels = [
         ("BMS", t("2S, 5 A or more; B+, BM or MB, B−, P+, P−", "2S, 5 A o más; B+, BM o MB, B−, P+, P−")),
         ("Mini560", t("which end says IN and which OUT; 5 V version", "qué lado dice IN y cuál OUT; versión de 5 V")),
@@ -365,15 +370,31 @@ def order():
 
 
 SHEETS = [(power, t("Power: from the cells to 5 V", "Alimentación: de las pilas a los 5 V")),
-          (holes, t("The Crickit's 40 holes", "Los 40 agujeros del Crickit")),
+          (pins, t("The Raspberry's pins, soldered from below", "Los pines de la Raspberry, soldados por debajo")),
           (displays, t("Displays and camera", "Pantallas y cámara")),
           (pico, t("Pico and microphone", "Pico y micrófono")),
           (terminals, t("Motors, servo, speaker and sensors", "Motores, servo, parlante y sensores")),
           (order, t("Soldering order and checks", "Orden de soldadura y pruebas"))]
+CONFIRM = t("No maker's document, confirm on the board", "Sin documento del fabricante, confirma en tu placa")
+RPI = "raspberrypi.com/documentation (GPIO)"
+SCHEM = t("Adafruit's schematic and guide of the Crickit HAT (learn.adafruit.com)", "esquema y guía de Adafruit del Crickit HAT (learn.adafruit.com)")
+SOURCES = [
+    (f"{SCHEM}; {RPI}", t("the BMS and the Mini560 (names and limits come from sellers' sheets), the switch and the battery holder.",
+                          "el BMS y el Mini560 (nombres y límites salen de fichas de vendedores), el interruptor y el portapilas.")),
+    (f"{RPI}; {t('Raspberry Pi 4 datasheet (serial port 3)', 'ficha de la Raspberry Pi 4 (puerto serie 3)')}; {SCHEM}",
+     t("nothing here. The room behind the board comes from Mochi's CAD model, not tried yet.", "nada aquí. El espacio detrás de la placa sale del modelo de Mochi; falta probarlo.")),
+    (f"{RPI}; raspberrypi.com {t('camera guide', 'guía de la cámara')}; {t('firmware overlays README', 'README de overlays del firmware')}; {t('GC9A01A datasheet (3.3 V)', 'ficha del GC9A01A (3,3 V)')}",
+     t("the display boards. Follow the names printed beside their pins.", "las placas de las pantallas. Guíate por los nombres impresos junto a sus pines.")),
+    (t("Raspberry Pi Pico pinout and datasheet; MAX9814 datasheet (Analog Devices); ", "plano de pines y ficha de la Raspberry Pi Pico; ficha del MAX9814 (Analog Devices); ") + RPI,
+     t("your microphone board: VDD, GND and OUT.", "tu placa del micrófono: VDD, GND y OUT.")),
+    (f"{SCHEM}; {t('TCRT5000 datasheet (Vishay); VL53L0X datasheet (ST)', 'ficha del TCRT5000 (Vishay); ficha del VL53L0X (ST)')}; {RPI}",
+     t("the servo's colours, the distance sensor's board and any TCRT5000 module.", "los colores del servo, la placa del sensor de distancia y los módulos TCRT5000.")),
+    (t("the ones on sheets 1 to 5", "las de las hojas 1 a 5"), t("the list at the right. Nothing has been tried on the robot yet.", "la lista de la derecha. Nada se ha probado todavía en el robot."))]
 CSS = """@page{size:297mm 210mm;margin:0}*{box-sizing:border-box}body{margin:0;font-family:Inter,'DejaVu Sans',Arial,sans-serif}
 svg{display:block;width:297mm;height:210mm;page-break-after:always;font-family:inherit}svg:last-child{page-break-after:auto}
 .note{border-left:4px solid;padding:2px 8px;line-height:1.32}.note ul{margin:3px 0 0;padding-left:15px}.note li{margin-bottom:3px}
 pre{font:600 13px 'JetBrains Mono','DejaVu Sans Mono',monospace;background:#f1f3f5;padding:8px;margin:6px 0}
+.src{font-size:11px;line-height:1.4;color:#444;border-top:1px solid #ccc;padding-top:3px}
 .col h2{font-size:17px;margin:4px 0 8px}.col li{margin-bottom:11px;padding-left:4px}.col{font-size:14px;line-height:1.38}.col ol{padding-left:22px;margin:0}
 table{border-collapse:collapse;width:100%;font-size:13px}td{border-bottom:1px solid #ccc;padding:7px 6px;vertical-align:top}.k{font-weight:800;color:#d62828;font-size:16px}"""
 
@@ -382,7 +403,9 @@ def main():
     pages = ""
     for i, (f, title) in enumerate(SHEETS, 1):
         pages += (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}"><rect width="{W}" height="{H}" fill="#fff"/>' + text(40, 42, f"{i}. {title}", 22, weight=800)
-                  + text(W - 40, 42, f"Mochi · {t('wiring', 'conexiones')} · 2026-12-26 · {i}/{len(SHEETS)}", 12, "#777", "end") + "".join(f()) + "</svg>")
+                  + text(W - 40, 42, f"Mochi · {t('wiring', 'conexiones')} · 2026-12-26 · {i}/{len(SHEETS)}", 12, "#777", "end") + "".join(f())
+                  + f'<foreignObject x="40" y="796" width="1040" height="38"><div xmlns="http://www.w3.org/1999/xhtml" class="src"><b>{t("Sources", "Fuentes")}:</b> {SOURCES[i - 1][0]}.<br/>'
+                  + f'<b style="color:#c33">{CONFIRM}:</b> {SOURCES[i - 1][1]}</div></foreignObject></svg>')
     OUT.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as d:
         page, js = pathlib.Path(d, "p.html"), pathlib.Path(d, "p.js")

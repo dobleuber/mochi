@@ -1,27 +1,36 @@
 # Wiring
 
-**Drawn, sheet by sheet: [schematic/mochi_wiring.pdf](schematic/mochi_wiring.pdf)** (power, the Crickit's 40 holes, displays and camera, Pico
+**Drawn, sheet by sheet: [schematic/mochi_wiring.pdf](schematic/mochi_wiring.pdf)** (power, the Pi's pins from below, displays and camera, Pico
 and microphone, motors and sensors, soldering order and checks). `python3 docs/schematic/build.py` draws it; change it together with this file.
+Each sheet names the makers' documents it was checked against, and the parts that have none: for those, the label on the board wins.
 
-![The Crickit's 40 holes](schematic/mochi_wiring_2.png)
+![The Pi's pins, from below](schematic/mochi_wiring_2.png)
 
 For the components bought on 2026-12-22. Pin numbers are BCM GPIO numbers; "Pi" is the Raspberry Pi 4.
 
-The Crickit HAT covers the Pi's header but repeats its 40 pins as empty plated holes along its own edge: solder the wires to the Pi's pins
-(displays, Pico, distance sensor, 5 V) there. Check with a meter before powering up.
+The Crickit HAT covers the Pi's header, and **the 40 holes along its edge are where the Pi's pins plug in, not spare ones: never solder
+there**, it would join the two boards for good. (Until 2026-12-26 this page said the opposite.) The wires to the Pi's pins (displays, Pico,
+distance sensor, 5 V) go to the pins' solder joints on the **underside of the Pi**, with the Crickit off and before the Pi goes in the head.
+Seen from below with those joints at the top edge, the USB ports are at the left and pins 1 and 2 at the right, 2 at the board's edge.
+Find each pin by continuity, from its tip on the chip side to its joint.
+
+In the model there are 11 to 18 mm between those joints and the shell. The wires lie flat behind the Pi and come out to the front under its
+lower edge, beside the servo (8 mm or more free there): leave 25 cm, tape over the joints, and keep clear of the four posts and the microSD.
+Not tried on the robot yet.
 
 ## How the Pi and the Crickit sit in the head
 
-**The Crickit faces the open face, its 40 holes at the top, the USB ports at the robot's left.** The Pi's underside goes on the four posts of
+**The Crickit faces the open face, the row of 40 pins at the top, the USB ports at the robot's left.** The Pi's underside goes on the four posts of
 `head_back`. Earlier versions of this page had the boards the other way round, facing the back: that way no terminal can be reached, and the
 Crickit's jack meets a neck arm when the head tilts. The owner put them the right way round, and the posts fit both.
 
 `python3 src/check_pi_fit.py` compares the two boards, connector by connector, with everything else in the head over the whole tilt (Crickit
-placed from a photo, 11 mm between the boards assumed). Free space in front of each connector, face closed:
+placed from a photo, 11 mm between the boards assumed: Adafruit's guide only calls the header "extra long"; at 17 mm the boards still clear
+everything but the audio jack below, with 6 mm less in front). Free space in front of each connector, face closed:
 
 | Connector | Used | Free |
 |-----------|------|------|
-| Crickit's servo, signal and motor terminals, 40 holes | yes | 12 mm or more towards the displays; motor wires turn within 3 mm of the Pi's USB and network shells |
+| Crickit's servo, signal and motor terminals | yes | 12 mm or more towards the displays; motor wires turn within 3 mm of the Pi's USB and network shells |
 | Crickit's speaker terminal | yes | open to the front for the screwdriver; its wires go in from below, with 2.6 mm to the servo: bend them first |
 | Camera ribbon | yes | straight out through the Crickit's slot, then folded towards the camera |
 | Crickit's DC jack | soldered | 7 mm: no plug fits. It clears the neck arm by 2.4 mm |
@@ -113,7 +122,7 @@ the blank strip of panel along its scored line first: the seat is for the 18 mm 
 anything else is connected.
 
 - **Two pairs of wires from OUT.** One to the solder tails of the DC jack, under the Crickit (centre positive), for the motors, servo and
-  amplifier. One to the 5 V (pin 2 or 4) and GND (pin 6) holes, for the Pi. The Crickit's schematic feeds the Pi from the jack through a
+  amplifier. One to pin 2 (5 V) and pin 6 (GND) on the underside of the Pi. The Crickit's schematic feeds the Pi from the jack through a
   1 A Schottky diode, too little for a Pi 4 and with a voltage drop. Leave the Crickit's switch on. Nothing protects the
   Pi's pins from reversed or high voltage: measure first, and never plug in the USB-C while the regulator is on.
 - Sellers rate it 5 A at most and 4 A continuous with a heat sink. Estimated load: about 2.5 A driving and talking, up to about 5 A

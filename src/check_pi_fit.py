@@ -1,11 +1,11 @@
 """Distances from the Pi 4 and the Crickit HAT, connector by connector, to everything else in the head (mm; negative: overlap).
 
-    python3 src/check_pi_fit.py
+    python3 src/check_pi_fit.py [mm between the boards, 11]
 
-The Pi's underside sits on the four posts of head_back, chips towards the face, USB at the robot's left; the Crickit plugs on in front, its 40
-holes at the top. Pi: from its mechanical drawing. Crickit: positions read off the owner's photo (2026-12-26), heights of standard
-connectors, 11 mm between the boards. The neck and the link are swept over the whole tilt range."""
-import pathlib, tempfile
+The Pi's underside sits on the four posts of head_back, chips towards the face, USB at the robot's left; the Crickit plugs on in front, the
+40-pin header at the top. Pi: from its mechanical drawing. Crickit: positions read off the owner's photo (2026-12-26), heights of standard
+connectors. The gap between the boards is assumed. The neck and the link are swept over the whole tilt range."""
+import pathlib, sys, tempfile
 
 import build123d as bd
 import numpy as np
@@ -16,7 +16,8 @@ import parts as P
 
 STL = pathlib.Path(__file__).resolve().parent.parent / "stl"
 PI_FACE = p.PI_BOARD_X - p.STACK_BACK + 1.5       # chip side of the Pi's board
-CRICKIT_FACE = PI_FACE + 12.5
+GAP = float(sys.argv[1]) if len(sys.argv) > 1 else 11.0     # between the boards: assumed, Adafruit gives no figure
+CRICKIT_FACE = PI_FACE + GAP + 1.5
 # name: from the end away from the USB ports, from the edge with the USB-C, height over the board's face
 PI = {"Pi board": (0, 85, 0, 56, -1.5, 0), "microSD card": (-2.5, 12, 21, 35, -3, -1.5), "USB and Ethernet": (66, 87.5, 2, 54, 0, 16),
       "USB-C": (6.7, 15.7, -1.3, 6, 0, 3.2), "HDMI": (22.5, 43.5, -1.2, 7, 0, 3.5), "audio jack": (50.5, 57.5, -2.5, 12, 0, 6),
