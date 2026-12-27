@@ -32,8 +32,8 @@ They all cut their own thread in the plastic: stop as soon as they are snug.
 2. Glue the eight 7.8 x 2.8 mm magnets into their pockets, four in the floor of `base_tub` and four in the bottom of `head_back`.
    Mark their poles first: all eight go in with the same face towards the outside of the robot. The skins' magnets then go the
    opposite way round.
-3. Test the electronics on the table before anything goes inside: 5 V from the regulator, both displays, the camera, and the
-   microphone with its Pico (`firmware/mic_pico`, steps in [`wiring.md`](wiring.md#microphone-max9814-and-a-raspberry-pi-pico)).
+3. Test the electronics on the table before anything goes inside: the camera and the
+   microphone, displays and distance sensor with the Pico, then the rest on the Crickit: [table test](wiring.md#table-test).
 4. Set the servo to the middle of its travel and work out which spline position its horn needs: at mid-travel the horn points almost
    straight down, 72 degrees below forward. It swings from 2 degrees below forward (head fully down) to 142 (head fully up); with the
    head level it is at 10. Fit the horn once the servo is in the head.
@@ -81,8 +81,8 @@ In `head_back`:
 3. The speaker in its cup, facing the grille, solder pads down, held with a bead of silicone.
 4. The servo in the bottom, shaft towards the robot's left, with two M2 x 8. Then its horn, at the angle from part 1.
 5. The microphone, capsule in the sleeve on the left side, with a drop of hot glue on the board.
-6. The Pi alone, card in, camera ribbon plugged and the wires already soldered to its underside ([wiring](wiring.md)) coming out under its
-   lower edge, on the four posts with M2.5 x 6: chips towards the open face, USB ports towards the robot's
+6. **On hold: how the Pico's USB cable and the 5 V reach the Pi and the Crickit in here is not settled ([wiring](wiring.md)).** The Pi alone, card in and camera
+   ribbon plugged, nothing soldered to it, on the four posts with M2.5 x 6: chips towards the open face, USB ports towards the robot's
    left. Then pass the ribbon through the Crickit's slot and press the Crickit onto the Pi's header, at the top. Nothing is soldered to its
    40 holes: the Pi's pins go in them. Its 5 V, motor and speaker wires have to be on already: see
    [how they sit](wiring.md#how-the-pi-and-the-crickit-sit-in-the-head).
@@ -102,7 +102,6 @@ In `head_back`:
 ## First power-up
 
 - Charge the battery first, and stop using it at 7 V: under that the regulator cannot hold 5 V.
-- Never have the Pico on USB and the Pi on at the same time.
 - Keep the speaker at 60 % volume or less.
 - Lift the wheels off the table the first time the motors run. Near a desk edge, drive at 0.10 m/s, never over 0.15 m/s.
 

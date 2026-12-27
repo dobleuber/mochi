@@ -1,26 +1,50 @@
 # Wiring
 
-> **On hold since 2026-12-26: do not solder from this page or its sheets.** Nothing will be soldered to the Raspberry Pi. The new plan, still to be
-> agreed: motors, servo, speaker and edge sensors on the Crickit; displays, microphone and distance sensor on the Pico, joined to the Pi
-> by one USB cable; the Pi fed through the Crickit.
+For the components bought on 2026-12-22. **Nothing is soldered to the Raspberry Pi, nor in the 40 holes of the Crickit where the Pi's pins plug in.**
+Everything goes to the Crickit's own terminals, to the Pi's ports or to the Pico:
 
-**Drawn, sheet by sheet: [schematic/mochi_wiring.pdf](schematic/mochi_wiring.pdf)** (power, the Pi's pins from below, displays and camera, Pico
-and microphone, motors and sensors, soldering order and checks). `python3 docs/schematic/build.py` draws it; change it together with this file.
-Each sheet names the makers' documents it was checked against, and the parts that have none: for those, the label on the board wins.
+| Part | Goes to |
+|------|---------|
+| Motors, servo, speaker | Crickit: MOTOR 1 and 2, SERVO 1, SPEAKER |
+| Edge sensors (TCRT5000, two) | Crickit: SIGNAL 1 and 2 |
+| 5 V | Crickit's DC jack |
+| Camera | the Pi's CAMERA connector |
+| Displays (two), microphone, distance sensor | Pico |
+| Pico | a USB port of the Pi |
 
-![The Pi's pins, from below](schematic/mochi_wiring_2.png)
+**This is wired and tried on the table first.** How it goes into the head is not settled: which Raspberry Pi (4 or Zero 2 W), the USB plug's room, and the
+way in for the 5 V.
 
-For the components bought on 2026-12-22. Pin numbers are BCM GPIO numbers; "Pi" is the Raspberry Pi 4.
+## Table test
 
-The Crickit HAT covers the Pi's header, and **the 40 holes along its edge are where the Pi's pins plug in, not spare ones: never solder
-there**, it would join the two boards for good. (Until 2026-12-26 this page said the opposite.) The wires to the Pi's pins (displays, Pico,
-distance sensor, 5 V) go to the pins' solder joints on the **underside of the Pi**, with the Crickit off and before the Pi goes in the head.
-Seen from below with those joints at the top edge, the USB ports are at the left and pins 1 and 2 at the right, 2 at the board's edge.
-Find each pin by continuity, from its tip on the chip side to its joint.
+**[schematic/mochi_table_test.pdf](schematic/mochi_table_test.pdf)**: the Pico, the Crickit, and the steps with what to expect. `python3 docs/schematic/build.py`
+draws it; change it together with this file. Each sheet names the makers' documents behind it and the parts that have none: for those, the label on
+the board wins.
 
-In the model there are 11 to 18 mm between those joints and the shell. The wires lie flat behind the Pi and come out to the front under its
-lower edge, beside the servo (8 mm or more free there): leave 25 cm, tape over the joints, and keep clear of the four posts and the microSD.
-Not tried on the robot yet.
+![The Pico's wiring](schematic/mochi_table_test_1.png)
+
+| Pico pin | To |
+|----------|----|
+| 36, 3V3(OUT) | displays VCC and LED, MAX9814 VDD, VL53L0X VIN |
+| 38, 8, GND | displays GND, VL53L0X GND |
+| 33, AGND | MAX9814 GND |
+| 31, GP26 | MAX9814 OUT |
+| 24, GP18 | SCK of both displays |
+| 25, GP19 | SDA of both displays |
+| 27, GP21 | A0/DC of both displays |
+| 29, GP22 | RESET of both displays |
+| 22, GP17 / 26, GP20 | CS of the left eye / of the right eye |
+| 6, GP4 / 7, GP5 | VL53L0X SDA / SCL |
+
+- 3V3(OUT) gives at most 300 mA (Pico datasheet). What the displays draw is not published and has not been measured.
+- Two supplies at once: a 5 V wall adapter of 2 A or more (5.5 x 2.1 mm plug, centre positive) in the Crickit's jack, and the Pi's own on its USB-C.
+  The Crickit's diode only lets current through towards the Pi. Unplug both to switch off.
+- With a Zero 2 W the wiring is the same, with an OTG adapter on its micro-USB port for the Pico.
+- MAX9814: leave GAIN and A/R unconnected (60 dB, the most sensitive). Displays: the SD pins stay unconnected.
+
+The programs are in `firmware/`: `head_pico/` goes on the Pico, `pico_link.py` is the Pi's end of the cable, `bench_test.py` tries one part at a time. The Pico's
+part ran on real MicroPython 1.26.1 in an RP2040 emulator, with models of the displays, the microphone and the distance sensor: 16 kHz sound with no
+frames lost while the eyes moved. It has not run on the real boards yet, and neither has the Crickit's part.
 
 ## How the Pi and the Crickit sit in the head
 
@@ -37,10 +61,10 @@ everything but the audio jack below, with 6 mm less in front). Free space in fro
 | Crickit's servo, signal and motor terminals | yes | 12 mm or more towards the displays; motor wires turn within 3 mm of the Pi's USB and network shells |
 | Crickit's speaker terminal | yes | open to the front for the screwdriver; its wires go in from below, with 2.6 mm to the servo: bend them first |
 | Camera ribbon | yes | straight out through the Crickit's slot, then folded towards the camera |
-| Crickit's DC jack | soldered | 7 mm: no plug fits. It clears the neck arm by 2.4 mm |
+| Crickit's DC jack | yes | 7 mm: no plug fits. It clears the neck arm by 2.4 mm |
 | USB-C, HDMI (bottom) | no | 6 mm, 1 to 13 mm |
 | Audio (bottom) | no | **the model has it 0.4 mm into the servo's case.** Try it with the servo in: if it touches, file 1 mm off the jack's plastic lip |
-| USB, Ethernet (robot's left) | no | 1 to 2 mm |
+| USB, Ethernet (robot's left) | one USB, for the Pico | 1 to 2 mm; about 9 mm at the middle pair, port next to the board: not settled |
 | microSD (robot's right) | yes | 4 mm: write the card first; to change it, unscrew the Pi |
 | Pico's carrier, above | | 0.5 mm from the Crickit's edge: insulating tape on that edge |
 
@@ -48,19 +72,8 @@ With the head closed the Pi is reached over Wi-Fi only (SSH): set both up when w
 
 ## Used by the Crickit
 
-| Pi GPIO | Use |
-|---------|-----|
-| 2, 3 | I2C, to the Crickit (0x49) and the VL53L0X |
-| 16 | mutes the amplifier |
-| 18, 19, 21 | I2S to the amplifier (`dtoverlay=max98357a,sdmode-pin=16`) |
-| 14, 15 | serial line to the Crickit's microcontroller |
-
-Checked against Adafruit's schematic of the Crickit HAT (rev B): the SPI pins (7 to 11), 5, 24 and 25 are free, so the displays and the Pico
-do not clash with it. `sdmode-pin=16` matters: without it the sound driver takes GPIO 4, which `dtoverlay=uart3` also sets up as its TX.
-
-The motors, the servo and the two TCRT5000 go to the Crickit's own terminals.
-
-The distance sensor (VL53L0X) is on the same I2C pins: SDA to 2, SCL to 3, VIN to 3.3 V, GND to GND.
+GPIO 2 and 3 (I2C, 0x49), 16 (mutes the amplifier), 18, 19 and 21 (sound), 14 and 15 (its microcontroller's serial line), from Adafruit's schematic of the HAT.
+Sound needs `dtoverlay=max98357a,sdmode-pin=16`.
 
 ## Edge sensors (TCRT5000, two)
 
@@ -93,72 +106,23 @@ near 3.3 V. The circuit has not been measured on the robot yet: set the threshol
 
 ## Without the BMS, for now
 
-Never run on bare 18650 cells without protection. Until there is a BMS (not tried on the robot yet):
-
-- **On the table.** A 5 V wall adapter of 2 A or more (5.5 x 2.1 mm plug, centre positive) in the Crickit's jack, for the motors, servo and sound, and
-  the Pi on its own USB-C supply. The Crickit's 1 A diode only lets current through towards the Pi, so the two supplies do not fight. Leave
-  pair 2 unconnected, its ends insulated. Unplug both to switch off.
-- **Moving about.** A 5 V USB power bank, 3 A or more in total, in place of the cells, BMS, switch and Mini560: one USB-A output to pair 1, the other to
-  pair 2, with the USB-C unplugged. Cut the USB cables short and carry on in 20 AWG: 1 m of thin USB cable loses most of a volt at 2 A. The
-  wires go in through the empty 12 mm switch hole. Only a bank of 77 x 40 x 20 mm, plug included, fits inside.
-- Adafruit warns that some power banks cut out at the motors' peaks. Ramp the motors up, do not start them while the head moves, cap them at
-  about half power and stop a stalled wheel at once.
-
-## Displays (TFT-CIRC-1.28-GC9A01-SD, two)
-
-Cut the pins to about 4.5 mm and solder the wires straight to them: a connector does not fit in the head. The board
-stands upright with the pins at the top, so the picture is turned 90° in software. The SD pads stay unconnected.
-
-| Display | Pi |
-|---------|----|
-| VCC, LED | 3.3 V |
-| GND | GND |
-| SDA (data in) | 10 (MOSI) |
-| SCK | 11 |
-| CS | 8 for one eye, 7 for the other |
-| A0/DC | 25 |
-| RESET | 24 |
+Never run on bare 18650 cells without protection. On the table, use the wall adapter. To move about, a 5 V USB power bank of 3 A or more can take the place
+of cells, BMS, switch and Mini560; only one of 77 x 40 x 20 mm, plug included, fits inside. Adafruit warns that some power banks cut out at the motors'
+peaks: ramp the motors up, cap them at about half power and stop a stalled wheel at once. Not tried yet.
 
 ## 5 V regulator (Mini560)
 
-Battery (through its BMS) to the switch, switch to IN, OUT to the Crickit and to the Pi (below), with short thick wires (20 AWG or thicker) soldered to both holes of each pad. Snap off
+Battery (through its BMS) to the switch, switch to IN, OUT to the Crickit, with short thick wires (20 AWG or thicker) soldered to both holes of each pad. Snap off
 the blank strip of panel along its scored line first: the seat is for the 18 mm board. Check for 5 V at OUT with a meter before
 anything else is connected.
 
-- **Two pairs of wires from OUT.** One to the solder tails of the DC jack, under the Crickit (centre positive), for the motors, servo and
-  amplifier. One to pin 2 (5 V) and pin 6 (GND) on the underside of the Pi. The Crickit's schematic feeds the Pi from the jack through a
-  1 A Schottky diode, too little for a Pi 4 and with a voltage drop. Leave the Crickit's switch on. Nothing protects the
-  Pi's pins from reversed or high voltage: measure first, and never plug in the USB-C while the regulator is on.
+- One pair of wires goes to the Crickit's DC jack, centre positive; the Crickit feeds the Pi, through a 1 A diode on its schematic. How it reaches the jack
+  inside the head is not settled. Measure the voltage first.
 - Sellers rate it 5 A at most and 4 A continuous with a heat sink. Estimated load: about 2.5 A driving and talking, up to about 5 A
   for an instant if both motors and the servo stall, so do not let the software hold a stall.
 - The 5 V version needs at least 7 V in. A 2S pack falls to 7 V at 3.5 V per cell, well before a BMS cuts off: stop and charge there,
   or the Pi will brown out.
 - It gives off about 1 W. It sits over the front caster with air under it and slots in the floor; do not wrap it in tape or foam.
-
-## Microphone (MAX9814 and a Raspberry Pi Pico)
-
-The MAX9814 is analog and the Pi has no analog input, so a Pico samples it and sends the sound over a serial line.
-
-| From | To |
-|------|----|
-| MAX9814 VDD | Pico 3V3(OUT), pin 36 |
-| MAX9814 GND | Pico AGND, pin 33 |
-| MAX9814 OUT | Pico GP26, pin 31 |
-| Pico VSYS, pin 39 | Pi 5 V |
-| Pico GND, pin 38 | Pi GND |
-| Pico GP0 (TX), pin 1 | Pi GPIO 5 (RX of UART3) |
-
-The Pico lies above the Crickit with its header pins down, 1 mm from it: Dupont plugs do not fit. Solder the wires to the pins,
-close to the black plastic, cover them with heat-shrink, trim those pins just past the solder, and put insulating tape on the
-Crickit's top edge.
-
-Leave the MAX9814's GAIN and A/R pins unconnected (60 dB, the most sensitive). Never power the Pico from USB and the Pi at
-the same time: unplug one first.
-
-1. Put MicroPython (1.22 or later) on the Pico and copy `firmware/mic_pico/main.py` to it, before it goes in the head.
-2. On the Pi, add `dtoverlay=uart3` to `/boot/firmware/config.txt` and restart; `pip install pyserial`.
-3. `python3 firmware/mic_pico/read_mic.py test.wav` records 5 s and prints the level and any lost frames. Do this, and
-   listen to it, before closing the head.
 
 ## Speaker (8 ohm, 0.5 W)
 

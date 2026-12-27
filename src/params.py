@@ -205,7 +205,7 @@ SPEAKER_Z = 118.0
 JOINTS = [(0, 158), (0, 84), (50, 120), (-50, 120)]   # the low one between the two eye boards
 JOIN_SEAT_X = 25.2
 
-# MAX9814 electret microphone board, read by a Raspberry Pi Pico that sends the sound on to the Pi (firmware/mic_pico).
+# MAX9814 electret microphone board, read by a Raspberry Pi Pico that sends the sound on to the Pi (firmware/head_pico).
 # The board (clone of Adafruit's 1713; sizes from photos and catalogues, on the safe side) stands on its edge inside
 # the left wall, its capsule behind the hole the skins have there, the pins towards the back.
 MIC_X, MIC_Z = 1.0, 137.0         # the 10 mm hole in the skins
