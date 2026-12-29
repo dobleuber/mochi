@@ -29,7 +29,7 @@ def main():
             "motor": P.n20_back(1), "other motor": P.n20_back(-1), "battery": P.battery(), "buck": P.buck(), "front caster": bd.Pos(p.CASTER_X[0], 0, 0) * P.caster(), "back caster": bd.Pos(p.CASTER_X[1], 0, 0) * P.caster(), "link": P.link()}
     fixed = {"base": tub + dome + base["shelf"], "neck": P.neck(), "base parts": P.base_inside()}
     head = P.head_shell()
-    inside = {"pi + crickit": P.pi_stack(), "eyes": P.eyes(), "camera": P.camera(), "speaker": P.speaker(), "servo": P.servo(), "mic": P.mic(), "pico": P.pico(), "pico carrier": P.pico_carrier(), "tray": P.head_tray()}
+    inside = {"pi + crickit": P.pi_stack(), "eyes": P.eyes(), "camera": P.camera(), "speaker": P.speaker(), "servo": P.servo(), "mic": P.mic(), "pico": P.pico(), "pico clip": P.pico_clip(), "breadboards": P.breadboards(), "tray": P.head_tray()}
     out = {}
     face, back = P.split_head(head)
     rest = {}

@@ -1,7 +1,7 @@
 """Mochi's parts in build123d, all in the assembled frame (see params.py).
 
 Printed: base_tub, battery_shelf, base_dome, neck, motor_clamp (x2), wheel_rim (x2), tire (x2, TPU), head_face, head_back,
-pico_carrier, link. Bought parts are drawn as simple blocks for the renders, the checks and the simulation.
+pico_clip, link. Bought parts are drawn as simple blocks for the renders, the checks and the simulation.
 """
 import math
 
@@ -319,7 +319,7 @@ def wells(grow=0.0):
     return out
 
 
-def _base_body():
+def _base_body(stop_l=p.MOTOR_STOP_L):
     """The base as one part, before it is split into tub and dome."""
     outer, inner = BASE_OUT(), BASE_IN()
     body = outer - inner + keel()
@@ -334,15 +334,17 @@ def _base_body():
                     p.AXLE_Z + p.WHEEL_D / 2 + 4, p.AXLE_Z + p.WHEEL_D / 2 + 4 + p.WALL)
         body += (wall & outer)
         body -= ycyl(p.AXLE_X, *sorted((s * (p.WELL_Y - 1), s * (p.WELL_Y + p.WALL + 1))), p.AXLE_Z, hole(p.N20_SHAFT_D + 2.5))
+        # open upwards in the tub: with a fixed step behind it the motor cannot slide its 10 mm shaft out through a closed hole
+        body -= box(p.AXLE_X - p.SHAFT_SLOT_W / 2, p.AXLE_X + p.SHAFT_SLOT_W / 2, *sorted((s * (p.WELL_Y - 1), s * (p.WELL_Y + p.WALL + 1))), p.AXLE_Z, p.SPLIT_Z)
     keep_in = inner - wells(p.WALL)
     # motor cradles: the lower half of each N20 sits in a block on the floor; a clamp holds the top
     for s in (1, -1):
-        y0, y1 = sorted((s * (p.MOTOR_Y1 - p.MOTOR_STOP_L), s * p.MOTOR_Y1))
+        y0, y1 = sorted((s * (p.MOTOR_Y1 - stop_l), s * p.MOTOR_Y1))
         cradle = box(p.AXLE_X - 11, p.AXLE_X + 11, y0, y1, FLOOR_TOP - 0.5, p.AXLE_Z)
         cradle -= n20(s, 0.15)
         for dx in (-8.5, 8.5):
             cradle -= zcyl(p.AXLE_X + dx, s * (MOTOR_Y0 + p.MOTOR_Y1) / 2, p.AXLE_Z - 8, p.AXLE_Z + 0.1, hole(1.8))
-        y0, y1 = sorted((s * (p.MOTOR_Y1 - p.MOTOR_STOP_L - p.MOTOR_STOP_T), s * (p.MOTOR_Y1 - p.MOTOR_STOP_L)))
+        y0, y1 = sorted((s * (p.MOTOR_Y1 - stop_l - p.MOTOR_STOP_T), s * (p.MOTOR_Y1 - stop_l)))
         body += box(p.AXLE_X - 9, p.AXLE_X + 9, y0, y1, FLOOR_TOP - 0.5, p.AXLE_Z - p.N20_BOSS_D / 2 - p.MOTOR_STOP_UNDER)
         body += cradle & keep_in
     # caster pockets
@@ -757,46 +759,40 @@ def mic(grow=0.0):
 
 
 def pico(grow=0.0):
-    """Raspberry Pi Pico with its headers soldered, under the top of the head: parts up, pins down, USB at +Y."""
-    g, x, z, end = grow, p.PICO_X, p.PICO_Z, p.PICO_L / 2
-    top = z + p.PICO_T
-    out = box(x - p.PICO_W / 2 - g, x + p.PICO_W / 2 + g, -end - g, end + g, z - g, top + g)
-    out += box(x - 6.5 - g, x + 6.5 + g, -end + 4 - g, end - 7 + g, top, top + p.PICO_PARTS + g)
-    out += box(x - p.PICO_USB_W / 2 - g, x + p.PICO_USB_W / 2 + g, end - 7, end + p.PICO_USB_OUT + g, top, top + p.PICO_PARTS + g)
+    """Raspberry Pi Pico with its headers soldered, behind the tray: parts towards the tray, pins backwards, USB at +Y."""
+    g, z, end = grow, p.PICO_Z, p.PICO_L / 2
+    xf = p.TRAY_X - p.PICO_FACE                       # the side with the parts
+    xb = xf - p.PICO_T
+    out = box(xb - g, xf + g, -end - g, end + g, z - p.PICO_W / 2 - g, z + p.PICO_W / 2 + g)
+    out += box(xf, xf + p.PICO_PARTS + g, -end + 4 - g, end - 7 + g, z - 6.5 - g, z + 6.5 + g)
+    out += box(xf, xf + p.PICO_PARTS + g, end - 7, end + p.PICO_USB_OUT + g, z - p.PICO_USB_W / 2 - g, z + p.PICO_USB_W / 2 + g)
     for s in (1, -1):
-        r = x + s * p.PICO_ROW
-        out += box(r - 1.0 - g, r + 1.0 + g, -end + 0.4, end - 0.4, top, top + p.PICO_SOLDER + g)
-        out += box(r - 1.27 - g, r + 1.27 + g, -end + 0.1, end - 0.1, z - p.PICO_HEADER_T - g, z)
-        out += box(r - 0.35 - g, r + 0.35 + g, -end + 1, end - 1, z - p.PICO_PIN_L - g, z)
+        r = z + s * p.PICO_ROW
+        out += box(xf, xf + p.PICO_SOLDER + g, -end + 0.4, end - 0.4, r - 1.0 - g, r + 1.0 + g)
+        out += box(xb - p.PICO_HEADER_T - g, xb, -end + 0.1, end - 0.1, r - 1.27 - g, r + 1.27 + g)
+        out += box(xb - p.PICO_PIN_L - g, xb, -end + 1, end - 1, r - 0.35 - g, r + 0.35 + g)
     return out
 
 
-def pico_carrier():
-    """What holds the Pico: a bar between its header rows, with two lips at the USB end and a hook that bends at the other.
+def pico_clip():
+    """What holds the Pico on the tray's back: a bar between its header rows, two lips at the USB end, a hook that bends at the other.
 
-    It prints standing on the side that meets the bosses (-X down), so the hook bends along its layers.
+    Two M2.5 x 6 through the tray hold it. It prints standing on its lower side, so the hook bends along its layers.
     """
-    w, z, end = p.CARRIER_W / 2, p.PICO_Z, p.PICO_L / 2
-    x0, x1 = p.PICO_X - w, p.PICO_X + w
-    z0, top = z - 8.5, z + p.PICO_T + 0.25            # its underside; the underside of the lips
-    ys, zs = p.CARRIER_SCREW
-    c = box(x0, x1, -ys - 4, ys + 4, z0, z0 + p.CARRIER_FLOOR)
-    c += box(x0, x1, -end + 1.3, -end + 4.5, z0, z) + box(x0, x1, end - 3.5, end + 0.3, z0, z)      # the board rests here
-    c += box(x0, x1, end + 0.3, end + 2.3, z0, top + 1.3) + box(x0, x1, end - 0.8, end + 2.3, top, top + 1.3)
+    h, z, end = p.CLIP_W / 2, p.PICO_Z, p.PICO_L / 2
+    x = lambda d: p.TRAY_X - d                        # d: distance from the tray
+    B = lambda d0, d1, y0, y1, z0=z - h, z1=z + h: box(x(d1), x(d0), y0, y1, z0, z1)
+    f, top = p.PICO_FACE, p.PICO_FACE + p.PICO_T + 0.25    # the board rests at f; the underside of the lips
+    c = B(0, p.CLIP_FLOOR, -end - 1.2, end + 1.6) + B(0, p.CLIP_BAR, -p.CLIP_SCREW_Y - 5, end + 1.6)
+    c += B(0, f, -end + 1.0, -end + 3.7)
+    c += B(0, f, end - 3.5, end + 1.6) + B(0, top + 1.3, end + 0.3, end + 1.6) + B(top, top + 1.3, end - 0.8, end + 1.6)
     # the hook: an arm 0.9 mm thick (about 12 N to click in, 1.4 % strain) and a nose with a ramp the board pushes it back with
-    nose = bd.Plane.YZ * bd.Polygon((-end - 0.3, top), (-end + 0.9, top), (-end - 0.3, top + 1.8), align=None)
-    c += box(x0, x1, -end - 1.2, -end - 0.3, z0, top + 1.8) + bd.Pos(x0, 0, 0) * bd.extrude(nose, x1 - x0, dir=(1, 0, 0))
-    # room for the USB shell and the pads at the other end; the sides slope so nothing prints over air
-    g, zt = p.PICO_USB_W / 2 + 0.4, z + p.PICO_T
-    gap = bd.Plane.XZ * bd.Polygon((p.PICO_X - g, zt - 0.3), (p.PICO_X + g, zt - 0.3), (p.PICO_X + g + 2.3, zt + 2.9), (p.PICO_X - g, zt + 2.9), align=None)
-    c -= bd.extrude(gap, 40, both=True)
+    nose = bd.Plane.XY * bd.Polygon((x(top), -end - 0.3), (x(top), -end + 0.9), (x(top + 1.8), -end - 0.3), align=None)
+    c += B(0, top + 1.8, -end - 1.2, -end - 0.3) + bd.Pos(0, 0, z - h) * bd.extrude(nose, 2 * h, dir=(0, 0, 1))
+    g = p.PICO_USB_W / 2 + 0.4
+    c -= B(f - p.PICO_PARTS - 0.4, f + 0.3, end - 8, end + 5, z - g, z + g)          # the USB shell
     for s in (1, -1):
-        y0, y1 = sorted((s * (end + (2.2 if s > 0 else 2.9)), s * (ys + 4)))     # the hook keeps room to bend
-        c -= box(x0 + p.CARRIER_TAB_T, x1 + 1, y0, y1, z0 - 1, z0 + 9)
-        c += box(x0, x0 + p.CARRIER_TAB_T, y0, y1, z0, zs + 3.5)
-        c -= xcyl(x0 - 1, x1, s * ys, zs, hole(2.5))
-        cone = bd.Plane(origin=(x0 + p.CARRIER_TAB_T, s * ys, zs), z_dir=(-1, 0, 0)) * bd.Cone(2.7, 1.2, 1.5, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
-        c -= cone
+        c -= xcyl(x(p.CLIP_BAR + 1), x(-1), s * p.CLIP_SCREW_Y, z, hole(p.SCREW_TAP_M25))
     return c
 
 
@@ -826,12 +822,33 @@ def camera_room():
     return camera(0.3) + box(0, p.CAM_FACE_X, -p.CAM_W / 2 - 0.3, p.CAM_W / 2 + 0.3, p.CAM_Z - p.CAM_BELOW - 0.3, p.CAM_Z + p.CAM_ABOVE + 0.3)
 
 
-SPEAKER_X0 = -p.HEAD["a"] + p.HEAD_WALL + 1.2      # the speaker's front, against the back of its cup
-
-
 def speaker(grow=0.0):
-    return (xcyl(SPEAKER_X0 - grow, SPEAKER_X0 + p.SPEAKER_RIM_T + grow, 0, p.SPEAKER_Z, p.SPEAKER_D + 2 * grow)
-            + xcyl(SPEAKER_X0, SPEAKER_X0 + p.SPEAKER_T + grow, 0, p.SPEAKER_Z, p.SPEAKER_BACK_D + 2 * grow))
+    x, z = p.SPEAKER_X, p.SPEAKER_Z
+    return (zcyl(x, 0, z - p.SPEAKER_RIM_T - grow, z + grow, p.SPEAKER_D + 2 * grow)
+            + zcyl(x, 0, z - p.SPEAKER_T - grow, z, p.SPEAKER_BACK_D + 2 * grow))
+
+
+def breadboards():
+    x, z = p.TRAY_X, p.BB_Z
+    out = bd.Part()
+    for s in (1, -1):
+        y0, y1 = sorted((s * p.BB_GAP / 2, s * (p.BB_GAP / 2 + p.BB_L)))
+        out += box(x - p.BB_T, x, y0, y1, z - p.BB_W / 2, z + p.BB_W / 2)
+    return out
+
+
+def jumpers():
+    """The room jumper wires take behind the breadboards and the Pico."""
+    x, l = p.TRAY_X - p.BB_T, p.BB_L - 2
+    xp = p.TRAY_X - p.PICO_FACE - p.PICO_T - p.PICO_HEADER_T
+    return (box(x - p.JUMPER_L, x, -l, l, p.BB_Z - p.BB_W / 2 + 2, p.BB_Z + p.BB_W / 2 - 2)
+            + box(xp - p.JUMPER_L, xp - 6.1, -p.PICO_L / 2, p.PICO_L / 2, p.PICO_Z - 10.2, p.PICO_Z + 10.2))
+
+
+def bay_opening():
+    z0, z1 = p.BAY_Z
+    sk = bd.Plane(origin=(-FAR, 0, (z0 + z1) / 2), x_dir=(0, 1, 0), z_dir=(1, 0, 0)) * bd.RectangleRounded(2 * p.BAY_Y, z1 - z0, p.BAY_R)
+    return bd.extrude(sk, amount=FAR + p.TRAY_X - 0.5)
 
 
 def neck_sweep_in_head(grow=1.2, steps=24):
@@ -962,21 +979,21 @@ def head_shell():
         h -= eye_board(s, 0.3, p.EYE_BOARD_X - p.EYE_BOARD_T - 0.5, p.EYE_BOARD_X)
     for y, z in eye_screws():                            # blind: at least 0.8 mm of the face stays over the tip
         h -= xcyl(p.EYE_BOARD_X - 1, p.EYE_BOARD_X + 5.0, y, z, hole(p.M3_TAP))
-    # speaker grille and ring at the back
-    # The ring is a cup open towards the inside of the head, so the speaker goes in from there; the grille
-    # goes through the shell and the cup's back.
-    grille = bd.Part()
-    for dy in (-10, -5, 0, 5, 10):
-        for dz in (-10, -5, 0, 5, 10):
-            if dy * dy + dz * dz <= 120:
-                grille += xcyl(-FAR, -20 * p.S, dy, p.SPEAKER_Z + dz, 3)
-    x0 = SPEAKER_X0
+    # speaker, under the top of the head, in a cup open downwards; the grille goes through the shell and the cup's roof
+    sx0, sz0 = p.SPEAKER_X, p.SPEAKER_Z
     bore = hole(p.SPEAKER_D + 0.2)
-    ring = xcyl(x0 - 3, x0 + p.SPEAKER_CUP, 0, p.SPEAKER_Z, bore + 3.2) - xcyl(x0, x0 + 9, 0, p.SPEAKER_Z, bore)
-    # its solder pads are at the frame's edge, behind: that side of the cup is low, for the solder and the wires
-    ring -= box(x0 + p.SPEAKER_RIM_T, x0 + 9, -p.SPEAKER_NOTCH / 2, p.SPEAKER_NOTCH / 2, p.SPEAKER_Z - 40, p.SPEAKER_Z)
-    h += ring & keep
-    h -= grille
+    cup = zcyl(sx0, 0, sz0 - p.SPEAKER_CUP, 2 * sz0, bore + 3.2)
+    cup += gusset(cup.faces().sort_by(bd.Axis.Z)[0], (0, 1))
+    h += cup & keep
+    h -= zcyl(sx0, 0, 0, sz0, bore)
+    # its solder pads are at the frame's edge: that side of the cup is low, for the solder and the wires
+    h -= box(sx0, sx0 + bore / 2 + 1.7, -p.SPEAKER_NOTCH / 2, p.SPEAKER_NOTCH / 2, sz0 - 9, sz0 - p.SPEAKER_RIM_T)
+    for dx in (-10, -5, 0, 5, 10):
+        for dy in (-10, -5, 0, 5, 10):
+            if dx * dx + dy * dy <= 120:
+                h -= zcyl(sx0 + dx, dy, sz0 - 1, 2 * sz0, 3)
+    # open behind the breadboards and the Pico
+    h -= bay_opening()
     # bosses for the tray that carries the boards
     for y, z in p.TRAY_SCREWS:
         h += xcyl(-FAR, p.TRAY_X, y, z, 8.0) & keep
@@ -1052,18 +1069,16 @@ def head_tray():
         t += box(x0, x1, *sorted((s * 41, s * 50)), z0, z0 + 10)
     t &= superellipsoid(**p.HEAD, grow=-p.HEAD_WALL - 1.0)
     t = bd.fillet(t.edges().filter_by(bd.Axis.X), 1.5)
-    t -= box(x0 - 1, x1 + 1, -21, 18, 126, 171)                 # air for the Pi, and a way through for wires
+    t -= box(x0 - 1, x1 + 1, -27, 27, 177.2, 200)               # wires pass over it and, beside the servo, under it
     for y, z in pi_holes():
         t += xcyl(x0, p.PI_BOARD_X - p.STACK_BACK, y, z, 6.5)
         t -= xcyl(x0 - 1, p.PI_BOARD_X + 2, y, z, hole(2.2))
-    ys, zs = p.CARRIER_SCREW
-    xb = p.PICO_X - p.CARRIER_W / 2
     for s in (1, -1):
-        t += xcyl(x0, xb, s * ys, zs, 7)
-        t -= xcyl(xb - 7, xb + 1, s * ys, zs, hole(p.SCREW_TAP_M25))
-        for z in (128, 140, 152):                               # pairs of slots for cable ties
-            for y in (43.0, 47.0):
+        for z in (157, 165):                                    # pairs of slots for cable ties, beside the Pico
+            for y in (37.0, 41.0):
                 t -= box(x0 - 1, x1 + 1, s * y - 0.9, s * y + 0.9, z - 2, z + 2)
+        t -= xcyl(x0 - 1, x1, s * p.CLIP_SCREW_Y, p.PICO_Z, 2.9)
+        t -= _countersink(np.array([x1, s * p.CLIP_SCREW_Y, p.PICO_Z]), np.array([1.0, 0, 0]), 0.0)
     for y, z in p.TRAY_SCREWS:
         t -= _countersink(np.array([x1, y, z]), np.array([1.0, 0, 0]), 0.0)
     return t
@@ -1077,7 +1092,7 @@ def split_head(h):
 
 def head_inside():
     """Bought parts that ride in the head (for the renders and the checks)."""
-    return pi_stack() + eyes() + camera() + speaker() + servo() + mic() + pico()
+    return pi_stack() + eyes() + camera() + speaker() + servo() + mic() + pico() + breadboards()
 
 
 def base_inside():

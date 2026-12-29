@@ -2,8 +2,8 @@
   "base_tub": {
     "material": "PLA",
     "qty": 1,
-    "volume_cm3": 100.7,
-    "mass_g": 124.9,
+    "volume_cm3": 99.9,
+    "mass_g": 123.9,
     "size_mm": [
       133.0,
       91.1,
@@ -79,7 +79,7 @@
   "head_face": {
     "material": "PLA",
     "qty": 1,
-    "volume_cm3": 31.7,
+    "volume_cm3": 31.6,
     "mass_g": 39.2,
     "size_mm": [
       21.7,
@@ -90,12 +90,12 @@
   "head_back": {
     "material": "PLA",
     "qty": 1,
-    "volume_cm3": 83.0,
-    "mass_g": 103.0,
+    "volume_cm3": 71.2,
+    "mass_g": 88.3,
     "size_mm": [
-      76.9,
+      74.6,
       140.8,
-      112.5
+      112.3
     ]
   },
   "link": {
@@ -120,40 +120,40 @@
       4.5
     ]
   },
-  "pico_carrier": {
+  "pico_clip": {
     "material": "PLA",
     "qty": 1,
-    "volume_cm3": 2.9,
-    "mass_g": 3.5,
+    "volume_cm3": 3.8,
+    "mass_g": 4.7,
     "size_mm": [
-      14.4,
-      72.0,
-      11.6
+      11.5,
+      53.8,
+      14.4
     ]
   },
   "head_tray": {
     "material": "PLA",
     "qty": 1,
-    "volume_cm3": 14.7,
-    "mass_g": 18.2,
+    "volume_cm3": 18.0,
+    "mass_g": 22.4,
     "size_mm": [
-      8.8,
+      8.0,
       100.0,
       76.0
     ]
   },
   "_sim": {
-    "base_g": 226.9,
+    "base_g": 225.9,
     "base_com": [
-      3.48,
+      3.5,
       0.13,
-      41.22
+      41.26
     ],
-    "head_shell_g": 164.0,
+    "head_shell_g": 154.1,
     "head_shell_com": [
-      1.32,
-      0.49,
-      141.25
+      7.33,
+      0.56,
+      142.51
     ],
     "rim_g": 6.1,
     "tire_g": 3.8,
@@ -174,9 +174,9 @@
       162.98
     ],
     "speaker_com": [
-      -42.41,
+      -5.0,
       0.0,
-      141.6
+      188.76
     ],
     "servo_com": [
       -6.72,

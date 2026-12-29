@@ -24,7 +24,7 @@ About 133 × 141 × 198 mm (base 133 × 91 mm, head 141 mm wide) and 732 g witho
 - **Neck:** a saddle screwed to the dome from inside, with two arms that rise inside the head to the tilt axis,
   and a pin the servo pulls on, near the middle of the saddle so the link stays hidden under the head.
 - **Head:** a round shell in two halves (face and back) holding the Pi 4 + Crickit standing across
-  it, the two eyes, the camera on the forehead, the speaker at the back and the TS90A in the bottom,
+  it, the two eyes, the camera on the forehead, the speaker under the top and the TS90A in the bottom,
   behind the tilt axis.
   The MAX9814 microphone sits behind a hole in the left side, and a Raspberry Pi Pico lying above the Pi digitizes it.
 - **Tilt:** the head turns on M3 screws through the arms, on an axis through its centre of mass, so
@@ -63,9 +63,9 @@ The shells come out solid with 3 walls; the neck, clamps and rims take 4 walls a
 | tire | TPU | 2 | 48 × 7 × 48 | 4 |
 | head_face | PLA | 1 | 22 × 126 × 101 | 39 |
 | head_back | PLA | 1 | 77 × 141 × 112 | 103 |
-| head_tray | PLA | 1 | 9 × 100 × 76 | 18 |
+| head_tray | PLA | 1 | 8 × 100 × 76 | 22 |
 | link | PLA | 1 | 14 × 3 × 18 | 0.4 |
-| pico_carrier | PLA | 1 | 14 × 72 × 12 | 4 |
+| pico_clip | PLA | 1 | 12 × 54 × 14 | 5 |
 
 The head shell is where the Meshy design goes (see the Meshy plan): its outside can change as long as
 the mounts, windows and slots stay.
@@ -85,13 +85,13 @@ so a skin cannot ride over a bump; a spring tongue in the skeleton was tried too
 
 ### Component fit coupons
 
-`src/component_test.py` cuts one display's seat, the speaker's cup, the microphone's sleeve and the bosses of the Pico's carrier out of the
+`src/component_test.py` cuts one display's seat, the speaker's cup, and the microphone's sleeve out of the
 head's STLs, as they print, and checks that each modelled part goes in without touching (no overlap over the last 15 mm).
 All four fitted the real parts (reported 2026-12-24). The N20 cradle, clamp and rim were printed 2026-12-23 and the motor fitted.
 
 The first microphone and Pico coupons (printed 2026-12-24) showed two mistakes: the hole in the head stood 2 mm above the capsule's
 axis, and the Pico was modelled without headers, so four posts met its USB shell and header solder. The hole is now on the axis.
-The Pico, modelled with its headers, lies parts up in `pico_carrier`, held by two lips and a hook 0.9 mm thick (by beam formula,
+The Pico, modelled with its headers, lies pins backwards in `pico_clip` on the back of `head_tray`, held by two lips and a hook 0.9 mm thick (by beam formula,
 about 12 N and 1.4 % strain to click in). In the model it tilts in at 3 to 4 degrees touching only the hook. Its pins end 1 mm above
 the Crickit, so there is no room for Dupont plugs.
 
@@ -113,11 +113,24 @@ clicked and held the caster, a little loose (owner, 2026-12-29). The fingers are
 0.4 mm higher. By beam formula (PLA, 2.8 GPa, friction 0.3) the push, 17 N as drawn, and the strain, 0.9 %, stay under the test's 21 N and
 1.0 %. This last change has not been printed. `src/caster_test.py` makes the coupon.
 
+### Breadboards
+
+The robot is still a prototype, so its wiring is on two breadboards of 170 points (47 × 35 mm each). They stick end to end on the back of
+`head_tray`, under the Pico, and the back of the head is open behind them (99 × 58 mm), so jumpers are changed from outside. The head's
+size did not change. The speaker moved from the back to under the top. In the model nothing touches with the head from -8° to 35°, and
+bent Dupont jumpers (26 mm over the board, an estimate) stay 10 mm or more from the body; they stand about 13 mm out of the head. The skins'
+napes do not have this opening yet.
+
 ### Motor stops
 
 In the first size nothing stood behind the N20s, so pushing a wheel on pushed its motor in and the wheel came off (2026-12-26). A loose
 block between the motors fixed it: of six widths, 12.4 mm fitted the owner's motors. The tub now has a step behind each motor,
 24.5 mm from the gearbox face: half of what that block left, plus 0.2 mm to drop the motor in.
+
+The owner's motor did not go into the first printed tub (2026-12-29): its shaft hole was closed, and with a fixed step behind it the motor
+cannot slide back to bring its 10 mm shaft in. The check had left the shaft out. Each shaft hole is now a slot open to the tub's edge, so the
+motor drops in straight, and the step is 0.6 mm lower. `src/motor_test.py` cuts one motor's place in four lengths (24.5 to 25.7 mm);
+`MOTOR_STOP_L` waits for that test.
 
 ### Why 20 %
 

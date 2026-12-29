@@ -63,7 +63,7 @@ header "extra long"), the Crickit's connectors placed from a photo, the plugs ou
 | USB, middle pair, port next to the board | yes, bare plug, for the Pico | the tightest: plug 1.2 mm from the microphone's board and 2.7 mm from the neck arm, cable 0.9 mm from the wall |
 | USB-C, HDMI, audio (bottom) | no | 1.5 to 5 mm |
 | microSD (robot's right) | yes | 3.7 mm: write the card first; to change it, take the tray out |
-| Pico's carrier, above | | 2 mm from the Crickit's edge: insulating tape on that edge |
+| Pico's pins and the two breadboards, behind the tray | yes | open at the back: jumpers go in from outside |
 
 With the head closed the Pi is reached over Wi-Fi only (SSH): set both up when writing the card, and test everything on the table first.
 

@@ -47,7 +47,7 @@ def mesh(shape):
 
 def main():
     around = {"head_back": trimesh.load(STL / "head_back.stl"), "head_face": trimesh.load(STL / "head_face.stl")}
-    around |= {n: mesh(s) for n, s in {"pico": P.pico(), "pico_carrier": P.pico_carrier(), "tray": P.head_tray(), "speaker": P.speaker(), "servo": P.servo(), "displays": P.eyes(),
+    around |= {n: mesh(s) for n, s in {"pico": P.pico(), "pico_clip": P.pico_clip(), "breadboards": P.breadboards(), "tray": P.head_tray(), "speaker": P.speaker(), "servo": P.servo(), "displays": P.eyes(),
                                        "camera": P.camera(), "microphone": P.mic(), "neck arms": P.neck_sweep_in_head(grow=0),
                                        "link": P.link_sweep_in_head(), "horn": P.horn_sweep()}.items()}
     for name, shape in boards().items():
