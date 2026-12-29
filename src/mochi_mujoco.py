@@ -111,8 +111,7 @@ def model(table_edge_x=None):
         <geom type="box" size=".003 .02 .02" pos="{rel(s['speaker_com'])}" mass="{g['speaker']}" rgba="0 0 0 0"/>
         <geom type="box" size=".011 .011 .006" pos="{rel(s['servo_com'])}" mass="{g['servo']}" rgba="0 0 0 0"/>
         <geom type="sphere" size=".004" pos="{rel((p.MIC_X, p.MIC_CAP_Y - 8, p.MIC_CAP_Z))}" mass="{g['mic']}" rgba="0 0 0 0"/>
-        <geom type="box" size=".0045 .047 .0175" pos="{rel((p.TRAY_X - p.BB_T / 2, 0, p.BB_Z))}" mass="{g['breadboards']}" rgba="0 0 0 0"/>
-        <geom type="box" size=".002 .0255 .0105" pos="{rel((p.TRAY_X - p.PICO_FACE, 0, p.PICO_Z))}" mass="{g['pico']}" rgba="0 0 0 0"/>
+        <geom type="box" size=".0105 .0255 .002" pos="{rel((p.PICO_X, 0, p.PICO_Z))}" mass="{g['pico']}" rgba="0 0 0 0"/>
         <geom type="box" size=".01 .01 .01" pos="0 0 -.016" mass="{g['wiring'] * 0.4:.4f}" rgba="0 0 0 0"/>
         <camera name="eye_cam" pos="{v((p.CAM_FACE_X + 3 - px) * MM, 0, (p.CAM_Z - pz) * MM)}" xyaxes="0 -1 0 0 0 1" fovy="41"/>
         <body name="horn" pos="{v((sx - px) * MM, y_horn * MM, (sz - pz) * MM)}">

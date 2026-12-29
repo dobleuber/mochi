@@ -12,8 +12,41 @@ Everything goes to the Crickit's own terminals, to the Pi's ports or to the Pico
 | Displays (two), microphone, distance sensor | Pico |
 | Pico | a USB port of the Pi |
 
-**This is wired and tried on the table first.** How it goes into the head is not settled: which Raspberry Pi (4 or Zero 2 W), the USB plug's room, and the
-way in for the 5 V.
+## Every cable, end to end
+
+**No breadboard is needed.** The Pico has a ground pin of its own for each part, and its header pins take two wires where the displays share a signal. The only joint of
+several wires is the 3.3 V one: one wire from pin 36 to four (left display, right display, microphone, distance sensor), soldered and covered with
+heat-shrink. "Soldered" is always at the part or on the Pico's pins, never on the Raspberry Pi.
+
+| # | From | To | Wires | How |
+|---|------|----|-------|-----|
+| 1 | Left motor, two terminals | Crickit MOTOR 1 | 2 | soldered at the motor, screw terminal |
+| 2 | Right motor, two terminals | Crickit MOTOR 2 | 2 | soldered at the motor, screw terminal |
+| 3 | Speaker, + and - | Crickit SPEAKER | 2 | soldered at the speaker, screw terminal |
+| 4 | Servo | Crickit SERVO 1, signal next to the "1" | 3 | its own plug |
+| 5 | Left TCRT5000 (150 Ω and 10 kΩ soldered at the sensor) | Crickit SIGNAL 1 with its 3 V and GND | 3 | soldered at the sensor, wire pushed into the socket |
+| 6 | Right TCRT5000 (same) | Crickit SIGNAL 2 with its 3 V and GND | 3 | same |
+| 7 | 5 V regulator, + and - | Crickit's DC jack (2.1 mm, centre positive) | 2 | soldered at the regulator, bare plug |
+| 8 | Camera | Pi CAMERA | ribbon | its connectors |
+| 9 | Pico micro-USB | a USB port of the Pi | 4 | USB cable, cut short and joined again |
+| 10 | Left display VCC + LED, GND | Pico 36 (joint), 23 | 2 | soldered at both ends |
+| 11 | Left display SCK, SDA, DC, RESET, CS | Pico 24, 25, 27, 29, 22 | 5 | same |
+| 12 | Right display VCC + LED, GND | Pico 36 (joint), 28 | 2 | same |
+| 13 | Right display SCK, SDA, DC, RESET, CS | Pico 24, 25, 27, 29, 26 | 5 | same; the first four share the left display's pins |
+| 14 | MAX9814 VDD, GND, OUT | Pico 36 (joint), 33 (AGND), 31 | 3 | same |
+| 15 | VL53L0X VIN, GND, SDA, SCL | Pico 36 (joint), 8, 6, 7 | 4 | same |
+| 16 | Cells, switch, 2S BMS | regulator's input | | [below](#battery-and-bms) |
+
+**`python3 src/wires.py` routes these cables in the model**, bundle by bundle, around the real parts with the head closed: `results/wires.json` has each one's length,
+tightest bend and free space. It takes 1.3 mm wire (1.8 mm for the power wires), which is an assumption.
+
+Makers' documents: Crickit [tour](https://learn.adafruit.com/adafruit-crickit-creative-robotic-interactive-construction-kit/crickit-tour) (terminal block for the motors, sockets for SIGNAL,
+"Each signal has matching 3V and Ground power pins", centre-positive jack), [power](https://learn.adafruit.com/adafruit-crickit-creative-robotic-interactive-construction-kit/powering-crickit) (it also powers the Pi)
+and [HAT guide](https://learn.adafruit.com/adafruit-crickit-hat-for-raspberry-pi-linux-computers) (4 to 8 Ω speaker); Pico
+[datasheet](https://pip-assets.raspberrypi.com/categories/610-raspberry-pi-pico/documents/RP-008307-DS-3-pico-datasheet.pdf) (less than 300 mA from pin 36, AGND on pin 33). The displays, the MAX9814 board, the
+VL53L0X board, the Mini560 and the BMS have none: go by the label on the board.
+
+**Wire it on the table first.**
 
 ## Table test
 
@@ -26,7 +59,7 @@ the board wins.
 | Pico pin | To |
 |----------|----|
 | 36, 3V3(OUT) | displays VCC and LED, MAX9814 VDD, VL53L0X VIN |
-| 38, 8, GND | displays GND, VL53L0X GND |
+| 38, 8, GND | displays GND, VL53L0X GND (in the head: 23 and 28 for the displays) |
 | 33, AGND | MAX9814 GND |
 | 31, GP26 | MAX9814 OUT |
 | 24, GP18 | SCK of both displays |
@@ -63,7 +96,7 @@ header "extra long"), the Crickit's connectors placed from a photo, the plugs ou
 | USB, middle pair, port next to the board | yes, bare plug, for the Pico | the tightest: plug 1.2 mm from the microphone's board and 2.7 mm from the neck arm, cable 0.9 mm from the wall |
 | USB-C, HDMI, audio (bottom) | no | 1.5 to 5 mm |
 | microSD (robot's right) | yes | 3.7 mm: write the card first; to change it, take the tray out |
-| Pico's pins and the two breadboards, behind the tray | yes | open at the back: jumpers go in from outside |
+| Pico's carrier, above | | 2 mm from the Crickit's edge: insulating tape on that edge |
 
 With the head closed the Pi is reached over Wi-Fi only (SSH): set both up when writing the card, and test everything on the table first.
 

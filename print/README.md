@@ -4,14 +4,15 @@ Made for a Bambu Lab P1P with a 0.4 mm nozzle. In Bambu Studio use File > Open P
 
 | File | What | Material |
 |------|------|----------|
-| `mochi_skeleton.3mf` | plate 1: head_face, with its own supports; plate 2: head_back; plate 3: base_tub; plate 4: base_dome and neck; plate 5: battery_shelf, head_tray, 2 wheel_rim, pico_clip, 2 motor_clamp, 2 battery_nut, link | PLA |
+| `mochi_skeleton.3mf` | plate 1: head_face, with its own supports; plate 2: head_back; plate 3: base_tub; plate 4: base_dome and neck; plate 5: battery_shelf, head_tray, 2 wheel_rim, pico_carrier, 2 motor_clamp, 2 battery_nut, link | PLA |
 | `tire.stl` | 2, as they lie, no supports | TPU |
 
-This is the second size, 20 % larger (2026-12-29). Do not mix it with parts of the first one: only motor_clamp, battery_nut
+**Hold plates 3 and 5** (2026-12-29): the tub now takes the motors (slot and step), and `head_tray` has a notch for the distance sensor's wires; the parts in `../stl/`
+are newer than this project.
+
+This is the second size, 20 % larger (2026-12-29). Do not mix it with parts of the first one: only pico_carrier, motor_clamp, battery_nut
 and link are the same in both.
 
-- **Hold plates 2, 3 and 5** (2026-12-29): the head's back, the tray and the Pico's clip changed for two breadboards, and the tub waits for the
-  motor test (`../src/motor_test.py`). The parts in `../stl/` are newer than this project.
 - Supports are already set on each piece: do not turn them on for the whole plate, and do not rotate the pieces.
 - 0.2 mm layers, Arachne walls, 5 mm brim, 3 walls. The neck, clamps, nuts and rims carry 4 walls and 60 % infill, which is what the
   neck's strength estimate in the main README assumes.

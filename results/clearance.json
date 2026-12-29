@@ -10,9 +10,8 @@
     "speaker": 0,
     "servo": 0,
     "mic": 0.6,
-    "pico": 106.9,
-    "pico clip": 0,
-    "breadboards": 0.0,
+    "pico": 0,
+    "pico carrier": 0,
     "tray": 0
   },
   "-8 deg": {

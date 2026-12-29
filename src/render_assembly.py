@@ -102,13 +102,12 @@ def main():
         ("displays", solid(P.eyes()), BLACK, (78, 0, 0)),
         ("Pi + Crickit", solid(P.pi_stack()), BOARD, (30, 0, 0)),
         ("head_tray", printed("head_tray"), PRINTED, (-8, 0, 0)),
-        ("Pico", solid(P.pico()), BOARD, (-58, 0, 0)),
-        ("pico_clip", printed("pico_clip"), PRINTED, (-32, 0, 0)),
-        ("breadboards", solid(P.breadboards()), CELL, (-40, 0, 0)),
+        ("Pico", solid(P.pico()), BOARD, (30, 0, 62)),
+        ("pico_carrier", printed("pico_carrier"), PRINTED, (30, 0, 40)),
         ("microphone", solid(P.mic()), BOARD, (30, 45, 0)),
         ("servo", solid(P.servo()), CELL, (30, 0, -42)),
-        ("speaker", solid(P.speaker()), METAL, (0, 0, 40)),
-        ("head_back", printed("head_back"), PRINTED, (-115, 0, 0)),
+        ("speaker", solid(P.speaker()), METAL, (-20, 0, -75)),
+        ("head_back", printed("head_back"), PRINTED, (-75, 0, 0)),
     ], (0.75, 1.0, 0.45), (1700, 1150))
 
 

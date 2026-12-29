@@ -106,7 +106,7 @@ N20_BODY_L, N20_BOSS_D, N20_BOSS_L = 24.2, 5.0, 1.2
 N20_TERM_X, N20_TERM_L = 3.45, 1.8
 # Behind each motor the tub has a step, so that pushing a wheel on cannot push its motor in (2026-12-29; before, a loose block between
 # the two motors, in six widths). It ends below the bearing boss and the terminals, so the motor still drops in from above.
-MOTOR_STOP_L = 24.5         # gearbox face to the step. On the first robot the 12.4 block (number 4) fitted: 24.3 for each motor, and 0.2 to drop in
+MOTOR_STOP_L = 24.9         # gearbox face to the step: number 2 of the four lengths the owner tried (src/motor_test.py, 2026-12-29)
 SHAFT_SLOT_W = 5.5          # slot over the shaft's hole, up to the tub's edge: the motor drops in with its shaft already through the wall
 MOTOR_STOP_T, MOTOR_STOP_UNDER = 4.0, 1.0    # its thickness; air under the boss, for the wires too
 
@@ -178,17 +178,11 @@ PI_BOARD_X = 8.0                  # front of the room for the Pi and Crickit, le
 PI_Z0 = 119.0                      # bottom edge of the board
 STACK_BACK = 26.0                 # from there back to the posts, where the Pi's underside sits
 
-# Head tray: a plate that carries the Pi with the Crickit in front, two breadboards and the Pico behind. It goes in from the
+# Head tray: a plate that carries the Pi with the Crickit, and the Pico on its carrier, all wired on the table. It goes in from the
 # front, onto four bosses of head_back, with M2.5 x 6 screws outside the boards.
 TRAY_X, TRAY_T = -26.0, 2.8        # its back; thickness
 TRAY_Z = (109.0, 185.0)
-TRAY_SCREWS = [(45.5, 114.0), (-45.5, 114.0), (32.0, 180.5), (-32.0, 180.5)]
-# The owner's two breadboards of 170 points, stuck end to end on the tray's back: 47 x 35 mm (Pololu 1488), thickness with its foam assumed.
-# The back of the head is open behind them and the Pico, so jumper wires plug in from outside and may stand out of it.
-BB_L, BB_W, BB_T, BB_GAP = 47.0, 35.0, 9.5, 0.5
-BB_Z = 136.3                                            # middle of both
-JUMPER_L = 26.0                                         # a bent Dupont jumper over a board or the Pico's header plastic: estimate
-BAY_Y, BAY_Z, BAY_R = 49.5, (118.4, 176.6), 1.5          # opening in the back of the head: half width, bottom and top, corner radius
+TRAY_SCREWS = [(45.5, 114.0), (-45.5, 114.0), (40.0, 178.4), (-40.0, 178.4)]
 
 # Eyes: GC9A01 1.28" round displays on a red 50 x 36 board with a microSD socket (Didacticas Electronicas
 # TFT-CIRC-1.28-GC9A01-SD). The board's size is the shop's; the rest is measured on photos of the real ones, corrected
@@ -224,8 +218,8 @@ CAM_HOLES = [(10.5, 0.0), (10.5, 12.5)]                     # |y|, z from the le
 SPEAKER_D, SPEAKER_RIM_T = 28.4, 3.8
 SPEAKER_BACK_D, SPEAKER_T = 20.8, 8.6       # magnet; thickness over all
 SPEAKER_CUP = 6.0                 # depth of its cup: 2.2 over the frame for a bead of silicone
-SPEAKER_NOTCH = 19.0              # width of the cup's low side, forwards: the solder pads take 18 of the edge
-SPEAKER_X, SPEAKER_Z = -5.0, 192.4      # under the top of the head, facing up: its axis, its front
+SPEAKER_NOTCH = 19.0              # width of the cup's low side, downwards: the solder pads take 18 of the edge
+SPEAKER_Z = 141.6
 # Face to back: M2.5 x 6 countersunk from the front, under the mask: (y, z), head seat at JOIN_SEAT_X.
 JOINTS = [(0, 189.6), (0, 100.8), (60, 144), (-60, 144)]   # the low one between the two eye boards
 JOIN_SEAT_X = 29.8
@@ -241,14 +235,15 @@ MIC_L, MIC_W, MIC_IN = 27.0, 15.2, 6.5      # board; capsule centre from the boa
 MIC_BACK_T = 2.6                            # board and the parts behind it
 # Raspberry Pi Pico (51 x 21, holes 47 x 11.4) under the top of the head, over the Pi, its parts downwards
 PICO_L, PICO_W, PICO_T, PICO_PARTS = 51.0, 21.0, 1.0, 2.8
-PICO_FACE = 8.5                             # its parts side, from the tray's back: parts towards the tray, header pins backwards, USB at +Y
-PICO_Z = 165.4                              # its middle
+PICO_X, PICO_Z = -10.0, 186.0                # centre; underside of the board. Parts upwards, header pins downwards
 PICO_USB_W, PICO_USB_OUT = 8.0, 1.3         # micro-USB shell: width, how far it stands past the board
 PICO_ROW, PICO_SOLDER = 8.89, 1.6           # header rows at +-PICO_ROW from the middle; solder above the board
 PICO_HEADER_T, PICO_PIN_L = 2.5, 8.5        # header plastic, and its pins' tips, below the board
-# pico_clip: the board slides under the lips at its USB end and clicks under the hook at the other; two M2.5 x 6 through the tray hold it
-CLIP_W, CLIP_FLOOR, CLIP_BAR = 14.4, 2.0, 4.6  # the Pico's clip: it fits between the header rows; thickness, and under the screws
-CLIP_SCREW_Y = 13.0
+# pico_carrier: the board slides under the lips at its USB end and clicks under the hook at the other; two M2.5 x 6
+# from the front hold the carrier to two bosses of head_back
+CARRIER_W, CARRIER_FLOOR = 14.4, 2.0        # it fits between the header rows
+CARRIER_TAB_T = 3.0
+CARRIER_SCREW = (32.0, 180.5)               # |y|, z
 
 # TS90A / SG90-class micro servo, in the bottom of the head, shaft along +Y
 SERVO_L, SERVO_W, SERVO_H = 22.5, 11.8, 22.7
@@ -267,7 +262,7 @@ LINK_T = 3.0                      # printed link thickness
 # ------------------------------------------------------------------ masses, grams (catalogue or estimates)
 MASS = {
     "pi4": 46, "crickit": 30, "battery": 2 * 47 + 15, "buck": 5, "n20": 2 * 10, "servo": 9,
-    "eyes": 2 * 15, "camera": 3, "speaker": 8, "mic": 3, "pico": 3, "breadboards": 28, "wiring": 35,
+    "eyes": 2 * 15, "camera": 3, "speaker": 8, "mic": 3, "pico": 3, "wiring": 35,
 }
 PLA_DENSITY = 1.24e-3    # g/mm^3
 TPU_DENSITY = 1.21e-3

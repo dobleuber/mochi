@@ -19,7 +19,7 @@ They all cut their own thread in the plastic: stop as soon as they are snug.
 | M3 x 6 countersunk | 8 | 4 neck to dome, 4 dome to tub |
 | M3 x 6 | 6 | 3 for each display |
 | M3 x 12 | 2 | Tilt axis, through the head into the neck arms (length from the model) |
-| M2.5 x 6 countersunk | 18 | 4 battery shelf, 4 face to back, 4 `head_tray` to `head_back`, 4 Pi to `head_tray`, 2 `pico_clip` to `head_tray` |
+| M2.5 x 6 countersunk | 18 | 4 battery shelf, 4 face to back, 4 `head_tray` to `head_back`, 4 Pi to `head_tray`, 2 `pico_carrier` to `head_tray` |
 | M2 x 12 (x 10 also works) | 4 | 2 for each motor clamp |
 | M2 x 8 | 5 | 2 servo, 1 link to neck (lengths from the model), 2 battery holder (x 6 also works, x 12 would touch the regulator) |
 | M2 x 6 | 1 | Link to servo horn; a longer one would touch the servo's case |
@@ -78,19 +78,17 @@ In `head_face`, from behind:
 
 In `head_back`:
 
-3. The speaker in its cup, facing the grille in the top, solder pads towards the open face, held with a bead of silicone.
+3. The speaker in its cup, facing the grille, solder pads down, held with a bead of silicone.
 4. The servo in the bottom, shaft towards the robot's left, with two M2 x 8. Then its horn, at the angle from part 1.
 5. The microphone, capsule in the sleeve on the left side, with a drop of hot glue on the board.
 
 On the table, on `head_tray`:
 
-   First, `pico_clip` on the flat side with two M2.5 x 6 from the other side (the Pi covers them later), its lips towards the robot's left.
-   Stick the two breadboards under it, end to end.
 6. The Pi alone, card in and camera ribbon plugged, nothing soldered to it, on the four posts with M2.5 x 6: chips towards the open face,
    USB ports towards the robot's left. Pass the ribbon through the Crickit's slot and press the Crickit onto the Pi's header, at the
    top. Nothing is soldered to its 40 holes: the Pi's pins go in them.
-7. The Pico, programmed and wired: slide its USB end under the lips of `pico_clip`, pins backwards, press the other end down until the hook
-   clicks. Its jumpers and the breadboards' are reached later through the opening in the back of the head.
+7. The Pico, programmed and wired: slide its USB end under the lips of `pico_carrier`, press the other end down until the hook
+   clicks, and screw the carrier to the top of the tray with M2.5 x 6. Put insulating tape on the Crickit's top edge.
 8. Plug in the Pico's USB cable and the 5 V. Both plugs need their plastic covers off to fit in the head: insulate them with heat-shrink.
    Tie the cables to the slots at the tray's sides, and test everything before the tray goes in.
 
