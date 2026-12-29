@@ -4,7 +4,6 @@ Made for a Bambu Lab P1P with a 0.4 mm nozzle. In Bambu Studio use File > Open P
 
 | File | What | Material |
 |------|------|----------|
-| `caster_click_test.3mf` | **print this first:** one caster pocket, about 20 min, to try the click before the tub | PLA |
 | `mochi_skeleton.3mf` | plate 1: head_face, with its own supports; plate 2: head_back; plate 3: base_tub; plate 4: base_dome and neck; plate 5: battery_shelf, head_tray, 2 wheel_rim, pico_carrier, 2 motor_clamp, 2 battery_nut, link | PLA |
 | `tire.stl` | 2, as they lie, no supports | TPU |
 

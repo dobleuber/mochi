@@ -112,7 +112,7 @@ On the table, on `head_tray`:
 
 - **Pi and Crickit.** The Crickit is held by the header only. 11 mm between the two boards, the length of the bare plugs and the bends of
   the cables are assumed, not measured.
-- **Ball casters.** The click is new: print its test first (`src/caster_test.py`).
+- **Ball casters.** The click held in a test print, a little loose; the fingers were adjusted after it and not printed again.
 - **Sensors and switch.** The base has windows for the edge sensors, the distance sensor and a 12 mm switch, but no mounts for the
   sensors: plan on hot glue.
 - **Edge sensors.** Their circuit is in [wiring](wiring.md#edge-sensors-tcrt5000-two) but has not been tried on the robot.

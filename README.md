@@ -107,10 +107,11 @@ pockets (`keel()`, sides at 45 degrees, open where the skins' tabs go in). The b
 ### Ball casters click in
 
 The casters' own screws only hold their caps on and are too short to reach through the floor (owner, 2026-12-29; the shop does not give
-their length). Each pocket now has a finger behind each ear, 14 mm long and 1.6 mm thick, that bends in the plane of the layers; its nub
-goes 0.8 mm under the ear, with 45° faces both ways. By beam formula (PLA, 2.8 GPa, friction 0.3): 1.0 % strain and 21 N to push the
-caster in as drawn, 1.3 % and 27 N if the pocket prints 0.25 mm tighter a side. The robot's weight goes through the pocket's roof, not through
-the fingers. The ears' height, 8.5 mm, was read off photos; the nub takes 8.2 to 9.2. `src/caster_test.py` makes the test. Not tried yet.
+their length). Each pocket now has a finger behind each ear that bends in the plane of the layers; its nub goes under the ear, with 45° faces
+both ways. The robot's weight goes through the pocket's roof, not through the fingers. The printed test (fingers 14 mm long, nub 0.8 mm)
+clicked and held the caster, a little loose (owner, 2026-12-29). The fingers are now 16 mm long and the nub 1.0 mm, which holds the ear
+0.4 mm higher. By beam formula (PLA, 2.8 GPa, friction 0.3) the push, 17 N as drawn, and the strain, 0.9 %, stay under the test's 21 N and
+1.0 %. This last change has not been printed. `src/caster_test.py` makes the coupon.
 
 ### Motor stops
 

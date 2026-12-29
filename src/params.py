@@ -122,9 +122,11 @@ CASTER_POCKET_D, CASTER_POCKET_L, CASTER_POCKET_EAR = 17.0, 23.6, 7.0
 # The caster clicks in and keeps its own screws, which only hold its cap on (they are too short to reach through the floor):
 # behind each ear a finger bends in the plane of the layers and its nub goes under the ear. The balls push on the roof, not on them.
 CASTER_HEAD_W = 5.0                                   # opening in the roof for the heads of the caster's own screws
-CLICK_L, CLICK_T, CLICK_BITE = 14.0, 1.6, 0.8         # finger root from the caster's centre, thickness, nub under the ear
+CLICK_L, CLICK_T, CLICK_BITE = 16.0, 1.6, 1.0         # finger root from the caster's centre, thickness, nub under the ear
 CLICK_SLIT, CLICK_ROOM = 0.7, 1.7                     # slits in front of the finger and behind it (it bends into this one)
-CLICK_TIP_Z, CLICK_TOP = 6.1, 12.0                    # the nub's point (takes ears 8.2 to 9.2 mm tall); top of the finger
+# the nub's point and the top of the finger. The test (14 long, 0.8 bite, point at 6.1) clicked and held, a little loose: these
+# hold the ear 0.4 higher with the same strain and push
+CLICK_TIP_Z, CLICK_TOP = 6.3, 12.0
 CASTER_LIFT = 0.3                                     # the balls hang this far off the ground: the wheels carry
 CASTER_WALL, CASTER_ROOF, CASTER_SLOT_W = 1.6, 2.0, 2.4
 
