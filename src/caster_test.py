@@ -12,7 +12,7 @@ from build import ROOT, export
 
 if __name__ == "__main__":
     add, cut = P.caster_pocket()
-    a = P.box(-14, 14, -16, 16, p.KEEL_Z, P.FLOOR_TOP) + add - cut
+    a = P.box(-12, 19, -18, 18, p.KEEL_Z, P.FLOOR_TOP) + add - cut
     c = bd.Pos(0, 0, p.CASTER_LIFT) * P.caster()
     print("overlap on the way in", [round(((bd.Pos(0, 0, -d) * c) & a).volume, 2) for d in (0, 1, 3, 6, 10)], "solids", len(a.solids()))
     export(bd.Pos(0, 0, -p.KEEL_Z) * a, ROOT / "stl" / "test" / "caster_pocket.stl")

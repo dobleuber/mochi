@@ -26,10 +26,10 @@ def main():
     tub, dome = P.base_parts()
     clamp, rim, tire = P.motor_clamp(), P.wheel_rim(), P.tire()
     base = {"tub": tub, "dome": dome, "shelf": P.battery_shelf(), "neck": P.neck(), "clamp": clamp, "rim": rim, "tire": tire,
-            "motor": P.n20(1), "other motor": P.n20(-1), "battery": P.battery(), "buck": P.buck(), "front caster": bd.Pos(p.CASTER_X[0], 0, 0) * P.caster(), "back caster": bd.Pos(p.CASTER_X[1], 0, 0) * P.caster(), "link": P.link()}
+            "motor": P.n20_back(1), "other motor": P.n20_back(-1), "battery": P.battery(), "buck": P.buck(), "front caster": bd.Pos(p.CASTER_X[0], 0, 0) * P.caster(), "back caster": bd.Pos(p.CASTER_X[1], 0, 0) * P.caster(), "link": P.link()}
     fixed = {"base": tub + dome + base["shelf"], "neck": P.neck(), "base parts": P.base_inside()}
     head = P.head_shell()
-    inside = {"pi + crickit": P.pi_stack(), "eyes": P.eyes(), "camera": P.camera(), "speaker": P.speaker(), "servo": P.servo(), "mic": P.mic(), "pico": P.pico(), "pico carrier": P.pico_carrier()}
+    inside = {"pi + crickit": P.pi_stack(), "eyes": P.eyes(), "camera": P.camera(), "speaker": P.speaker(), "servo": P.servo(), "mic": P.mic(), "pico": P.pico(), "pico carrier": P.pico_carrier(), "tray": P.head_tray()}
     out = {}
     face, back = P.split_head(head)
     rest = {}
@@ -38,15 +38,10 @@ def main():
             v = vol(pa, pb)
             if v > 0.05 and {a, b} != {"rim", "motor"}:      # the D bore grips the (round) shaft drawn for the motor
                 rest[f"{a} x {b}"] = round(v, 2)
-    # the widest motor stop, against everything it does not hold, and one that fits on its way down past the motors' backs
-    for k, part in base.items():
-        if "motor" not in k and vol(P.motor_stop(p.STOP_WIDTHS[-1]), part) > 0.05:
-            rest[f"motor stop x {k}"] = round(vol(P.motor_stop(p.STOP_WIDTHS[-1]), part), 2)
-    fits = max(w for w in p.STOP_WIDTHS if w <= 2 * (p.MOTOR_Y1 - p.N20_BODY_L))
-    motors = P.n20_back(1) + P.n20_back(-1)
-    down = max(vol(bd.Pos(0, 0, d) * P.motor_stop(fits), motors) for d in range(0, 16, 2))
+    # the motors as they really end at the back, all the way down into their cradles
+    down = max(vol(bd.Pos(0, 0, d) * (P.n20_back(1) + P.n20_back(-1)), tub) for d in (0, 1, 2, 4, 8, 12, 16))
     if down > 0.05:
-        rest["motor stop x motors, going in"] = round(down, 2)
+        rest["motors, going in, x tub"] = round(down, 2)
     out["parts at rest, mm3"] = rest
     # what rides in the head must stay inside its shell
     inner = P.HEAD_IN()

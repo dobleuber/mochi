@@ -2,7 +2,7 @@
 
     python3 src/check_pi_fit.py [mm between the boards, 11]
 
-The Pi's underside sits on the four posts of head_back, chips towards the face, USB at the robot's left; the Crickit plugs on in front, the
+The Pi's underside sits on the four posts of head_tray, chips towards the face, USB at the robot's left; the Crickit plugs on in front, the
 40-pin header at the top. Pi: from its mechanical drawing. Crickit: positions read off the owner's photo (2026-12-26), heights of standard
 connectors. The gap between the boards is assumed. The neck and the link are swept over the whole tilt range."""
 import pathlib, sys, tempfile
@@ -27,10 +27,16 @@ CRICKIT = {"Crickit board": (0, 65, 0, 56.5, -1.6, 0), "DC jack": (-3, 14, 37, 4
            "NEOPIXEL": (47.5, 58.5, 0.6, 8.4, 0, 8.7), "MOTOR": (55, 62.5, 7, 26.7, 0, 8.7), "DRIVE": (55, 62.5, 28.4, 47.7, 0, 8.7)}
 
 
+# Plugs without their plastic, and the start of their cables' bend: estimates. USB in the middle pair, the port next to the board.
+PLUGS = {"USB plug": (87.5, 96.5, 21, 33, 1, 6), "USB cable": (96.5, 103.5, 23, 31, 1.5, 5.5)}
+CRICKIT_PLUGS = {"5 V plug": (-17, -3, 37.7, 45.7, 1.5, 9.5), "5 V cable": (-23, -17, 39.7, 43.7, 3.5, 7.5),
+                 "wires on the terminals": (24, 62.5, 0.6, 47.7, 8.7, 18.7)}
+
+
 def boards():
     y0, z0 = p.PI_Y0 - p.PI_L / 2, p.PI_Z0
     return {n: P.box(face + c, face + d, y0 + u0, y0 + u1, z0 + v0, z0 + v1)
-            for face, group in ((PI_FACE, PI), (CRICKIT_FACE, CRICKIT)) for n, (u0, u1, v0, v1, c, d) in group.items()}
+            for face, group in ((PI_FACE, PI), (CRICKIT_FACE, CRICKIT), (PI_FACE, PLUGS), (CRICKIT_FACE, CRICKIT_PLUGS)) for n, (u0, u1, v0, v1, c, d) in group.items()}
 
 
 def mesh(shape):
@@ -41,7 +47,7 @@ def mesh(shape):
 
 def main():
     around = {"head_back": trimesh.load(STL / "head_back.stl"), "head_face": trimesh.load(STL / "head_face.stl")}
-    around |= {n: mesh(s) for n, s in {"pico": P.pico(), "pico_carrier": P.pico_carrier(), "speaker": P.speaker(), "servo": P.servo(), "displays": P.eyes(),
+    around |= {n: mesh(s) for n, s in {"pico": P.pico(), "pico_carrier": P.pico_carrier(), "tray": P.head_tray(), "speaker": P.speaker(), "servo": P.servo(), "displays": P.eyes(),
                                        "camera": P.camera(), "microphone": P.mic(), "neck arms": P.neck_sweep_in_head(grow=0),
                                        "link": P.link_sweep_in_head(), "horn": P.horn_sweep()}.items()}
     for name, shape in boards().items():

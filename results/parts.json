@@ -2,45 +2,45 @@
   "base_tub": {
     "material": "PLA",
     "qty": 1,
-    "volume_cm3": 62.6,
-    "mass_g": 77.6,
+    "volume_cm3": 100.7,
+    "mass_g": 124.9,
     "size_mm": [
-      110.8,
-      75.9,
-      37.7
+      133.0,
+      91.1,
+      45.7
     ]
   },
   "battery_shelf": {
     "material": "PLA",
     "qty": 1,
-    "volume_cm3": 11.8,
-    "mass_g": 14.6,
+    "volume_cm3": 21.1,
+    "mass_g": 26.1,
     "size_mm": [
-      86.0,
-      62.2,
-      10.0
+      117.0,
+      77.4,
+      12.0
     ]
   },
   "base_dome": {
     "material": "PLA",
     "qty": 1,
-    "volume_cm3": 26.1,
-    "mass_g": 32.4,
+    "volume_cm3": 38.3,
+    "mass_g": 47.5,
     "size_mm": [
-      109.0,
-      76.3,
-      23.6
+      131.1,
+      92.0,
+      28.4
     ]
   },
   "neck": {
     "material": "PLA",
     "qty": 1,
-    "volume_cm3": 20.2,
-    "mass_g": 15.0,
+    "volume_cm3": 35.6,
+    "mass_g": 26.5,
     "size_mm": [
-      56.0,
-      100.0,
-      71.2
+      67.2,
+      123.2,
+      85.0
     ]
   },
   "motor_clamp": {
@@ -57,45 +57,45 @@
   "wheel_rim": {
     "material": "PLA",
     "qty": 2,
-    "volume_cm3": 5.4,
-    "mass_g": 4.0,
+    "volume_cm3": 8.2,
+    "mass_g": 6.1,
     "size_mm": [
-      34.0,
-      8.0,
-      34.0
+      42.0,
+      8.5,
+      42.0
     ]
   },
   "tire": {
     "material": "TPU",
     "qty": 2,
-    "volume_cm3": 2.4,
-    "mass_g": 2.9,
+    "volume_cm3": 3.1,
+    "mass_g": 3.8,
     "size_mm": [
-      40.0,
-      6.4,
-      40.0
+      48.0,
+      6.9,
+      48.0
     ]
   },
   "head_face": {
     "material": "PLA",
     "qty": 1,
-    "volume_cm3": 22.2,
-    "mass_g": 27.6,
+    "volume_cm3": 31.7,
+    "mass_g": 39.2,
     "size_mm": [
-      18.1,
-      105.4,
-      84.3
+      21.7,
+      126.5,
+      101.1
     ]
   },
   "head_back": {
     "material": "PLA",
     "qty": 1,
-    "volume_cm3": 59.2,
-    "mass_g": 73.4,
+    "volume_cm3": 83.0,
+    "mass_g": 103.0,
     "size_mm": [
-      64.1,
-      117.3,
-      93.8
+      76.9,
+      140.8,
+      112.5
     ]
   },
   "link": {
@@ -131,46 +131,57 @@
       11.6
     ]
   },
+  "head_tray": {
+    "material": "PLA",
+    "qty": 1,
+    "volume_cm3": 14.7,
+    "mass_g": 18.2,
+    "size_mm": [
+      8.8,
+      100.0,
+      76.0
+    ]
+  },
   "_sim": {
-    "base_g": 141.6,
+    "base_g": 226.9,
     "base_com": [
-      2.66,
-      0.0,
-      34.9
+      3.48,
+      0.13,
+      41.22
     ],
-    "head_shell_g": 104.5,
+    "head_shell_g": 164.0,
     "head_shell_com": [
-      0.78,
-      0.34,
-      119.03
+      1.32,
+      0.49,
+      141.25
     ],
-    "rim_g": 4.0,
-    "tire_g": 2.9,
+    "rim_g": 6.1,
+    "tire_g": 3.8,
     "link_g": 0.4,
     "pi_com": [
-      -2.0,
-      -0.0,
-      118.0
+      -3.0,
+      4.0,
+      147.0
     ],
     "eyes_com": [
-      24.12,
+      31.32,
       0.8,
-      111.82
+      134.02
     ],
     "camera_com": [
-      30.01,
-      -0.0,
-      135.78
+      37.81,
+      0.0,
+      162.98
     ],
     "speaker_com": [
-      -34.2,
+      -42.41,
       0.0,
-      118.0
+      141.6
     ],
     "servo_com": [
       -6.72,
       -2.34,
-      82.0
+      105.2
     ]
   }
 }

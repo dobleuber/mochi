@@ -9,17 +9,20 @@ short link to a pin on the neck.
 
 # ------------------------------------------------------------------ shells (superellipsoids)
 # |x/a|^E + |y/b|^E combined with |z/c|^E; c is ctop above the centre and cbot below it.
+# 2026-12-29: the owner put the first robot together and there was no room to work in it. The shells and the skins are now S times
+# the first ones, about the origin; the bought parts are the same. "(first: ...)" gives the old value where it helps.
+S = 1.2
 E = 2.5
-BASE = dict(cx=2.0, cz=32.0, a=55.4, b=39.57, ctop=31.66, cbot=39.57)
-FLOOR_Z = 8.0           # underside of the base's floor, where the skins end
+BASE = dict(cx=2.0 * S, cz=32.0 * S, a=55.4 * S, b=39.57 * S, ctop=31.66 * S, cbot=39.57 * S)
+FLOOR_Z = 8.0 * S           # underside of the base's floor, where the skins end
 KEEL_Z = 5.3            # the floor is thicker inside that outline, down to here: 10 mm deep caster pockets; ground clearance
 WALL = 2.5              # base wall and floor
-SPLIT_Z = 40.0          # the base tub and dome part here; the battery goes in from above
+SPLIT_Z = 40.0 * S        # the base tub and dome part here; the battery goes in from above
 LIP = 1.2               # registration lip of the tub into the dome
 
-HEAD = dict(cx=0.0, cz=118.0, a=41.04, b=58.63, ctop=46.91, cbot=46.91)
+HEAD = dict(cx=0.0, cz=118.0 * S, a=41.04 * S, b=58.63 * S, ctop=46.91 * S, cbot=46.91 * S)
 HEAD_WALL = 2.0
-HEAD_SPLIT_X = 23.0     # face (front) and back of the head part here
+HEAD_SPLIT_X = 27.6     # face (front) and back of the head part here
 # Skin detents: small bumps on the head shell and the dome; each skin piece has dimples that click over
 # them. (x, z) on the shell surface, one per side. Head: mask (forward), hood / nape (back), ears cap (up,
 # bat). Dome: body cover chest and back. Each sits a few mm inside its piece's seam, so a piece only
@@ -37,8 +40,8 @@ DIMPLE_CLEAR = 0.15               # dimples in the skins: same sphere, this much
 # Head: (x, y) on the underside, both sides; the neck sweeps through everything nearer the middle.
 # 15 = mask (front of the seam at x = -3), -32.5 = nape / hood (further forward its pad hits the neck near +35 deg).
 # Base: (x, y) on the floor's underside, where the skin's tab sits in a recess; 46.5 = chest piece, -41.5 = back.
-SKIN_MAGNETS_HEAD = [(15.0, 42.0), (-32.5, 28.0)]
-SKIN_MAGNETS_BASE = [(46.5, 7.0), (-41.5, 12.0)]   # further out the pockets would break through the wall
+SKIN_MAGNETS_HEAD = [(18.0, 50.4), (-39.0, 33.6)]
+SKIN_MAGNETS_BASE = [(55.8, 8.4), (-49.8, 14.4)]   # further out the pockets would break through the wall
 MAG_L_D, MAG_L_T = 7.8, 2.8       # measured by the owner (diameter, thickness)
 MAG_S_D, MAG_S_T = 4.8, 1.5
 MAG_FIT_T = 0.2                   # pocket depth over the magnet's thickness
@@ -60,7 +63,7 @@ SKIN_BASE_TAB_W, SKIN_BASE_TAB_IN = 10.0, 5.0   # tab width; how far it reaches 
 # vertical slots in the head wall, under the mask's and the nape's edge (the cap seam is at z 121 there). The cap
 # goes on first, then mask and nape cover the tongues and their magnets hold everything. (x centre, z bottom);
 # the cap seam is at z 121 behind x = 0 and climbs to 129 at x = 15.
-CAP_TONGUES = [(12.0, 114.0), (-15.0, 112.0)]   # clear of the pivot boss (x 0 +- 6)
+CAP_TONGUES = [(14.4, 136.8), (-18.0, 134.4)]   # clear of the pivot boss (x 0 +- 6)
 CAP_TONGUE_W, CAP_TONGUE_T = 8.0, 1.0
 CAP_SLOT_SIDE, CAP_SLOT_IN = 0.3, 0.2   # slot clearance: each side along x; behind the tongue (towards the inside)
 # A lip at each tongue's foot reaches out under the mask / nape, into a groove in its inner face that runs from
@@ -73,7 +76,7 @@ CAP_LIP_H, CAP_LIP_DEPTH = 2.0, 0.5     # lip height; how far it reaches into th
 # It reaches 0.3 - 0.5 + 0.5 + 0.4 = 0.7 mm off the shell: at least 0.6 mm of skin stays over it.
 CAP_GROOVE_BELOW, CAP_GROOVE_ABOVE, CAP_GROOVE_TIP = 0.5, 0.5, 0.4
 # Recess / rib bands: x range of each band (rear tongue: nape, front tongue: mask), clear of the face split.
-CAP_BANDS = [(-2.0, 22.0), (-36.0, -2.0)]
+CAP_BANDS = [(-2.4, 26.4), (-43.2, -2.4)]
 CAP_TONGUE_Y_OUT = 0.5            # tongue's outer face this far inside the head's widest section (at cz)
 
 # Small round holes print about this much under their drawn diameter on the P1P (PLA): a 3.5 mm pin that was
@@ -82,13 +85,13 @@ CAP_TONGUE_Y_OUT = 0.5            # tongue's outer face this far inside the head
 HOLE_COMP = 0.4
 
 # ------------------------------------------------------------------ wheels and drive
-WHEEL_D = 40.0          # outside of the TPU tire
+WHEEL_D = 48.0          # outside of the TPU tire
 TIRE_T = 3.0
-WHEEL_W = 8.0
+WHEEL_W = 8.5
 AXLE_X, AXLE_Z = 0.0, WHEEL_D / 2
-WHEEL_Y = 38.0          # wheel centre: 1 mm off the well wall inside, 1.4 mm off the skins' fenders outside
-WELL_X = 24.0           # half length of a wheel well
-WELL_Y = 30.5           # inner face of a well wall
+WHEEL_Y = 44.5          # wheel centre: 1 mm off the well wall inside, 1.4 mm off the skins' fenders outside
+WELL_X = 28.8           # half length of a wheel well
+WELL_Y = 36.6           # inner face of a well wall
 
 # N20 gear motor (12 x 10 mm, 3 mm D shaft)
 N20_W, N20_H = 12.0, 10.0
@@ -101,20 +104,27 @@ CLAMP_T = 2.0               # motor clamp strap over the gearbox
 # N20_LEN, which includes the terminals; a 5 mm bearing boss stands 0.8 to 1.2 mm out of it and the two terminals 1.8 mm
 N20_BODY_L, N20_BOSS_D, N20_BOSS_L = 24.2, 5.0, 1.2
 N20_TERM_X, N20_TERM_L = 3.45, 1.8
-# motor stop: a block between the two motors, so that pushing a wheel on cannot push its motor in. The owner uses the widest that goes in
-STOP_WIDTHS = (11.2, 11.6, 12.0, 12.4, 12.8, 13.2)
-STOP_X = 11.0               # length along the car; the cradles are 12.3 wide inside
+# Behind each motor the tub has a step, so that pushing a wheel on cannot push its motor in (2026-12-29; before, a loose block between
+# the two motors, in six widths). It ends below the bearing boss and the terminals, so the motor still drops in from above.
+MOTOR_STOP_L = 24.5         # gearbox face to the step. On the first robot the 12.4 block (number 4) fitted: 24.3 for each motor, and 0.2 to drop in
+MOTOR_STOP_T, MOTOR_STOP_UNDER = 4.0, 0.4    # its thickness; air under the boss
 
 # Two ball casters, front and back: the robot rocks a little between them.
 # N20 / 3PI type, bought: 12 mm ball in a 16 mm housing with two ears, from the seller's drawing. The drawing says the holes
 # are 15 apart and shows 16.2, so they are slots. It goes in from below; its two screws go in from inside the base.
 CASTER_BALL_D = 12.0
-CASTER_X = (26.0, -32.0)          # the back one just clears the skins' magnets
+CASTER_X = (31.0, -36.0)          # the back one just clears the skins' magnets
 CASTER_D, CASTER_L, CASTER_H = 15.8, 22.0, 15.0     # housing, over the ears (along Y), table to mounting face
 CASTER_HOUSING_H, CASTER_EAR_W, CASTER_EAR_H = 11.6, 5.5, 8.5     # D, L and this height measured by the owner; ears on photos
 CASTER_HOLES = (15.0, 16.2)
 # the pocket as drawn: the first one (16.6 x 22.6, ears 5.6) printed 0.5 smaller and did not take the caster
 CASTER_POCKET_D, CASTER_POCKET_L, CASTER_POCKET_EAR = 17.0, 23.6, 7.0
+# The caster clicks in and keeps its own screws, which only hold its cap on (they are too short to reach through the floor):
+# behind each ear a finger bends in the plane of the layers and its nub goes under the ear. The balls push on the roof, not on them.
+CASTER_HEAD_W = 5.0                                   # opening in the roof for the heads of the caster's own screws
+CLICK_L, CLICK_T, CLICK_BITE = 14.0, 1.6, 0.8         # finger root from the caster's centre, thickness, nub under the ear
+CLICK_SLIT, CLICK_ROOM = 0.7, 1.7                     # slits in front of the finger and behind it (it bends into this one)
+CLICK_TIP_Z, CLICK_TOP = 6.1, 12.0                    # the nub's point (takes ears 8.2 to 9.2 mm tall); top of the finger
 CASTER_LIFT = 0.3                                     # the balls hang this far off the ground: the wheels carry
 CASTER_WALL, CASTER_ROOF, CASTER_SLOT_W = 1.6, 2.0, 2.4
 
@@ -125,54 +135,60 @@ CASTER_WALL, CASTER_ROOF, CASTER_SLOT_W = 1.6, 2.0, 2.4
 BATT_L, BATT_W, BATT_H = 77.4, 40.0, 20.5
 BATT_RIM_H, BATT_TAB_L, BATT_TAB_W, BATT_TAB_GAP = 15.0, 5.0, 6.4, 12.5
 BATT_HOLE = (8.5, 12.0)                        # range of the centres that the shelf takes
-BATT_Z = 33.0                                  # underside of the holder, on ledges of the shelf
-SHELF_Z = 28.0                                 # top of the battery shelf, a separate part: the motors go in first
+BATT_Z = 42.5                                  # underside of the holder, on ledges of the shelf
+SHELF_Z = 36.0                                 # top of the battery shelf, a separate part: the motors go in first
 BATT_NUT = (7.5, 5.3, 4.5)                     # printed nut for an M2 screw that slides under each hole
-BATT_X = 2.0                                   # centred under the dome
-SHELF_T = 2.0
-SHELF_POSTS = [(30.0, 29.0), (-30.0, 29.0)]    # M2.5 x 6 countersunk down into posts on the base wall, both sides
+BATT_X = 2.4                                   # centred under the dome
+SHELF_T = 2.5
+SHELF_POSTS = [(36.0, 34.5), (-36.0, 34.5)]    # M2.5 x 6 countersunk down into posts on the base wall, both sides
 # 5 V regulator (Mini560, 29 x 18 x 5.5; its panel strip snapped off), over the front caster with air under it.
 BUCK_L, BUCK_W, BUCK_T = 30.0, 18.0, 5.5       # along Y, along X, height
-BUCK_X, BUCK_Z = 26.0, 19.8                    # centre; underside of the board, clear of the caster's screw heads
-VENTS = [(17.0, 20.0), (22.0, 20.0), (27.0, 20.0)]     # x, |y| of slots in the floor beside it
-TCRT_X = 44.0           # TCRT5000 windows in the floor, ahead of the front caster
-TCRT_Y = 16.0
+BUCK_X, BUCK_Z = 31.0, 22.0                    # centre; underside of the board, clear of the caster's screw heads
+VENTS = [(22.0, 22.0), (27.0, 22.0), (32.0, 22.0)]     # x, |y| of slots in the floor beside it
+TCRT_X = 52.8           # TCRT5000 windows in the floor, ahead of the front caster
+TCRT_Y = 19.2
 VL53_W, VL53_H = 13.0, 18.0
-VL53_Z = 36.0           # VL53L0X window in the front of the base
+VL53_Z = 43.2           # VL53L0X window in the front of the base
 TCRT_L, TCRT_W = 10.8, 6.4      # window for a 10.2 x 5.8 mm TCRT5000
 # Dome to tub: four M3 x 6 countersunk screws dropped down bores from the top, seated just above the split.
-DOME_POSTS = [(sx * 14.0, sy * 29.2) for sx in (1, -1) for sy in (1, -1)]
+DOME_POSTS = [(sx * 17.0, sy * 35.0) for sx in (1, -1) for sy in (1, -1)]
 DOME_SEAT = 3.0                 # plastic between the split and the top of the screw head
 M3_HEAD_D, M3_CLEAR, M3_TAP = 6.4, 3.4, 2.6
 # Neck to dome: four M3 x 6 countersunk screws from inside the dome, up into the saddle.
-NECK_SCREWS = [(24.0, 20.0), (24.0, -20.0), (-11.0, 22.0), (-11.0, -22.0)]
+NECK_SCREWS = [(28.8, 24.0), (28.8, -24.0), (-13.2, 26.4), (-13.2, -26.4)]
 NECK_SCREW_GRIP = 2.8           # dome plastic under the neck screws' heads (measured at the outside surface)
-CABLE_X, CABLE_Y, CABLE_D = -5.0, -9.0, 12.0   # cable hole through dome and saddle
-HEAD_CABLE_X, HEAD_CABLE_Y = -11.0, -22.0      # and into the head, beside the servo (nape side: masks stay as they are)
+CABLE_X, CABLE_Y, CABLE_D = -6.0, -10.8, 17.0   # cable hole through dome and saddle
+HEAD_CABLE_X, HEAD_CABLE_Y = -13.2, -26.4      # and into the head, beside the servo (nape side: masks stay as they are)
 
 # ------------------------------------------------------------------ head insides (world frame, head level)
-PIVOT_X, PIVOT_Z = 0.0, 116.0     # tilt axis along Y: the head's centre of mass
+PIVOT_X, PIVOT_Z = 0.0, 139.2     # tilt axis along Y: the head's centre of mass
 TILT_UP, TILT_DOWN = 35.0, 8.0    # degrees
-ARM_Y0, ARM_Y1 = 46.0, 50.0       # neck arms run inside the head in this slab of |y|
-ARM_W = 10.0                      # arm width along X
-NECK_TOP = 66.5                   # top of the neck saddle on the base dome
+ARM_Y0, ARM_Y1 = 57.3, 61.6       # neck arms run inside the head in this slab of |y|
+ARM_W = 12.0                      # arm width along X
+NECK_TOP = 79.8                   # top of the neck saddle on the base dome
 PIVOT_BOSS_D = 12.0
 
 PI_L, PI_W, PI_T = 85.0, 56.0, 1.5
 PI_HOLES = [(3.5, 3.5), (61.5, 3.5), (3.5, 52.5), (61.5, 52.5)]
-PI_Y0 = -1.5                      # the stack sits off centre so both neck arms clear it by 2 mm
-PI_BOARD_X = 9.0                  # front of the room for the Pi and Crickit, less 4 (85 mm along Y, 56 along Z)
-PI_Z0 = 90.0                      # bottom edge of the board
+PI_Y0 = 2.5                      # the stack sits off centre so both neck arms clear it by 2 mm
+PI_BOARD_X = 8.0                  # front of the room for the Pi and Crickit, less 4 (85 mm along Y, 56 along Z)
+PI_Z0 = 119.0                      # bottom edge of the board
 STACK_BACK = 26.0                 # from there back to the posts, where the Pi's underside sits
+
+# Head tray: a plate that carries the Pi with the Crickit, and the Pico on its carrier, all wired on the table. It goes in from the
+# front, onto four bosses of head_back, with M2.5 x 6 screws outside the boards.
+TRAY_X, TRAY_T = -26.0, 2.8        # its back; thickness
+TRAY_Z = (109.0, 185.0)
+TRAY_SCREWS = [(45.5, 114.0), (-45.5, 114.0), (40.0, 178.4), (-40.0, 178.4)]
 
 # Eyes: GC9A01 1.28" round displays on a red 50 x 36 board with a microSD socket (Didacticas Electronicas
 # TFT-CIRC-1.28-GC9A01-SD). The board's size is the shop's; the rest is measured on photos of the real ones, corrected
 # for perspective (about +-0.5 mm). The board stands upright behind the face, its pins at the top (the picture is
 # turned 90 deg on it: set that in software).
 EYE_WINDOW_D = 33.0               # the lit circle is 32.4
-EYE_Y = 22.0
-EYE_Z = 111.0
-EYE_BOARD_X = 24.4                # front face of the board: its lower corners come within the wall, 2 mm there
+EYE_Y = 26.4
+EYE_Z = 133.2
+EYE_BOARD_X = 31.6                # front face of the board: its lower corners come within the wall, 2 mm there
 EYE_BOARD_L, EYE_BOARD_W, EYE_BOARD_T, EYE_BOARD_R = 50.0, 36.0, 1.6, 6.0
 EYE_GLASS_D, EYE_GLASS_T = 37.0, 2.2                        # round glass: catalogue 35.6, 37 on the photo; height over the board
 EYE_CENTRE_L = 25.4               # from the board's edge by the pins to the centre of the glass
@@ -186,8 +202,8 @@ EYE_BOSS_D = 7.0
 # square sensor module. The board sits ahead of the displays, connector down. The holes and the board's outline are
 # also those of the Camera Module 2 and 3, but their lens modules are bigger: change the housing for those.
 CAM_W, CAM_BELOW, CAM_ABOVE = 25.0, 9.5, 14.5
-CAM_Z = 136.0                     # lens height, a forehead eye
-CAM_FACE_X = 30.2                 # front face of the board
+CAM_Z = 163.2                     # lens height, a forehead eye
+CAM_FACE_X = 38.0                 # front face of the board
 CAM_PCB_T, CAM_CONN_T, CAM_CONN_H = 1.0, 2.8, 5.6
 CAM_HOUSING, CAM_HOUSING_L, CAM_LENS_L = 8.5, 4.0, 5.2      # module side and depth, lens front ahead of the board
 CAM_LENS_D = 7.5
@@ -200,23 +216,23 @@ SPEAKER_D, SPEAKER_RIM_T = 28.4, 3.8
 SPEAKER_BACK_D, SPEAKER_T = 20.8, 8.6       # magnet; thickness over all
 SPEAKER_CUP = 6.0                 # depth of its cup: 2.2 over the frame for a bead of silicone
 SPEAKER_NOTCH = 19.0              # width of the cup's low side, downwards: the solder pads take 18 of the edge
-SPEAKER_Z = 118.0
+SPEAKER_Z = 141.6
 # Face to back: M2.5 x 6 countersunk from the front, under the mask: (y, z), head seat at JOIN_SEAT_X.
-JOINTS = [(0, 158), (0, 84), (50, 120), (-50, 120)]   # the low one between the two eye boards
-JOIN_SEAT_X = 25.2
+JOINTS = [(0, 189.6), (0, 100.8), (60, 144), (-60, 144)]   # the low one between the two eye boards
+JOIN_SEAT_X = 29.8
 
 # MAX9814 electret microphone board, read by a Raspberry Pi Pico that sends the sound on to the Pi (firmware/head_pico).
 # The board (clone of Adafruit's 1713; sizes from photos and catalogues, on the safe side) stands on its edge inside
 # the left wall, its capsule behind the hole the skins have there, the pins towards the back.
-MIC_X, MIC_Z = 1.0, 137.0         # the 10 mm hole in the skins
-MIC_CAP_Z, MIC_CAP_Y = 134.0, 54.0          # capsule: its height, its front face. As high as the wall's curve lets it
+MIC_X, MIC_Z = 1.2, 164.4         # the 10 mm hole in the skins
+MIC_CAP_Z, MIC_CAP_Y = 160.8, 65.0          # capsule: its height, its front face. As high as the wall's curve lets it
 MIC_HOLE_D = 8.4                            # hole in the head, on the capsule's axis: a lip stops the capsule
 MIC_CAP_D, MIC_CAP_L = 9.7, 7.0
 MIC_L, MIC_W, MIC_IN = 27.0, 15.2, 6.5      # board; capsule centre from the board's end
 MIC_BACK_T = 2.6                            # board and the parts behind it
 # Raspberry Pi Pico (51 x 21, holes 47 x 11.4) under the top of the head, over the Pi, its parts downwards
 PICO_L, PICO_W, PICO_T, PICO_PARTS = 51.0, 21.0, 1.0, 2.8
-PICO_X, PICO_Z = -0.5, 155.5                # centre; underside of the board. Parts upwards, header pins downwards
+PICO_X, PICO_Z = -10.0, 186.0                # centre; underside of the board. Parts upwards, header pins downwards
 PICO_USB_W, PICO_USB_OUT = 8.0, 1.3         # micro-USB shell: width, how far it stands past the board
 PICO_ROW, PICO_SOLDER = 8.89, 1.6           # header rows at +-PICO_ROW from the middle; solder above the board
 PICO_HEADER_T, PICO_PIN_L = 2.5, 8.5        # header plastic, and its pins' tips, below the board
@@ -224,7 +240,7 @@ PICO_HEADER_T, PICO_PIN_L = 2.5, 8.5        # header plastic, and its pins' tips
 # from the front hold the carrier to two bosses of head_back
 CARRIER_W, CARRIER_FLOOR = 14.4, 2.0        # it fits between the header rows
 CARRIER_TAB_T = 3.0
-CARRIER_SCREW = (32.0, 150.0)               # |y|, z
+CARRIER_SCREW = (32.0, 180.5)               # |y|, z
 
 # TS90A / SG90-class micro servo, in the bottom of the head, shaft along +Y
 SERVO_L, SERVO_W, SERVO_H = 22.5, 11.8, 22.7
@@ -232,18 +248,18 @@ SERVO_TAB_L, SERVO_TAB_T, SERVO_TAB_Z = 4.7, 2.5, 15.9
 SERVO_SHAFT_X = 5.9      # shaft from the servo's end
 SERVO_BLOCK_EXTRA = 2.0  # the real servo's tabs stand this far past the modelled face (servo_cradle_20 test)
 SERVO_SPLINE = 4.0
-SERVO_SHAFT = (-12.0, 82.0)        # x, z of the servo shaft, head level
+SERVO_SHAFT = (-12.0, 105.2)        # x, z of the servo shaft, head level
 SERVO_BODY = 1                    # the case runs from the shaft towards +X (1) or -X (-1)
 SERVO_Y0 = -14.0                  # servo case spans SERVO_Y0 .. SERVO_Y0 + SERVO_H; the shaft points to +Y
 HORN_R = 12.0                     # link hole on the horn arm
 HORN_ANGLE0 = -10.0               # horn angle (deg, from +X towards +Z) with the head level
-NECK_PIN = (-8.0, 68.0)            # x, z of the pin on the neck the link pulls on
+NECK_PIN = (-8.0, 91.2)            # x, z of the pin on the neck the link pulls on
 LINK_T = 3.0                      # printed link thickness
 
 # ------------------------------------------------------------------ masses, grams (catalogue or estimates)
 MASS = {
     "pi4": 46, "crickit": 30, "battery": 2 * 47 + 15, "buck": 5, "n20": 2 * 10, "servo": 9,
-    "eyes": 2 * 15, "camera": 3, "speaker": 8, "mic": 3, "pico": 3, "wiring": 25,
+    "eyes": 2 * 15, "camera": 3, "speaker": 8, "mic": 3, "pico": 3, "wiring": 35,
 }
 PLA_DENSITY = 1.24e-3    # g/mm^3
 TPU_DENSITY = 1.21e-3

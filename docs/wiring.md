@@ -49,24 +49,21 @@ frames lost while the eyes moved. It has not run on the real boards yet, and nei
 ## How the Pi and the Crickit sit in the head
 
 **The Crickit faces the open face, the row of 40 pins at the top, the USB ports at the robot's left.** The Pi's underside goes on the four posts of
-`head_back`. Earlier versions of this page had the boards the other way round, facing the back: that way no terminal can be reached, and the
-Crickit's jack meets a neck arm when the head tilts. The owner put them the right way round, and the posts fit both.
+`head_tray`, which is wired on the table and then slides into `head_back`.
 
-`python3 src/check_pi_fit.py` compares the two boards, connector by connector, with everything else in the head over the whole tilt (Crickit
-placed from a photo, 11 mm between the boards assumed: Adafruit's guide only calls the header "extra long"; at 17 mm the boards still clear
-everything but the audio jack below, with 6 mm less in front). Free space in front of each connector, face closed:
+`python3 src/check_pi_fit.py` compares the two boards, connector by connector, with everything else in the head over the whole tilt. These
+are the figures for the second size (2026-12-29). Assumed, not measured: 11 mm between the boards (Adafruit's guide only calls the
+header "extra long"), the Crickit's connectors placed from a photo, the plugs out of their plastic covers, and the bends of the cables.
 
-| Connector | Used | Free |
+| Connector | Used | Free, face closed |
 |-----------|------|------|
-| Crickit's servo, signal and motor terminals | yes | 12 mm or more towards the displays; motor wires turn within 3 mm of the Pi's USB and network shells |
-| Crickit's speaker terminal | yes | open to the front for the screwdriver; its wires go in from below, with 2.6 mm to the servo: bend them first |
+| Crickit's servo, signal, motor and speaker terminals | yes | more than 5 mm, wires included |
 | Camera ribbon | yes | straight out through the Crickit's slot, then folded towards the camera |
-| Crickit's DC jack | yes | 7 mm: no plug fits. It clears the neck arm by 2.4 mm |
-| USB-C, HDMI (bottom) | no | 6 mm, 1 to 13 mm |
-| Audio (bottom) | no | **the model has it 0.4 mm into the servo's case.** Try it with the servo in: if it touches, file 1 mm off the jack's plastic lip |
-| USB, Ethernet (robot's left) | one USB, for the Pico | 1 to 2 mm; about 9 mm at the middle pair, port next to the board: not settled |
-| microSD (robot's right) | yes | 4 mm: write the card first; to change it, unscrew the Pi |
-| Pico's carrier, above | | 0.5 mm from the Crickit's edge: insulating tape on that edge |
+| Crickit's DC jack | yes, bare plug | more than 5 mm; its cable passes 2.3 mm from the wall |
+| USB, middle pair, port next to the board | yes, bare plug, for the Pico | the tightest: plug 1.2 mm from the microphone's board and 2.7 mm from the neck arm, cable 0.9 mm from the wall |
+| USB-C, HDMI, audio (bottom) | no | 1.5 to 5 mm |
+| microSD (robot's right) | yes | 3.7 mm: write the card first; to change it, take the tray out |
+| Pico's carrier, above | | 2 mm from the Crickit's edge: insulating tape on that edge |
 
 With the head closed the Pi is reached over Wi-Fi only (SSH): set both up when writing the card, and test everything on the table first.
 

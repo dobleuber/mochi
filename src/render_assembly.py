@@ -101,6 +101,7 @@ def main():
         ("camera", solid(P.camera()), BOARD, (85, 0, 35)),
         ("displays", solid(P.eyes()), BLACK, (78, 0, 0)),
         ("Pi + Crickit", solid(P.pi_stack()), BOARD, (30, 0, 0)),
+        ("head_tray", printed("head_tray"), PRINTED, (-8, 0, 0)),
         ("Pico", solid(P.pico()), BOARD, (30, 0, 62)),
         ("pico_carrier", printed("pico_carrier"), PRINTED, (30, 0, 40)),
         ("microphone", solid(P.mic()), BOARD, (30, 45, 0)),

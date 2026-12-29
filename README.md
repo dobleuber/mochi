@@ -6,19 +6,17 @@ what Meshy designs in [`docs/meshy-plan.md`](docs/meshy-plan.md).
 
 ![Mochi](media/mochi_level.png)
 
-**Status:** second CAD version, concept B "Dango" (chosen from [`concepts/`](concepts/README.md)), with a
-MuJoCo model and the checks below. The fit tests are done and the final parts are being printed (25 December 2026); the robot is not
-assembled yet. On 2026-12-21 a review found parts that
-overlapped or could not be put together (wheels, motors, buck, camera, nape screw, link, cable path); this version
-fixes them, and `check_clearance.py` now compares every pair of parts.
+**Status:** third CAD version. The first size was printed and assembled in December 2026: the skins fitted well, but there was no room
+to wire it. On 2026-12-29 the shells and skins grew 20 % (`S` in `src/params.py`) around the same bought parts, and the robot got motor stops
+in the tub, casters that click in, and a tray for the head's boards. This size has not been printed yet.
 
-About 111 × 117 × 165 mm (base 111 × 76 mm, head 117 mm wide) and 547 g.
+About 133 × 141 × 198 mm (base 133 × 91 mm, head 141 mm wide) and 732 g without a skin.
 
 ![Mochi from the side, looking up](media/mochi_look_up_side.png) ![Inside](media/mochi_xray.png)
 
 ## Body
 
-- **Base:** a round tub and dome (split at 40 mm) holding the two N20s on a centre axle, a ball caster
+- **Base:** a round tub and dome (split at 48 mm) holding the two N20s on a centre axle, a ball caster
   in front and one behind, the battery on a shelf over the motors, the 5 V regulator (Mini560) over
   the front caster, two TCRT5000 windows in the floor ahead of the front caster and a VL53L0X window
   in front. The wheels run in wells cut into the base.
@@ -55,17 +53,17 @@ The shells come out solid with 3 walls; the neck, clamps and rims take 4 walls a
 
 | Part | Material | Qty | Size (mm) | Mass (g) |
 |------|----------|-----|-----------|----------|
-| base_tub | PLA | 1 | 111 × 76 × 38 | 78 |
-| battery_shelf | PLA | 1 | 86 × 62 × 10 | 15 |
-| battery_nut | PLA | 2 | 8 × 5 × 5 | 0.2 |
-| base_dome | PLA | 1 | 109 × 76 × 24 | 32 |
-| neck | PLA | 1 | 56 × 100 × 71 | 15 |
+| base_tub | PLA | 1 | 133 × 91 × 46 | 125 |
+| battery_shelf | PLA | 1 | 117 × 77 × 12 | 26 |
+| battery_nut | PLA | 2 | 8 × 5 × 4 | 0.2 |
+| base_dome | PLA | 1 | 131 × 92 × 28 | 48 |
+| neck | PLA | 1 | 67 × 123 × 85 | 26 |
 | motor_clamp | PLA | 2 | 22 × 15 × 7 | 1 |
-| motor_stop_1 to 6 | PLA | 1 of the 6 | 15 × 11 to 13 × 11 | 1 |
-| wheel_rim | PLA | 2 | 34 × 8 × 34 | 4 |
-| tire | TPU | 2 | 40 × 6 × 40 | 3 |
-| head_face | PLA | 1 | 18 × 105 × 84 | 28 |
-| head_back | PLA | 1 | 64 × 117 × 94 | 73 |
+| wheel_rim | PLA | 2 | 42 × 8 × 42 | 6 |
+| tire | TPU | 2 | 48 × 7 × 48 | 4 |
+| head_face | PLA | 1 | 22 × 126 × 101 | 39 |
+| head_back | PLA | 1 | 77 × 141 × 112 | 103 |
+| head_tray | PLA | 1 | 9 × 100 × 76 | 18 |
 | link | PLA | 1 | 14 × 3 × 18 | 0.4 |
 | pico_carrier | PLA | 1 | 14 × 72 × 12 | 4 |
 
@@ -106,15 +104,27 @@ owner preferred. So that the balls still reach the ground (they hang 0.3 mm off 
 pockets (`keel()`, sides at 45 degrees, open where the skins' tabs go in). The base now clears the ground by 5.3 mm instead of 8.
 `src/caster_test.py` makes the coupon.
 
-### Motor stop
+### Ball casters click in
 
-Found while assembling the base (2026-12-26): nothing stood behind the N20s, so pushing a wheel on pushed its motor in, and then the
-wheel came off. The clamps only hold the motors down. The cradles are open at the back because the motors go in at an angle, and the
-26 mm drawn for the motor includes its terminals: by Pololu's drawing of the same size, the body ends 24 to 24.4 mm behind the gearbox
-face, so a motor could slide about 10 mm. `motor_stop` is a block that drops in between the two motors, bears on the upper edge of both
-bodies, clear of their bosses and terminals, and is kept down by the battery shelf; no other part changes. The gap should be 12.2 to
-12.6 mm, but N20s vary, so it comes in six widths, 11.2 to 13.2 mm, numbered from the narrowest: use the widest that goes in by hand.
-Not tried on the robot yet, and neither is how hard the rim's D bore grips the shaft (6.5 of its 8 mm) once the motor stays put.
+The casters' own screws only hold their caps on and are too short to reach through the floor (owner, 2026-12-29; the shop does not give
+their length). Each pocket now has a finger behind each ear, 14 mm long and 1.6 mm thick, that bends in the plane of the layers; its nub
+goes 0.8 mm under the ear, with 45° faces both ways. By beam formula (PLA, 2.8 GPa, friction 0.3): 1.0 % strain and 21 N to push the
+caster in as drawn, 1.3 % and 27 N if the pocket prints 0.25 mm tighter a side. The robot's weight goes through the pocket's roof, not through
+the fingers. The ears' height, 8.5 mm, was read off photos; the nub takes 8.2 to 9.2. `src/caster_test.py` makes the test. Not tried yet.
+
+### Motor stops
+
+In the first size nothing stood behind the N20s, so pushing a wheel on pushed its motor in and the wheel came off (2026-12-26). A loose
+block between the motors fixed it: of six widths, 12.4 mm fitted the owner's motors. The tub now has a step behind each motor,
+24.5 mm from the gearbox face: half of what that block left, plus 0.2 mm to drop the motor in.
+
+### Why 20 %
+
+The bought parts with their plugs, cable bends and hands were put in the model at four sizes
+([3D Builds](https://claude.ai/artifact/KkYTxBhghc7abUpGyhY6og)). At the first size the plugs go through the wall; at +10 % the USB plug
+hits the neck arm; at +20 % everything clears, with the USB and 5 V plugs out of their plastic covers (the tightest, in the final
+parts, is the USB plug: 1.2 mm from the microphone's board, its cable 0.9 mm from the wall); +30 % adds little.
+Covered plugs would need a head about 40 % wider. The 11 mm between the Pi and the Crickit, the bare plugs' lengths and the bends are assumed.
 
 ### Battery shelf
 
@@ -179,7 +189,11 @@ test.
   base parts; horn and link against everything, the neck included. The head's slots are cut by the neck swept over the
   range with 1.2 mm of clearance.
 
-One-off check (2026-12-22): the panda's four pieces with their magnet pads do not overlap the head or the base at rest, and
+At the second size (2026-12-29): the eight skins, with their magnets, against the skeleton at rest and over the five angles: no overlap.
+The bat's and the astronaut's rubbed the neck arms by 0.3 mm, so `screws.py` now clears the arms' way in every mask and nape. The neck
+strength and mount figures below are for the first size.
+
+One-off check (2026-12-22, first size): the panda's four pieces with their magnet pads do not overlap the head or the base at rest, and
 its head pads clear the neck and dome over the tilt range. The other skins still have the screw version, until the magnet
 test (`stl/test/iman_*`) is done. Printed 2026-12-23: the magnets fit in the mask, chest and floor coupons, not in the head's, whose
 pocket prints lying down with its mouth leaning down and had no support under the lip. Its v3 is 0.2 mm wider, with a 45° roof.
@@ -204,13 +218,13 @@ at 3 N the arms move 0.9 mm, and the Pi has 2 mm of room on each side.
 
 | Check | Result |
 |-------|--------|
-| Weight on wheels / front caster / back caster | 65 % / 23 % / 12 %; centre of mass 69 mm up, 2 mm ahead of the axle |
-| Head's centre of mass from the tilt axis | under 1 mm; holding the head takes 0.002–0.013 kg·cm |
+| Weight on wheels / front caster / back caster | 61 % / 25 % / 14 %; centre of mass 83 mm up, 2.5 mm ahead of the axle |
+| Head's centre of mass from the tilt axis | under 1 mm; holding the head takes 0.005–0.035 kg·cm |
 | Tilt 0° → 35° / 35° → −8° | 0.22 s / 0.25 s (the servo slews at full torque) |
-| Top speed | 0.35 m/s |
-| Start and full stop from top speed | pitch under 1.4°, head moves 1.3°, servo peak 0.09 kg·cm; stops in 26 mm (without a skin) |
-| Spin in place | 441°/s, a turn in 0.82 s, the centre drifts 1 mm |
-| Desk edge, 50 ms from the TCRT seeing it to braking | safe up to 0.15 m/s, stopping the motors or reversing them; at 0.20 m/s the front ball passes the edge by 3 mm, at 0.25 m/s it falls |
+| Top speed | 0.42 m/s |
+| Start and full stop from top speed | pitch about 1°, head moves 1.5°, servo peak 0.12 kg·cm; stops in 40 mm (without a skin) |
+| Spin in place | 437°/s, a turn in 0.82 s, the centre drifts 1 mm |
+| Desk edge, 50 ms from the TCRT seeing it to braking | safe up to 0.15 m/s, stopping the motors or reversing them; at 0.20 m/s the front ball stops 2 mm from the edge, at 0.25 m/s it falls |
 
 What that means for the software: near an edge, drive at 0.10 m/s, never over 0.15 m/s.
 The VL53L0X and the camera can allow faster driving in the open.

@@ -1,14 +1,18 @@
 {
-  "parts at rest, mm3": {},
+  "parts at rest, mm3": {
+    "tub x front caster": 0.25,
+    "tub x back caster": 0.25
+  },
   "outside the head shell, mm3": {
     "pi + crickit": 0,
-    "eyes": 7.3,
+    "eyes": 0,
     "camera": 0,
     "speaker": 0,
-    "servo": 9.1,
-    "mic": 4.3,
+    "servo": 0,
+    "mic": 0.6,
     "pico": 0,
-    "pico carrier": 0
+    "pico carrier": 0,
+    "tray": 0
   },
   "-8 deg": {
     "horn_deg": -2.1,

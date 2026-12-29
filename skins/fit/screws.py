@@ -4,6 +4,9 @@ grooves in the mask and nape that their lips slide along.
 
     python3 skins/fit/screws.py IN_DIR OUT_DIR [THEME ...]     (IN_DIR/OUT_DIR hold skin_<theme>/ folders)
 
+The pieces in IN_DIR are the first ones, made for the first, smaller robot: they are scaled by p.S about the origin of the robot frame, as
+the shells were. The eye holes would then show the skeleton around the displays, which did not grow, so a ring closes them again.
+
 The pieces are printed in their own orientation; print_placement.json has, for each one, the rigid transform to
 the robot frame (found by matching it to skins/fitted/<name>/skin.glb, ICP, ~0.5 mm). The features come from
 src/parts.py (skin_head_pads, skin_base_tabs, cap_tongues), the same numbers the skeleton's pockets use.
@@ -20,6 +23,8 @@ import parts as P
 # tongues (they would hit the mask) and no groove in the mask; the rear lips under the nape hold the cap,
 # and the cap holds the mask.
 CAP_OVER_MASK = {"perro"}
+
+EYE_RING_T = 1.6
 
 # Themes with no ears cap (a hood instead): no grooves in the mask and hood.
 NO_CAP = {"astronauta", "muneco_nieve"}
@@ -40,9 +45,18 @@ def from_mf(m):
 def cad(part):
     if part is None or not part.solids():
         return mf.Manifold()
-    f = tempfile.mktemp(suffix=".stl")
-    bd.export_stl(part, f, tolerance=0.02, angular_tolerance=0.1)
-    return to_mf(trimesh.load(f))
+    out = mf.Manifold()
+    for solid in part.solids():
+        f = tempfile.mktemp(suffix=".stl")
+        for tol, ang in ((0.02, 0.1), (0.03, 0.15), (0.01, 0.08), (0.05, 0.2), (0.005, 0.05)):      # some leave hairline gaps
+            bd.export_stl(solid, f, tolerance=tol, angular_tolerance=ang)
+            m = trimesh.load(f)
+            if m.is_watertight or (m.fill_holes() and m.is_watertight):
+                break
+        else:
+            raise RuntimeError(f"no closed mesh for a solid of {solid.volume:.1f} mm3 at {solid.center()}")
+        out = out + to_mf(m)
+    return out
 
 
 def rigid(M):
@@ -78,13 +92,13 @@ def features(role, piece, theme=""):
         add, cut = P.skin_head_pads(p.SKIN_MAGNETS_HEAD[0][0])
         if theme in CAP_OVER_MASK or theme in NO_CAP:
             return add, cut, None
-        return add, cut + P.cap_lip_groove(-3.5, 30.0), P.cap_rib(-3.5, 30.0)
+        return add, cut + P.cap_lip_groove(-3.5 * p.S, 30.0 * p.S), P.cap_rib(-3.5 * p.S, 30.0 * p.S)
     if role == "nape":
         add, cut = P.skin_head_pads(p.SKIN_MAGNETS_HEAD[1][0])
         cut += P.head_cable_hole(0.5)
         if theme in NO_CAP:
             return add, cut, None
-        return add, cut + P.cap_lip_groove(-2.5, -30.0), P.cap_rib(-2.5, -30.0)
+        return add, cut + P.cap_lip_groove(-2.5 * p.S, -30.0 * p.S), P.cap_rib(-2.5 * p.S, -30.0 * p.S)
     if role == "chest":
         return (*P.skin_base_tabs(p.SKIN_MAGNETS_BASE[0][0]), None)
     if role == "back":
@@ -95,16 +109,40 @@ def features(role, piece, theme=""):
     return None, None, None
 
 
+def eye_rings():
+    """What closes the scaled eye holes down to the skeleton's window: a layer on the shell, 0.3 off it."""
+    ring = bd.Part()
+    for s in (1, -1):
+        ring += P.xcyl(0, P.FAR, s * p.EYE_Y, p.EYE_Z, p.EYE_WINDOW_D * p.S + 2.0) - P.xcyl(0, P.FAR, s * p.EYE_Y, p.EYE_Z, p.EYE_WINDOW_D)
+    return ring & (P.HEAD_OUT(0.3 + EYE_RING_T) - P.HEAD_OUT(0.3))
+
+
+def arm_sweep(clear=0.5, steps=30):
+    """Where the neck arms pass, seen from the head over the whole tilt: a thick skin must not reach in there."""
+    out = mf.Manifold()
+    h, w = p.PIVOT_Z - 80.0, p.ARM_W + 2 * clear
+    for t in np.linspace(-p.TILT_DOWN - 1, p.TILT_UP + 1, steps):
+        T = trimesh.transformations.rotation_matrix(np.radians(t), [0, 1, 0], [p.PIVOT_X, 0, p.PIVOT_Z])
+        for y in (p.ARM_Y0 - clear, -p.ARM_Y1 - clear):
+            arm = mf.Manifold.cube([w, p.ARM_Y1 - p.ARM_Y0 + 2 * clear, h]).translate([p.PIVOT_X - w / 2, y, 80.0])
+            out = out + arm.transform(T[:3])
+    return out
+
+
 def build(role, robot, theme):
     """The piece (robot frame, trimesh) with its magnet features, as a manifold."""
     add, cut, rib = features(role, robot, theme)
     out = to_mf(robot) + cad(add)
+    if role == "mask":
+        out = out + cad(eye_rings())
     if rib is not None:
         out = out + clip_rib(cad(rib), robot)
     if cut is not None:
         out = out - cad(cut)
     if role in ("mask", "nape", "cap"):         # the skins' microphone hole, made longer down to the capsule's axis
-        out = out - cad(P.ycyl(p.MIC_X, 40, 80, p.MIC_CAP_Z, 10))
+        out = out - cad(P.ycyl(p.MIC_X, 40, P.FAR, p.MIC_CAP_Z, 10))
+    if role in ("mask", "nape"):
+        out = out - arm_sweep()
     return out
 
 
@@ -122,6 +160,7 @@ def main():
         m = trimesh.load(f)
         robot = m.copy()
         robot.apply_transform(M)
+        robot.apply_scale(p.S)
         res = from_mf(build(role, robot, theme))
         res.apply_transform(np.linalg.inv(M))
         (dst / f"skin_{theme}").mkdir(parents=True, exist_ok=True)

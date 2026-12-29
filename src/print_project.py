@@ -20,14 +20,14 @@ import trimesh
 from supports import RELS, TYPES
 
 BED, STRIDE = 256.0, 256.0 * 1.2
-GAP, ROW = 14.0, 200.0                                  # between the pieces of a plate; longest row of them
+GAP, ROW = 14.0, 220.0                                  # between the pieces of a plate; longest row of them
 PRINTER, PROCESS, FILAMENT = "Bambu Lab P1P 0.4 nozzle", "0.20mm Standard @BBL P1P", "Bambu PLA Basic @BBL P1P"
 COMMON = dict(extruder=1, layer_height=0.2, wall_loops=3, wall_generator="arachne", brim_type="outer_only", brim_width=5)
 TREE = dict(enable_support=1, support_type="tree(auto)", support_threshold_angle=30)
 OUTSIDE = dict(TREE, support_on_build_plate_only=1)      # nothing that stands on the piece, inside it
 # The chunky pieces print denser than the shells, which three walls already fill: what the neck's strength check assumes
 DENSE = dict(wall_loops=4, sparse_infill_density="60%")
-BY_NAME = dict(neck=DENSE, motor_clamp=DENSE, wheel_rim=DENSE, battery_nut=DENSE, **{f"motor_stop_{k}": DENSE for k in range(1, 7)})
+BY_NAME = dict(neck=DENSE, motor_clamp=DENSE, wheel_rim=DENSE, battery_nut=DENSE)
 SUPPORT_PART = dict(wall_loops=1, sparse_infill_density="0%", top_shell_layers=0, bottom_shell_layers=1)
 NS = "{http://schemas.microsoft.com/3dmanufacturing/core/2015/02}"
 
