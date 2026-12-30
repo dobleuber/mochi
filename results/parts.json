@@ -13,10 +13,10 @@
   "battery_shelf": {
     "material": "PLA",
     "qty": 1,
-    "volume_cm3": 20.6,
-    "mass_g": 25.6,
+    "volume_cm3": 20.3,
+    "mass_g": 25.1,
     "size_mm": [
-      117.0,
+      116.9,
       77.4,
       12.0
     ]
@@ -90,8 +90,8 @@
   "head_back": {
     "material": "PLA",
     "qty": 1,
-    "volume_cm3": 83.2,
-    "mass_g": 103.1,
+    "volume_cm3": 83.0,
+    "mass_g": 102.9,
     "size_mm": [
       76.9,
       140.8,
@@ -135,7 +135,7 @@
     "material": "PLA",
     "qty": 1,
     "volume_cm3": 14.0,
-    "mass_g": 17.4,
+    "mass_g": 17.3,
     "size_mm": [
       8.8,
       100.0,
@@ -143,17 +143,17 @@
     ]
   },
   "_sim": {
-    "base_g": 239.3,
+    "base_g": 238.9,
     "base_com": [
-      4.01,
+      3.92,
       0.13,
-      43.97
+      43.99
     ],
-    "head_shell_g": 163.3,
+    "head_shell_g": 163.1,
     "head_shell_com": [
-      1.29,
+      1.27,
       0.47,
-      141.19
+      141.15
     ],
     "rim_g": 6.1,
     "tire_g": 3.8,

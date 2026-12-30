@@ -45,7 +45,7 @@ They all cut their own thread in the plastic: stop as soon as they are snug.
 1. Leave the casters' own two screws in them. Push each ball caster straight up into its pocket until it clicks: the screw heads go in the
    two windows of the roof. To take one out, pull it straight down.
 2. Fit the two edge sensors in the front floor windows and the distance sensor in the front window, looking out.
-3. Lower each motor in at an angle, shaft first through the hole in the wall, until its gearbox rests against the wall. Put on
+3. Lower each motor straight down with its shaft in the slot of the wall, gearbox against the wall. Put on
    the clamp with two M2 x 12. Solder the motor wires before this if you can. The step behind each motor, part of the tub, keeps it from
    sliding in when its wheel goes on.
 4. Snap the blank strips off the two Mini560, solder their wires, and set each on its four posts: the Crickit's over the front caster, the Pi's over
@@ -79,7 +79,8 @@ In `head_face`, from behind:
 In `head_back`:
 
 3. The speaker in its cup, facing the grille, solder pads down, held with a bead of silicone.
-4. The servo in the bottom, shaft towards the robot's left, with two M2 x 8. Then its horn, at the angle from part 1.
+4. The servo in the bottom: lower it to the right of its two blocks and slide it left, shaft first, until its tabs meet them.
+   Two M2 x 8 from the right. Then its horn, at the angle from part 1.
 5. The microphone, capsule in the sleeve on the left side, with a drop of hot glue on the board.
 
 On the table, on `head_tray`:
@@ -98,9 +99,9 @@ On the table, on `head_tray`:
 2. Put in the two M3 tilt screws from the sides. The head must turn freely by hand.
 3. Screw the link to the servo horn (M2 x 6) and to the pin on the neck (M2 x 8).
 4. Tilt the head by hand over its whole travel, from 8 degrees down to 35 degrees up. Nothing should rub or pull on a wire.
-5. Slide the wired `head_tray` in from the open face and screw it to `head_back` with four M2.5 x 6 from the front.
+5. Slide the wired `head_tray` in from the open face, about 3 mm low until the Pico is past the post at the top, then up into place. Screw it to `head_back` with four M2.5 x 6 from the front.
 6. Make the last connections, check them with the meter, and only then switch on.
-7. Close the face onto the back with four M2.5 x 6 from the front.
+7. Tilt the head fully up, so that the face clears the neck's cup, and close the face onto the back with four M2.5 x 6 from the front.
 
 ## First power-up
 

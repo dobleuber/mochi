@@ -1,0 +1,146 @@
+{
+  "ways in, overlaps in mm3": {
+    "left motor with its shaft, straight down": {},
+    "right motor with its shaft, straight down": {},
+    "left clamp": {},
+    "right clamp": {},
+    "front regulator": {},
+    "back regulator": {},
+    "distance sensor, down behind its bosses and then forward": {},
+    "shelf with the battery": {},
+    "neck onto the dome": {},
+    "dome and neck": {},
+    "left wheel": {},
+    "right wheel": {},
+    "displays into the face, from behind": {},
+    "camera into the face, from behind": {},
+    "speaker": {},
+    "servo, down beside its blocks and then left, shaft first": {},
+    "microphone, forward half a board and then left": {},
+    "back of the head over the neck": {},
+    "tray with its boards and plugs, 3.5 mm low until it is past the top post": {},
+    "face with the displays and the camera, head tilted up": {}
+  },
+  "screws, free length for the driver in mm": {
+    "left clamp -8.5": [
+      100,
+      ""
+    ],
+    "left clamp +8.5": [
+      100,
+      ""
+    ],
+    "right clamp -8.5": [
+      100,
+      ""
+    ],
+    "right clamp +8.5": [
+      100,
+      ""
+    ],
+    "distance sensor +1": [
+      100,
+      ""
+    ],
+    "distance sensor -1": [
+      100,
+      ""
+    ],
+    "shelf +36.0 +34.5": [
+      100,
+      ""
+    ],
+    "shelf +36.0 -34.5": [
+      100,
+      ""
+    ],
+    "shelf -36.0 +34.5": [
+      100,
+      ""
+    ],
+    "shelf -36.0 -34.5": [
+      100,
+      ""
+    ],
+    "neck +28.8 +24.0": [
+      100,
+      ""
+    ],
+    "neck +28.8 -24.0": [
+      100,
+      ""
+    ],
+    "neck -13.2 +26.4": [
+      100,
+      ""
+    ],
+    "neck -13.2 -26.4": [
+      100,
+      ""
+    ],
+    "dome +17.0 +33.5": [
+      100,
+      ""
+    ],
+    "dome +17.0 -33.5": [
+      100,
+      ""
+    ],
+    "dome -17.0 +33.5": [
+      100,
+      ""
+    ],
+    "dome -17.0 -33.5": [
+      100,
+      ""
+    ],
+    "servo -20": [
+      51,
+      "back"
+    ],
+    "servo +7": [
+      100,
+      ""
+    ],
+    "link to the horn": [
+      40,
+      "back"
+    ],
+    "link to the neck pin": [
+      43,
+      "back"
+    ],
+    "tray +45.5 114.0": [
+      100,
+      ""
+    ],
+    "tray -45.5 114.0": [
+      100,
+      ""
+    ],
+    "tray +40.0 178.4": [
+      100,
+      ""
+    ],
+    "tray -40.0 178.4": [
+      100,
+      ""
+    ],
+    "face +0 189.6": [
+      100,
+      ""
+    ],
+    "face +0 100.8": [
+      100,
+      ""
+    ],
+    "face +60 144": [
+      100,
+      ""
+    ],
+    "face -60 144": [
+      100,
+      ""
+    ]
+  }
+}

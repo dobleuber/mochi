@@ -189,6 +189,11 @@ test.
 
 ## Checks made
 
+`src/check_assembly.py` (results/assembly.json), 2026-12-30: every part moved along the way it goes in, in the order of the assembly guide, past
+the parts already there. All free: the motors straight down with their shafts, the shelf past the distance sensor (it needed a notch), the wired
+tray under the head's top post (cut 1.4 mm flatter; the tray goes in 3.5 mm low). The face only goes on with the head tilted up, clear of the
+neck's cup. A 4 mm driver has at least 40 mm behind every screw; the shortest are the link's two. The wires are not in this check.
+
 `src/check_clearance.py` (results/clearance.json), with build123d solids:
 
 - At rest, no pair of parts in the base or in the head overlaps, printed or bought (the D bore of the rims grips
@@ -246,6 +251,7 @@ pip install build123d mujoco trimesh pillow
 python3 src/build.py                    # STLs, sim meshes, results/parts.json (about 5 min)
 python3 src/mochi_mujoco.py             # sim/mochi.xml
 cd src && python3 check_clearance.py    # results/clearance.json
+python3 check_assembly.py               # results/assembly.json
 python3 check_dynamics.py               # results/dynamics.json (about 8 min)
 MUJOCO_GL=egl python3 render.py         # media/mochi_*.png
 python3 render_assembly.py              # media/assembly/*.png (pip install pyvista)

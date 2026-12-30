@@ -558,6 +558,7 @@ def battery_shelf():
             s -= _countersink(top, np.array([0, 0, 1.0]), 0.0)
     for x, y in p.DOME_POSTS:
         s -= zcyl(x, y, z0 - 1, z1 + 5, p.DOME_BORE + 4.0)
+    s -= box(p.VL53_X - p.VL53_T - 4, FAR, -p.VL53_L / 2 - 1, p.VL53_L / 2 + 1, z0 - 10, z1 + 20)     # it goes down past the distance sensor
     return max(s.solids(), key=lambda q: q.volume)           # without the crumbs the cuts leave
 
 
@@ -1065,8 +1066,12 @@ def head_shell():
         b = xcyl(p.HEAD_SPLIT_X - 6, p.HEAD_SPLIT_X + 6, y, z, 7.5)
         if z < 90 * p.S:                                    # it stands clear of the shell: a web down to it
             b += box(p.HEAD_SPLIT_X - 6, p.HEAD_SPLIT_X + 6, y - 3.75, y + 3.75, 70 * p.S, z)
+        if z > 150 * p.S:                                   # the Pico passes under the top one as the tray goes in
+            b -= box(p.HEAD_SPLIT_X - 7, p.HEAD_SPLIT_X, y - 5, y + 5, 0, z - 2.4)
+        elif y:                                             # and the Pi's USB plug past the left one
+            b -= box(p.HEAD_SPLIT_X - 7, p.HEAD_SPLIT_X, *sorted((y - math.copysign(2.9, y), 0)), z - 5, z + 5)
         h += (b & keep) - eyes(0.3)
-        for f in undersides(b):
+        for f in [q for q in undersides(b) if q.center().X < p.HEAD_SPLIT_X - 1]:
             h += gusset(f, (0, -1) if z < 90 * p.S else (y, 0) if y else (0, 1), 26.0) & keep
         h -= xcyl(p.HEAD_SPLIT_X - 5, p.HEAD_SPLIT_X, y, z, hole(p.SCREW_TAP_M25))
         h -= _countersink(np.array([p.JOIN_SEAT_X, y, z]), np.array([1.0, 0, 0]), 0.0)
@@ -1107,7 +1112,11 @@ def head_tray():
     for s in (1, -1):                                           # ears for the low screws, past the nape's magnets
         t += box(x0, x1, *sorted((s * 41, s * 50)), z0, z0 + 10)
     t &= superellipsoid(**p.HEAD, grow=-p.HEAD_WALL - 1.0)
-    t = bd.fillet(t.edges().filter_by(bd.Axis.X), 1.5)
+    t -= box(x0 - 1, x1 + 1, -60, 60, 0, 125) - superellipsoid(**p.HEAD, grow=-p.HEAD_WALL - 2.6)      # to pass low through the opening
+    for s in (1, -1):                                           # their outer corners pass over the mask's magnets
+        c = bd.Plane.YZ * bd.Polygon((s * 45.5, z0 - 0.5), (s * 52, z0 + 6), (s * 52, z0 - 0.5), align=None)
+        t -= bd.Pos(x0 - 1, 0, 0) * bd.extrude(c, p.TRAY_T + 2, dir=(1, 0, 0))
+    t = bd.fillet(t.edges().filter_by(bd.Axis.X), 1.0)
     t -= box(x0 - 1, x1 + 1, -21, 18, 126, 171)                 # air for the Pi, and a way through for wires
     t -= box(x0 - 1, x1 + 1, -6, 22, 176.5, z1 + 1)                 # the wires on the Pico's back row (the distance sensor) leave here
     for y, z in pi_holes():
