@@ -337,6 +337,7 @@ def _base_body(stop_l=p.MOTOR_STOP_L):
         # open upwards in the tub: with a fixed step behind it the motor cannot slide its 10 mm shaft out through a closed hole
         body -= box(p.AXLE_X - p.SHAFT_SLOT_W / 2, p.AXLE_X + p.SHAFT_SLOT_W / 2, *sorted((s * (p.WELL_Y - 1), s * (p.WELL_Y + p.WALL + 1))), p.AXLE_Z, p.SPLIT_Z)
     keep_in = inner - wells(p.WALL)
+    outer_keel = outer + keel()
     # motor cradles: the lower half of each N20 sits in a block on the floor; a clamp holds the top
     for s in (1, -1):
         y0, y1 = sorted((s * (p.MOTOR_Y1 - stop_l), s * p.MOTOR_Y1))
@@ -357,7 +358,9 @@ def _base_body(stop_l=p.MOTOR_STOP_L):
             posts += zcyl(x, s * y, FLOOR_TOP - 0.5, p.SHELF_Z - p.SHELF_T, 6.5)
     for x, y in p.DOME_POSTS:
         posts += zcyl(x, y, FLOOR_TOP - 0.5, p.SPLIT_Z, 6.4) + zcyl(x, y, p.SPLIT_Z, FAR, p.M3_HEAD_D + 3.0)
-    posts += buck_seat()
+    for x in p.BUCK_XS:
+        posts += buck_seat(x)
+    posts += vl53_bosses()
     body += posts & keep_in
     for x, y in p.SHELF_POSTS:
         for s in (1, -1):
@@ -374,13 +377,16 @@ def _base_body(stop_l=p.MOTOR_STOP_L):
     for x, y in p.VENTS:
         for s in (1, -1):
             body -= box(x - 1, x + 1, s * y - 4, s * y + 4, 0, FLOOR_TOP + 0.5)
-    # windows: TCRT pairs in the floor, VL53L0X at the front, cable hole at the top
+    # places for the edge sensors, window and screw holes of the distance sensor, cable hole at the top
     for s in (1, -1):
-        body -= box(p.TCRT_X - p.TCRT_L / 2, p.TCRT_X + p.TCRT_L / 2, s * p.TCRT_Y - p.TCRT_W / 2, s * p.TCRT_Y + p.TCRT_W / 2, 0, FLOOR_TOP + 0.5)
-    body -= box(40 * p.S, FAR, -p.VL53_W / 2, p.VL53_W / 2, p.VL53_Z - 5, p.VL53_Z + 5)
+        add, cut = tcrt_place(s)
+        body = body + (add & outer_keel) - cut
+        body -= xcyl(p.VL53_X - 1, p.VL53_X + 5.2, s * p.VL53_HOLES / 2, p.VL53_Z + p.VL53_HOLE_UP, hole(p.SCREW_TAP_M25))
+    w, h = p.VL53_WIN
+    body -= box(p.VL53_X - 1, FAR, -w / 2, w / 2, p.VL53_Z - h / 2, p.VL53_Z + h / 2)
     body -= zcyl(p.CABLE_X, p.CABLE_Y, 70, FAR, p.CABLE_D)
-    # charge/switch: a 12 mm hole at the back for the switch
-    body -= xcyl(-FAR, -40 * p.S, 0, p.VL53_Z, 12)
+    # place for a switch at the back: from inside, up to a skin that is drilled out when there is a switch
+    body -= xcyl(-FAR, -40 * p.S, 0, p.VL53_Z, p.SWITCH_D) & superellipsoid(**p.BASE, grow=-p.SWITCH_SKIN)
     # skin magnets in the floor: under it a recess for each skin tab, on it a boss with the pocket, open upwards
     for x, y in p.SKIN_MAGNETS_BASE:
         out = 1 if x > 0 else -1                      # the tab runs from the skin's edge (outwards) to past the magnet
@@ -418,22 +424,52 @@ def csk_from_below(x, y, seat, z1):
     return cone + zcyl(x, y, seat, z1, p.M3_CLEAR) + zcyl(x, y, seat - 4, seat, p.M3_HEAD_D)
 
 
-def buck(grow=0.0):
+def buck(x, grow=0.0):
     g = grow
-    return box(p.BUCK_X - p.BUCK_W / 2 - g, p.BUCK_X + p.BUCK_W / 2 + g, -p.BUCK_L / 2 - g, p.BUCK_L / 2 + g, p.BUCK_Z - g, p.BUCK_Z + p.BUCK_T + g)
+    return box(x - p.BUCK_W / 2 - g, x + p.BUCK_W / 2 + g, -p.BUCK_L / 2 - g, p.BUCK_L / 2 + g, p.BUCK_Z - g, p.BUCK_Z + p.BUCK_T + g)
 
 
-def buck_seat():
-    """Four posts under the regulator's long edges and a stop at each end, between its wire pads. The shelf keeps it down."""
+def buck_seat(x):
+    """Four posts under the regulator's long edges and a stop at each end, between its wire pads. The shelf is closer than
+    the stops are high, so the board stays in."""
     out = bd.Part()
     w, l, z = p.BUCK_W / 2, p.BUCK_L / 2, p.BUCK_Z
     for sx in (1, -1):
         for sy in (1, -1):
             y0, y1 = sorted((sy * 5.5, sy * 9.5))
-            out += box(*sorted((p.BUCK_X + sx * (w - 1.2), p.BUCK_X + sx * (w + 3.5))), y0, y1, FLOOR_TOP - 0.5, z)
-            out += box(*sorted((p.BUCK_X + sx * (w + 0.25), p.BUCK_X + sx * (w + 3.5))), y0, y1, z - 0.1, z + 3.5)
+            out += box(*sorted((x + sx * (w - 1.2), x + sx * (w + 3.5))), y0, y1, FLOOR_TOP - 0.5, z)
+            out += box(*sorted((x + sx * (w + 0.25), x + sx * (w + 3.5))), y0, y1, z - 0.1, z + 3.5)
     for sy in (1, -1):
-        out += box(p.BUCK_X - 3, p.BUCK_X + 3, *sorted((sy * (l + 0.25), sy * (l + 4.0))), FLOOR_TOP - 0.5, z + 3)
+        out += box(x - 3, x + 3, *sorted((sy * (l + 0.25), sy * (l + 4.0))), FLOOR_TOP - 0.5, z + 3)
+    return out
+
+
+def tcrt_place(s, sensor=False):
+    """(add, cut) of the floor for a bare TCRT5000 pushed in from above, lenses down on a ledge; or the sensor itself."""
+    l, w, z = p.TCRT_L / 2, p.TCRT_W / 2, p.KEEL_Z + p.KNOCKOUT_T
+    y, f, e, zs = s * p.TCRT_Y, p.TCRT_FIT / 2, p.TCRT_LEDGE, p.KEEL_Z + p.KNOCKOUT_T + p.TCRT_LEDGE_T
+
+    def at(g, z0, z1):
+        return box(p.TCRT_X - l - g, p.TCRT_X + l + g, y - w - g, y + w + g, z0, z1)
+    if sensor:
+        return at(0, zs, zs + p.TCRT_H)
+    return at(f + 1.4, p.KEEL_Z, zs + p.TCRT_H - 0.5), at(-e, z, zs + 0.1) + at(f, zs, 60)
+
+
+def vl53(grow=0.0):
+    g, x, z = grow, p.VL53_X, p.VL53_Z + p.VL53_HOLE_UP
+    board = box(x - p.VL53_T - g, x + g, -7.7 - g, 7.7 + g, z - p.VL53_H / 2 - g, z + p.VL53_H / 2 + g)
+    board += box(x - p.VL53_T - g, x + g, -p.VL53_L / 2 - g, p.VL53_L / 2 + g, z - 2.75 - g, z + 2.75 + g)
+    return board + box(x - 0.1, x + 1.0 + g, -2.2 - g, 2.2 + g, p.VL53_Z - 1.2 - g, p.VL53_Z + 1.2 + g)
+
+
+def vl53_bosses():
+    """Two bosses on the front wall, growing out of it at 45 deg."""
+    z, out = p.VL53_Z + p.VL53_HOLE_UP, bd.Part()
+    pts = [(p.VL53_X, z - 2.8), (p.VL53_X, z + 2.8), (p.VL53_X + 10, z + 2.8), (p.VL53_X + 10, z - 12.8)]
+    for s in (1, -1):
+        prof = bd.make_face(bd.Polyline(*[(x, s * p.VL53_HOLES / 2, zz) for x, zz in pts], close=True))
+        out += bd.extrude(prof, amount=2.9, both=True, dir=(0, 1, 0))
     return out
 
 
@@ -1085,7 +1121,7 @@ def head_inside():
 
 def base_inside():
     """Bought parts in the base."""
-    return battery() + buck() + n20(1) + n20(-1) + bd.Pos(p.CASTER_X[0], 0, 0) * caster() + bd.Pos(p.CASTER_X[1], 0, 0) * caster()
+    return battery() + buck(p.BUCK_XS[0]) + buck(p.BUCK_XS[1]) + vl53() + tcrt_place(1, True) + tcrt_place(-1, True) + n20(1) + n20(-1) + bd.Pos(p.CASTER_X[0], 0, 0) * caster() + bd.Pos(p.CASTER_X[1], 0, 0) * caster()
 
 
 # ------------------------------------------------------------------ wheels (same as before)

@@ -28,7 +28,8 @@ CRICKIT = {"Crickit board": (0, 65, 0, 56.5, -1.6, 0), "DC jack": (-3, 14, 37, 4
 
 
 # Plugs without their plastic, and the start of their cables' bend: estimates. USB in the middle pair, the port next to the board.
-PLUGS = {"USB plug": (87.5, 96.5, 21, 33, 1, 6), "USB cable": (96.5, 103.5, 23, 31, 1.5, 5.5)}
+PLUGS = {"USB plug": (87.5, 96.5, 21, 33, 1, 6), "USB cable": (96.5, 103.5, 23, 31, 1.5, 5.5),
+         "USB-C plug": (6.2, 16.2, -13.3, -1.3, -0.9, 4.1), "USB-C cable": (9.2, 13.2, -21.3, -13.3, -0.4, 3.6)}
 CRICKIT_PLUGS = {"5 V plug": (-17, -3, 37.7, 45.7, 1.5, 9.5), "5 V cable": (-23, -17, 39.7, 43.7, 3.5, 7.5),
                  "wires on the terminals": (24, 62.5, 0.6, 47.7, 8.7, 18.7)}
 

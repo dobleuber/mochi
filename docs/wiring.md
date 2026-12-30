@@ -6,8 +6,9 @@ Everything goes to the Crickit's own terminals, to the Pi's ports or to the Pico
 | Part | Goes to |
 |------|---------|
 | Motors, servo, speaker | Crickit: MOTOR 1 and 2, SERVO 1, SPEAKER |
-| Edge sensors (TCRT5000, two) | Crickit: SIGNAL 1 and 2 |
-| 5 V | Crickit's DC jack |
+| Edge sensors (TCRT5000, two), **not bought yet** | Crickit: SIGNAL 1 and 2 |
+| 5 V, first regulator | Crickit's DC jack |
+| 5 V, second regulator | the Pi's USB-C port |
 | Camera | the Pi's CAMERA connector |
 | Displays (two), microphone, distance sensor | Pico |
 | Pico | a USB port of the Pi |
@@ -26,7 +27,8 @@ heat-shrink. "Soldered" is always at the part or on the Pico's pins, never on th
 | 4 | Servo | Crickit SERVO 1, signal next to the "1" | 3 | its own plug |
 | 5 | Left TCRT5000 (150 Ω and 10 kΩ soldered at the sensor) | Crickit SIGNAL 1 with its 3 V and GND | 3 | soldered at the sensor, wire pushed into the socket |
 | 6 | Right TCRT5000 (same) | Crickit SIGNAL 2 with its 3 V and GND | 3 | same |
-| 7 | 5 V regulator, + and - | Crickit's DC jack (2.1 mm, centre positive) | 2 | soldered at the regulator, bare plug |
+| 7 | Front regulator, + and - | Crickit's DC jack (2.1 mm, centre positive) | 2 | soldered at the regulator, bare plug |
+| 7b | Back regulator, + and - | the Pi's USB-C port | 2 | soldered at the regulator, USB-C cable cut short, bare plug (red +, black -) |
 | 8 | Camera | Pi CAMERA | ribbon | its connectors |
 | 9 | Pico micro-USB | a USB port of the Pi | 4 | USB cable, cut short and joined again |
 | 10 | Left display VCC + LED, GND | Pico 36 (joint), 23 | 2 | soldered at both ends |
@@ -35,7 +37,7 @@ heat-shrink. "Soldered" is always at the part or on the Pico's pins, never on th
 | 13 | Right display SCK, SDA, DC, RESET, CS | Pico 24, 25, 27, 29, 26 | 5 | same; the first four share the left display's pins |
 | 14 | MAX9814 VDD, GND, OUT | Pico 36 (joint), 33 (AGND), 31 | 3 | same |
 | 15 | VL53L0X VIN, GND, SDA, SCL | Pico 36 (joint), 8, 6, 7 | 4 | same |
-| 16 | Cells, switch, 2S BMS | regulator's input | | [below](#battery-and-bms) |
+| 16 | Cells, switch, 2S BMS | both regulators' inputs, in parallel | | [below](#battery-and-bms) |
 
 **`python3 src/wires.py` routes these cables in the model**, bundle by bundle, around the real parts with the head closed: `results/wires.json` has each one's length,
 tightest bend and free space. It takes 1.3 mm wire (1.8 mm for the power wires), which is an assumption.
@@ -44,7 +46,7 @@ Makers' documents: Crickit [tour](https://learn.adafruit.com/adafruit-crickit-cr
 "Each signal has matching 3V and Ground power pins", centre-positive jack), [power](https://learn.adafruit.com/adafruit-crickit-creative-robotic-interactive-construction-kit/powering-crickit) (it also powers the Pi)
 and [HAT guide](https://learn.adafruit.com/adafruit-crickit-hat-for-raspberry-pi-linux-computers) (4 to 8 Ω speaker); Pico
 [datasheet](https://pip-assets.raspberrypi.com/categories/610-raspberry-pi-pico/documents/RP-008307-DS-3-pico-datasheet.pdf) (less than 300 mA from pin 36, AGND on pin 33). The displays, the MAX9814 board, the
-VL53L0X board, the Mini560 and the BMS have none: go by the label on the board.
+VL53L0X board (the shop gives its size), the Mini560 and the BMS have none: go by the label on the board.
 
 **Wire it on the table first.**
 
@@ -94,7 +96,8 @@ header "extra long"), the Crickit's connectors placed from a photo, the plugs ou
 | Camera ribbon | yes | straight out through the Crickit's slot, then folded towards the camera |
 | Crickit's DC jack | yes, bare plug | more than 5 mm; its cable passes 2.3 mm from the wall |
 | USB, middle pair, port next to the board | yes, bare plug, for the Pico | the tightest: plug 1.2 mm from the microphone's board and 2.7 mm from the neck arm, cable 0.9 mm from the wall |
-| USB-C, HDMI, audio (bottom) | no | 1.5 to 5 mm |
+| USB-C (bottom) | yes, bare plug, for the Pi's 5 V | plug and first bend 2.3 mm from the tray, 20 mm of reach before the head's floor |
+| HDMI, audio (bottom) | no | 1.8 to 5 mm |
 | microSD (robot's right) | yes | 3.7 mm: write the card first; to change it, take the tray out |
 | Pico's carrier, above | | 2 mm from the Crickit's edge: insulating tape on that edge |
 
@@ -105,7 +108,10 @@ With the head closed the Pi is reached over Wi-Fi only (SSH): set both up when w
 GPIO 2 and 3 (I2C, 0x49), 16 (mutes the amplifier), 18, 19 and 21 (sound), 14 and 15 (its microcontroller's serial line), from Adafruit's schematic of the HAT.
 Sound needs `dtoverlay=max98357a,sdmode-pin=16`.
 
-## Edge sensors (TCRT5000, two)
+## Edge sensors (TCRT5000, two): still to be bought
+
+**Without them Mochi does not see the edge of the table.** The base is closed where they go and works without them. To add one later, cut the 0.4 mm
+skin out of its pocket under the base and push the bare sensor in from above, lenses down.
 
 All at the Crickit's 3.3 V, never 5 V: the signal goes straight into its microcontroller. Pins as in Vishay's datasheet: with the lenses towards you
 and the cut corners at the right, C and E are at the left (C on top), anode and cathode at the right (anode on top).
@@ -126,8 +132,8 @@ near 3.3 V. The circuit has not been measured on the robot yet: set the threshol
 | Cell 1 − | BMS B− |
 | Cell 1 + joined to cell 2 − | BMS BM (or MB) |
 | Cell 2 + | BMS B+ |
-| BMS P+ | switch, then Mini560 IN+ |
-| BMS P− | Mini560 IN− |
+| BMS P+ | switch, then IN+ of both Mini560 |
+| BMS P− | IN− of both Mini560 |
 
 - A 2S board of 5 A or more. It lies under the holder between the shelf's rails, taped: 45 x 34 x 5 mm free. A 47 x 23 mm board needs 1 mm
   trimmed off the inner end of each block.
@@ -137,22 +143,24 @@ near 3.3 V. The circuit has not been measured on the robot yet: set the threshol
 ## Without the BMS, for now
 
 Never run on bare 18650 cells without protection. On the table, use the wall adapter. To move about, a 5 V USB power bank of 3 A or more can take the place
-of cells, BMS, switch and Mini560; only one of 77 x 40 x 20 mm, plug included, fits inside. Adafruit warns that some power banks cut out at the motors'
+of cells, BMS, switch and both Mini560, one output to the Crickit's jack and the other to the Pi's USB-C; only one of 77 x 40 x 20 mm, plug included, fits inside. Adafruit warns that some power banks cut out at the motors'
 peaks: ramp the motors up, cap them at about half power and stop a stalled wheel at once. Not tried yet.
 
-## 5 V regulator (Mini560)
+## 5 V regulators (two Mini560)
 
-Battery (through its BMS) to the switch, switch to IN, OUT to the Crickit, with short thick wires (20 AWG or thicker) soldered to both holes of each pad. Snap off
+Battery (through its BMS) to the switch, switch to the IN of both. The front one's OUT goes to the Crickit, the back one's to the Pi. Never join the two
+outputs' +. Use short thick wires (20 AWG or thicker) soldered to both holes of each pad. Snap off
 the blank strip of panel along its scored line first: the seat is for the 18 mm board. Check for 5 V at OUT with a meter before
 anything else is connected.
 
-- One pair of wires goes to the Crickit's DC jack, centre positive; the Crickit feeds the Pi, through a 1 A diode on its schematic. How it reaches the jack
-  inside the head is not settled. Measure the voltage first.
-- Sellers rate it 5 A at most and 4 A continuous with a heat sink. Estimated load: about 2.5 A driving and talking, up to about 5 A
-  for an instant if both motors and the servo stall, so do not let the software hold a stall.
+- **Why two.** The Pi 4 asks for a supply of [3 A, or 2.5 A when its USB devices take less than 500 mA](https://pip-assets.raspberrypi.com/categories/545-raspberry-pi-4-model-b/documents/RP-008341-DS-1-raspberry-pi-4-datasheet.pdf),
+  and Adafruit asks for [2 A or more](https://learn.adafruit.com/adafruit-crickit-creative-robotic-interactive-construction-kit/powering-crickit) for the Crickit. That is 4.5 to 5 A, over what sellers give for one Mini560: 4 A continuous
+  with a heat sink, 5 A at most. Through the Crickit the Pi would also hang from the 1 A diode on its schematic, which lowers its voltage. With one regulator each,
+  a stalled motor does not pull the Pi's 5 V down.
+- Measured consumption is lower (a bare Pi 4 takes about [600 mA](https://www.raspberrypi.com/documentation/computers/raspberry-pi.html#power-supply)); the motors' and the servo's stall currents are estimates. Do not let the software hold a stall.
 - The 5 V version needs at least 7 V in. A 2S pack falls to 7 V at 3.5 V per cell, well before a BMS cuts off: stop and charge there,
   or the Pi will brown out.
-- It gives off about 1 W. It sits over the front caster with air under it and slots in the floor; do not wrap it in tape or foam.
+- They give off about 1 W in all. They sit over the casters with air around them and slots in the floor; do not wrap them in tape or foam.
 
 ## Speaker (8 ohm, 0.5 W)
 

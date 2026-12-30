@@ -85,7 +85,7 @@ def main():
         ("battery_shelf", printed("battery_shelf"), PRINTED, (0, 0, 105)),
         ("motor_clamp", clamp, PRINTED, (0, 0, 72)), (None, mirrored(clamp), PRINTED, (0, 0, 72)),
         ("N20 motor", solid(P.n20(1)), METAL, (0, 0, 48)), (None, solid(P.n20(-1)), METAL, (0, 0, 48)),
-        ("regulator", solid(P.buck()), BOARD, (0, 0, 40)),
+        ("regulator", solid(P.buck(p.BUCK_XS[0]) + P.buck(p.BUCK_XS[1])), BOARD, (0, 0, 40)),
         ("base_tub", tub, PRINTED, (0, 0, 0)),
         ("ball caster", front, METAL, (0, 0, -32)), (None, back, METAL, (0, 0, -32)),
     ], (1.0, 0.75, 0.75), (1300, 1400))

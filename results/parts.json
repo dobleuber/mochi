@@ -2,8 +2,8 @@
   "base_tub": {
     "material": "PLA",
     "qty": 1,
-    "volume_cm3": 100.1,
-    "mass_g": 124.1,
+    "volume_cm3": 102.4,
+    "mass_g": 127.0,
     "size_mm": [
       133.0,
       91.1,
@@ -27,7 +27,7 @@
     "volume_cm3": 38.3,
     "mass_g": 47.5,
     "size_mm": [
-      131.1,
+      131.2,
       92.0,
       28.4
     ]
@@ -143,11 +143,11 @@
     ]
   },
   "_sim": {
-    "base_g": 226.1,
+    "base_g": 229.0,
     "base_com": [
-      3.5,
+      3.35,
       0.13,
-      41.24
+      41.07
     ],
     "head_shell_g": 163.2,
     "head_shell_com": [

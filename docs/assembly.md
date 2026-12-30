@@ -19,7 +19,7 @@ They all cut their own thread in the plastic: stop as soon as they are snug.
 | M3 x 6 countersunk | 8 | 4 neck to dome, 4 dome to tub |
 | M3 x 6 | 6 | 3 for each display |
 | M3 x 12 | 2 | Tilt axis, through the head into the neck arms (length from the model) |
-| M2.5 x 6 countersunk | 18 | 4 battery shelf, 4 face to back, 4 `head_tray` to `head_back`, 4 Pi to `head_tray`, 2 `pico_carrier` to `head_tray` |
+| M2.5 x 6 countersunk | 20 | 4 battery shelf, 2 distance sensor, 4 face to back, 4 `head_tray` to `head_back`, 4 Pi to `head_tray`, 2 `pico_carrier` to `head_tray` |
 | M2 x 12 (x 10 also works) | 4 | 2 for each motor clamp |
 | M2 x 8 | 5 | 2 servo, 1 link to neck (lengths from the model), 2 battery holder (x 6 also works, x 12 would touch the regulator) |
 | M2 x 6 | 1 | Link to servo horn; a longer one would touch the servo's case |
@@ -48,12 +48,13 @@ They all cut their own thread in the plastic: stop as soon as they are snug.
 3. Lower each motor in at an angle, shaft first through the hole in the wall, until its gearbox rests against the wall. Put on
    the clamp with two M2 x 12. Solder the motor wires before this if you can. The step behind each motor, part of the tub, keeps it from
    sliding in when its wheel goes on.
-4. Snap the blank strip off the Mini560, solder its wires, and set it on its four posts over the front caster.
+4. Snap the blank strips off the two Mini560, solder their wires, and set each on its four posts: the Crickit's over the front caster, the Pi's over
+   the back one. Screw the distance sensor to its two bosses at the front, pins up, chip forward, with M2.5 x 6.
 5. On the table: lay a `battery_nut` in each groove of `battery_shelf`, wide mouth up, and slide it into the tunnel until it shows through
    the slot. Solder the wires to the holder's tabs with no cells in it, set it between the rails and screw it to the nuts with two M2 x 8.
 6. Bring all the wires up beside the motors and screw down the shelf with four M2.5 x 6. The motors and the regulator
    cannot come out once it is on.
-7. Put the switch in the round hole at the back and leave it off. With the cells in, check with the multimeter for 7 to 8.4 V and the
+7. Drill out the round place at the back (12 mm), put the switch in it and leave it off. With the cells in, check with the multimeter for 7 to 8.4 V and the
    right polarity before the regulator is connected.
 
 ## 3. Dome, neck and wheels
@@ -113,9 +114,9 @@ On the table, on `head_tray`:
 - **Pi and Crickit.** The Crickit is held by the header only. 11 mm between the two boards, the length of the bare plugs and the bends of
   the cables are assumed, not measured.
 - **Ball casters.** The click held in a test print, a little loose; the fingers were adjusted after it and not printed again.
-- **Sensors and switch.** The base has windows for the edge sensors, the distance sensor and a 12 mm switch, but no mounts for the
-  sensors: plan on hot glue.
-- **Edge sensors.** Their circuit is in [wiring](wiring.md#edge-sensors-tcrt5000-two) but has not been tried on the robot.
+- **Edge sensors.** Not bought yet: Mochi does not see the edge of the table without them. Their pockets in the floor are closed; their circuit
+  ([wiring](wiring.md#edge-sensors-tcrt5000-two-still-to-be-bought)) has not been tried.
+- **Every part's mount and where its size comes from:** [components.md](components.md).
 - **Charging.** There is no charging port. The cells come out, or a 2S charger goes on the BMS ([wiring](wiring.md#battery-and-bms)).
 - **Display pins.** By its schematic the Crickit leaves the displays' SPI pins free. Both running at once has not been tested.
 - **Software.** Only the microphone's code is in the repository.

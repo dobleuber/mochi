@@ -38,6 +38,7 @@ def on_crickit(u, v, out):
 # name: (wires, diameter of the bundle, from, to)
 BUNDLES = {
     "5 V": (2, 3.6, (HX + 4, HY - 4, 88), (C.CRICKIT_FACE + 5.5, Y0 - 24.5, Z0 + 41.7)),
+    "5 V to the Pi": (2, 3.6, (HX - 4, HY + 3, 88), (C.PI_FACE + 1.6, Y0 + 11.2, Z0 - 16.5)),
     "motors": (4, 3.1, (HX + 4, HY + 4, 88), on_crickit(58.7, 17, 11.5)),
     "edge sensors": (4, 3.1, (HX, HY, 88), on_crickit(28.7, 12, 11.5)),
     "distance sensor": (4, 3.1, (HX - 4, HY - 3, 88), pin(7, 5)),
@@ -52,7 +53,7 @@ BUNDLES = {
 
 def around():
     m = {n: trimesh.load(ROOT / "stl" / f"{n}.stl") for n in ("head_back", "head_face", "head_tray", "pico_carrier")}
-    m |= {n: C.mesh(s) for n, s in C.boards().items() if n not in ("USB cable", "5 V cable", "wires on the terminals")}
+    m |= {n: C.mesh(s) for n, s in C.boards().items() if n not in ("USB cable", "USB-C cable", "5 V cable", "wires on the terminals")}
     m |= {n: C.mesh(s) for n, s in {
         "pico": P.pico(), "speaker": P.speaker(), "servo": P.servo(), "displays": P.eyes(), "camera": P.camera(), "microphone": P.mic(),
         "neck arms": P.neck_sweep_in_head(grow=0), "link": P.link_sweep_in_head(), "horn": P.horn_sweep(),
@@ -81,17 +82,20 @@ def tube(pts, d):
 
 
 CX, CY = p.CABLE_X, p.CABLE_Y
+BF, BR = p.BUCK_XS
 TAB = (p.BATT_TAB_GAP + p.BATT_TAB_W) / 2
 BB = {
+    "5 V to the Crickit": (2, 3.6, (BF + 2, -p.BUCK_L / 2 - 2.5, p.BUCK_Z + 3), (CX - 4.5, CY - 3, 77)),
+    "5 V to the Pi": (2, 3.6, (BR + 2, -p.BUCK_L / 2 - 2.5, p.BUCK_Z + 3), (CX - 5, CY + 1, 77)),
     "left motor": (2, 2.6, (0, 9.0, p.AXLE_Z + 1), (CX - 3, CY + 4, 77)),
     "right motor": (2, 2.6, (0, -9.0, p.AXLE_Z + 1), (CX + 1, CY + 5, 77)),
-    "left edge sensor": (3, 2.8, (p.TCRT_X, p.TCRT_Y, P.FLOOR_TOP + 9), (CX + 5, CY + 1, 77)),
-    "right edge sensor": (3, 2.8, (p.TCRT_X, -p.TCRT_Y, P.FLOOR_TOP + 9), (CX + 4, CY - 4, 77)),
-    "distance sensor": (4, 3.1, (57, 0, p.VL53_Z), (CX, CY - 1, 77)),
-    "5 V to the head": (2, 3.6, (p.BUCK_X + 2, -p.BUCK_L / 2 - 2.5, p.BUCK_Z + 3), (CX - 4.5, CY - 3, 77)),
-    "cells to regulator": (1, 1.8, (p.BATT_X + p.BATT_L / 2 + p.BATT_TAB_L + 1.5, TAB, p.BATT_Z), (p.BUCK_X + 4, p.BUCK_L / 2 + 2, p.BUCK_Z + 3)),
+    "left edge sensor": (3, 2.8, (p.TCRT_X, p.TCRT_Y, P.FLOOR_TOP + 7), (CX + 5, CY + 1, 77)),
+    "right edge sensor": (3, 2.8, (p.TCRT_X, -p.TCRT_Y, P.FLOOR_TOP + 7), (CX + 4, CY - 4, 77)),
+    "distance sensor": (4, 3.1, (p.VL53_X - 3.5, 0, p.VL53_Z + p.VL53_HOLE_UP + 4), (CX, CY - 1, 77)),
+    "cells to regulator": (1, 1.8, (p.BATT_X + p.BATT_L / 2 + p.BATT_TAB_L + 1.5, TAB, p.BATT_Z), (BF + 4, p.BUCK_L / 2 + 2, p.BUCK_Z + 3)),
     "cells to switch": (1, 1.8, (p.BATT_X - p.BATT_L / 2 - p.BATT_TAB_L - 1.5, TAB, p.BATT_Z), (-49, 4, p.VL53_Z)),
-    "switch to regulator": (1, 1.8, (-49, -4, p.VL53_Z), (p.BUCK_X - 4, p.BUCK_L / 2 + 2, p.BUCK_Z + 3)),
+    "switch to regulator": (1, 1.8, (-49, -4, p.VL53_Z), (BR - 4, p.BUCK_L / 2 + 2, p.BUCK_Z + 3)),
+    "regulator to regulator": (2, 3.6, (BR + 4, p.BUCK_L / 2 + 2, p.BUCK_Z + 3), (BF - 4, p.BUCK_L / 2 + 2, p.BUCK_Z + 3)),
 }
 
 
@@ -99,12 +103,12 @@ def base_around():
     m = {n: trimesh.load(ROOT / "stl" / f"{n}.stl") for n in ("base_tub", "base_dome")}
     c = P.motor_clamp()
     m |= {n: C.mesh(q) for n, q in {
-        "battery shelf": P.battery_shelf(), "neck": P.neck(), "battery": P.battery(), "regulator": P.buck(), "left motor body": P.n20_back(1),
+        "battery shelf": P.battery_shelf(), "neck": P.neck(), "battery": P.battery(), "regulator": P.buck(BF), "back regulator": P.buck(BR), "left motor body": P.n20_back(1),
         "right motor body": P.n20_back(-1), "front caster": bd.Pos(p.CASTER_X[0], 0, 0) * P.caster(), "back caster": bd.Pos(p.CASTER_X[1], 0, 0) * P.caster(),
-        "switch": P.box(-62, -52, -6, 6, p.VL53_Z - 6, p.VL53_Z + 6), "distance sensor board": P.box(59, 63, -6.5, 6.5, p.VL53_Z - 9, p.VL53_Z + 9),
+        "switch": P.box(-62, -52, -6, 6, p.VL53_Z - 6, p.VL53_Z + 6), "distance sensor board": P.vl53(),
         "clamp": c}.items()}
     for s in (1, -1):
-        m[f"edge sensor {s:+d}"] = C.mesh(P.box(p.TCRT_X - 5, p.TCRT_X + 5, s * p.TCRT_Y - 3, s * p.TCRT_Y + 3, P.FLOOR_TOP - 2, P.FLOOR_TOP + 6))
+        m[f"edge sensor {s:+d}"] = C.mesh(P.tcrt_place(s, True))
     return m
 
 

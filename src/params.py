@@ -146,13 +146,24 @@ SHELF_T = 2.5
 SHELF_POSTS = [(36.0, 34.5), (-36.0, 34.5)]    # M2.5 x 6 countersunk down into posts on the base wall, both sides
 # 5 V regulator (Mini560, 29 x 18 x 5.5; its panel strip snapped off), over the front caster with air under it.
 BUCK_L, BUCK_W, BUCK_T = 30.0, 18.0, 5.5       # along Y, along X, height
-BUCK_X, BUCK_Z = 31.0, 22.0                    # centre; underside of the board, clear of the caster's screw heads
-VENTS = [(22.0, 22.0), (27.0, 22.0), (32.0, 22.0)]     # x, |y| of slots in the floor beside it
-TCRT_X = 52.8           # TCRT5000 windows in the floor, ahead of the front caster
-TCRT_Y = 19.2
-VL53_W, VL53_H = 13.0, 18.0
-VL53_Z = 43.2           # VL53L0X window in the front of the base
-TCRT_L, TCRT_W = 10.8, 6.4      # window for a 10.2 x 5.8 mm TCRT5000
+# Two of them: the front one feeds the Crickit, the back one the Pi through its USB-C, so that the motors' peaks do not reach the Pi and
+# the Pi's current does not go through the Crickit's 1 A diode.
+BUCK_XS = (31.0, -36.0)                        # centres, over the casters
+BUCK_Z = 25.0                                  # underside of the boards: 3 mm under the shelf, less than the stops' 3.5, so they stay in
+VENTS = [(22.0, 22.0), (27.0, 22.0), (32.0, 22.0), (-27.0, 22.0), (-32.0, 22.0)]     # x, |y| of slots in the floor beside them
+# Bare TCRT5000 edge sensors, ahead of the front caster (Vishay: 10.2 x 5.8 x 7 mm, works 0.2 to 15 mm from the surface, best at 2.5).
+# The owner has none yet: each place is closed underneath by two layers, to be cut out when a sensor goes in from above.
+TCRT_X, TCRT_Y = 51.0, 20.0
+TCRT_L, TCRT_W, TCRT_H = 10.2, 5.8, 7.0
+TCRT_FIT, TCRT_LEDGE, TCRT_LEDGE_T = 0.4, 0.6, 1.0      # clearance over the size; ledge under its rim, thickness
+KNOCKOUT_T = 0.4                                        # skin over the two windows, 2 layers
+# VL53L0X distance sensor: black VL53LXX-V2 board with two ears (mactronica SE216). 25 x 10.5 mm is the shop's; the rest is measured on
+# the owner's photo with the 2.54 mm pin holes as the scale (+-0.5 mm). Pins up, chip forward, on two bosses with M2.5 x 6 screws.
+VL53_L, VL53_H, VL53_T = 25.0, 10.5, 1.6
+VL53_HOLES, VL53_HOLE_UP = 19.5, 1.8                    # between the ears' holes; holes above the chip's centre
+VL53_X, VL53_Z = 61.5, 43.2                             # front face of the board; height of the chip
+VL53_WIN = (11.0, 8.0)                                  # window: the chip sees 25 deg, 7 mm behind the outside
+SWITCH_D, SWITCH_SKIN = 12.0, 0.8                       # place for a round switch at the back: closed by this skin, to be drilled out
 # Dome to tub: four M3 x 6 countersunk screws dropped down bores from the top, seated just above the split.
 DOME_POSTS = [(sx * 17.0, sy * 35.0) for sx in (1, -1) for sy in (1, -1)]
 DOME_SEAT = 3.0                 # plastic between the split and the top of the screw head

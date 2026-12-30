@@ -17,9 +17,9 @@ About 133 × 141 × 198 mm (base 133 × 91 mm, head 141 mm wide) and 732 g witho
 ## Body
 
 - **Base:** a round tub and dome (split at 48 mm) holding the two N20s on a centre axle, a ball caster
-  in front and one behind, the battery on a shelf over the motors, the 5 V regulator (Mini560) over
-  the front caster, two TCRT5000 windows in the floor ahead of the front caster and a VL53L0X window
-  in front. The wheels run in wells cut into the base.
+  in front and one behind, the battery on a shelf over the motors, a 5 V regulator (Mini560) over
+  each caster (one for the Crickit, one for the Pi), a VL53L0X screwed behind its window in front, and two closed pockets
+  in the floor for TCRT5000 edge sensors, not bought yet. The wheels run in wells cut into the base.
   The shelf is a separate part, screwed to four posts, because the motors only go in without it.
 - **Neck:** a saddle screwed to the dome from inside, with two arms that rise inside the head to the tilt axis,
   and a pin the servo pulls on, near the middle of the saddle so the link stays hidden under the head.
@@ -40,9 +40,9 @@ About 133 × 141 × 198 mm (base 133 × 91 mm, head 141 mm wide) and 732 g witho
 4. **Connect:** [`docs/wiring.md`](docs/wiring.md).
 
 In short: a Raspberry Pi 4 with an Adafruit Crickit HAT, two N20 6 V 200 rpm gear motors run at 5 V, a TS90A servo, two
-GC9A01 round displays on 36 × 50 mm boards, a Raspberry Pi camera v1 (Rev 1.3), a VL53L0X, two TCRT5000, a MAX9814
-microphone with a Raspberry Pi Pico, an 8 Ω 0.5 W speaker (28.4 mm), a 2S 18650 pack with BMS and a Mini560 5 V regulator feeding
-the Crickit's jack. Magnets: 8 of 7.8 x 2.8 mm in the robot, 4 more and 4 of 4.8 x 1.5 mm in each skin.
+GC9A01 round displays on 36 × 50 mm boards, a Raspberry Pi camera v1 (Rev 1.3), a VL53L0X, a MAX9814
+microphone with a Raspberry Pi Pico, an 8 Ω 0.5 W speaker (28.4 mm), a 2S 18650 pack with BMS and two Mini560 5 V regulators, one for
+the Crickit and one for the Pi. [Every part, its mount and where its size comes from](docs/components.md). Magnets: 8 of 7.8 x 2.8 mm in the robot, 4 more and 4 of 4.8 x 1.5 mm in each skin.
 
 ![Exploded view of the head](media/assembly/3_head.png)
 
