@@ -558,7 +558,7 @@ def battery_shelf():
             s -= _countersink(top, np.array([0, 0, 1.0]), 0.0)
     for x, y in p.DOME_POSTS:
         s -= zcyl(x, y, z0 - 1, z1 + 5, p.DOME_BORE + 4.0)
-    return s
+    return max(s.solids(), key=lambda q: q.volume)           # without the crumbs the cuts leave
 
 
 def battery_nut():
