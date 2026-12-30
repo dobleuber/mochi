@@ -37,11 +37,11 @@ def on_crickit(u, v, out):
 
 # name: (wires, diameter of the bundle, from, to)
 BUNDLES = {
-    "5 V": (2, 3.6, (HX + 4, HY - 4, 88), (C.CRICKIT_FACE + 5.5, Y0 - 24.5, Z0 + 41.7)),
-    "5 V to the Pi": (2, 3.6, (HX - 4, HY + 3, 88), (C.PI_FACE + 1.6, Y0 + 11.2, Z0 - 16.5)),
-    "motors": (4, 3.1, (HX + 4, HY + 4, 88), on_crickit(58.7, 17, 11.5)),
-    "edge sensors": (4, 3.1, (HX, HY, 88), on_crickit(28.7, 12, 11.5)),
-    "distance sensor": (4, 3.1, (HX - 4, HY - 3, 88), pin(7, 5)),
+    "5 V": (2, 3.6, (HX + 5, HY - 3, 88), (C.CRICKIT_FACE + 5.5, Y0 - 24.5, Z0 + 41.7)),
+    "5 V to the Pi": (2, 3.6, (HX - 1, HY + 5, 88), (C.PI_FACE + 1.6, Y0 + 11.2, Z0 - 16.5)),
+    "motors": (4, 3.1, (HX + 5, HY + 3, 88), on_crickit(58.7, 17, 11.5)),
+    "edge sensors": (4, 3.1, (HX + 1, HY, 88), on_crickit(28.7, 12, 11.5)),
+    "distance sensor": (4, 3.1, (HX - 1, HY - 5, 88), pin(7, 5)),
     "left display": (7, 3.9, (EYE_PIN[0] - 2, p.EYE_Y, EYE_PIN[1]), pin(25, 3)),
     "right display": (7, 3.9, (EYE_PIN[0] - 2, -p.EYE_Y, EYE_PIN[1]), pin(23, 3)),
     "microphone": (3, 2.8, (p.MIC_X + p.MIC_IN - p.MIC_L - 2.5, p.MIC_CAP_Y - p.MIC_CAP_L - 1.0, p.MIC_CAP_Z), pin(32)),

@@ -23,6 +23,8 @@ About 133 × 141 × 198 mm (base 133 × 91 mm, head 141 mm wide) and 732 g witho
   The shelf is a separate part, screwed to four posts, because the motors only go in without it.
 - **Neck:** a saddle screwed to the dome from inside, with two arms that rise inside the head to the tilt axis,
   and a pin the servo pulls on, near the middle of the saddle so the link stays hidden under the head.
+  Its top flares into a cup that follows the head 2.5 mm off over the whole tilt, so that the cables do not show. Nothing is screwed from outside:
+  the dome is held from under the base.
 - **Head:** a round shell in two halves (face and back) holding the Pi 4 + Crickit standing across
   it, the two eyes, the camera on the forehead, the speaker at the back and the TS90A in the bottom,
   behind the tilt axis.

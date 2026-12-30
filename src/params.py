@@ -164,14 +164,16 @@ VL53_HOLES, VL53_HOLE_UP = 19.5, 1.8                    # between the ears' hole
 VL53_X, VL53_Z = 61.5, 43.2                             # front face of the board; height of the chip
 VL53_WIN = (11.0, 8.0)                                  # window: the chip sees 25 deg, 7 mm behind the outside
 SWITCH_D, SWITCH_SKIN = 12.0, 0.8                       # place for a round switch at the back: closed by this skin, to be drilled out
-# Dome to tub: four M3 x 6 countersunk screws dropped down bores from the top, seated just above the split.
-DOME_POSTS = [(sx * 17.0, sy * 35.0) for sx in (1, -1) for sy in (1, -1)]
-DOME_SEAT = 3.0                 # plastic between the split and the top of the screw head
+# Dome to tub: four M3 x 6 countersunk screws from under the base, up bores in the tub's posts: nothing shows on the dome.
+DOME_POSTS = [(sx * 17.0, sy * 33.5) for sx in (1, -1) for sy in (1, -1)]
+DOME_SEAT = 3.0                 # plastic between the head of the screw and the split
+DOME_BORE = 7.0
 M3_HEAD_D, M3_CLEAR, M3_TAP = 6.4, 3.4, 2.6
 # Neck to dome: four M3 x 6 countersunk screws from inside the dome, up into the saddle.
 NECK_SCREWS = [(28.8, 24.0), (28.8, -24.0), (-13.2, 26.4), (-13.2, -26.4)]
 NECK_SCREW_GRIP = 2.8           # dome plastic under the neck screws' heads (measured at the outside surface)
 CABLE_X, CABLE_Y, CABLE_D = -6.0, -10.8, 17.0   # cable hole through dome and saddle
+HEAD_CABLE_BACK = 3.5                          # how far the head's cable hole reaches behind its centre
 HEAD_CABLE_X, HEAD_CABLE_Y = -13.2, -26.4      # and into the head, beside the servo (nape side: masks stay as they are)
 
 # ------------------------------------------------------------------ head insides (world frame, head level)
@@ -181,6 +183,9 @@ ARM_Y0, ARM_Y1 = 57.3, 61.6       # neck arms run inside the head in this slab o
 ARM_W = 12.0                      # arm width along X
 NECK_TOP = 79.8                   # top of the neck saddle on the base dome
 PIVOT_BOSS_D = 12.0
+# Collar of the saddle: it flares out at 45 deg and rises around the cables, so that they do not show between neck and head. Its rim
+# stays COLLAR_GAP under the head over the whole tilt: room for a skin of up to 2 mm.
+COLLAR_OUT, COLLAR_T, COLLAR_TOP, COLLAR_GAP = 11.5, 2.4, 96.0, 2.5
 
 PI_L, PI_W, PI_T = 85.0, 56.0, 1.5
 PI_HOLES = [(3.5, 3.5), (61.5, 3.5), (3.5, 52.5), (61.5, 52.5)]

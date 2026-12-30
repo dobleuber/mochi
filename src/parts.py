@@ -357,7 +357,7 @@ def _base_body(stop_l=p.MOTOR_STOP_L):
         for s in (1, -1):
             posts += zcyl(x, s * y, FLOOR_TOP - 0.5, p.SHELF_Z - p.SHELF_T, 6.5)
     for x, y in p.DOME_POSTS:
-        posts += zcyl(x, y, FLOOR_TOP - 0.5, p.SPLIT_Z, 6.4) + zcyl(x, y, p.SPLIT_Z, FAR, p.M3_HEAD_D + 3.0)
+        posts += zcyl(x, y, FLOOR_TOP - 0.5, p.SPLIT_Z, p.DOME_BORE + 3.0) + zcyl(x, y, p.SPLIT_Z, FAR, 7.5)
     for x in p.BUCK_XS:
         posts += buck_seat(x)
     posts += vl53_bosses()
@@ -366,8 +366,9 @@ def _base_body(stop_l=p.MOTOR_STOP_L):
         for s in (1, -1):
             body -= zcyl(x, s * y, p.SHELF_Z - p.SHELF_T - 6, p.SHELF_Z, hole(p.SCREW_TAP_M25))
     for x, y in p.DOME_POSTS:
-        body -= zcyl(x, y, p.SPLIT_Z - 7, p.SPLIT_Z + 0.01, hole(p.M3_TAP))
-        body -= csk_from_top(x, y, p.SPLIT_Z, p.SPLIT_Z + p.DOME_SEAT, FAR)
+        seat = p.SPLIT_Z - p.DOME_SEAT
+        body -= zcyl(x, y, seat, p.SPLIT_Z + 5, hole(p.M3_TAP)) + zcyl(x, y, seat, p.SPLIT_Z, p.M3_CLEAR)
+        body -= bd.Pos(x, y, seat + 0.9) * bd.Cone(p.DOME_BORE / 2, p.M3_CLEAR / 2, 1.8) + zcyl(x, y, -1, seat, p.DOME_BORE)
     # pads inside the dome for the neck screws, their heads flush with the pad
     for x, y in p.NECK_SCREWS:
         zs = dome_z(x, y)
@@ -556,7 +557,7 @@ def battery_shelf():
             top = np.array([x, y * yy, z1])
             s -= _countersink(top, np.array([0, 0, 1.0]), 0.0)
     for x, y in p.DOME_POSTS:
-        s -= zcyl(x, y, z0 - 1, z1 + 5, 7.0)
+        s -= zcyl(x, y, z0 - 1, z1 + 5, p.DOME_BORE + 4.0)
     return s
 
 
@@ -643,7 +644,23 @@ def n20_back(side=1):
 # ------------------------------------------------------------------ neck
 
 
-def neck(grow=0.0):
+def collar():
+    """The cup on top of the saddle that hides the cables (see COLLAR_OUT in params.py)."""
+    def ell(d, z):
+        return bd.Pos(8 * p.S, 0, z) * bd.Ellipse(28 * p.S + d, 34 * p.S + d)
+    z1 = p.NECK_TOP - p.COLLAR_T
+    zf = z1 + p.COLLAR_OUT                                   # end of the flare
+    d, t = p.COLLAR_OUT, p.COLLAR_T
+    cup = bd.loft([ell(-0.5, z1 - 0.5), ell(d, zf)], ruled=True) + bd.extrude(ell(d, zf), amount=p.COLLAR_TOP - zf)
+    cup -= bd.loft([ell(-1.0, p.NECK_TOP), ell(d - t, p.NECK_TOP + d - t + 1.0)], ruled=True)
+    cup -= bd.extrude(ell(d - t, p.NECK_TOP + d - t + 1.0), amount=30)
+    head = HEAD_OUT(p.COLLAR_GAP)
+    for k in range(9):
+        cup -= rot_y(head, -p.TILT_DOWN + k * (p.TILT_UP + p.TILT_DOWN) / 8, p.PIVOT_X, p.PIVOT_Z)
+    return cup
+
+
+def neck(grow=0.0, cup=True):
     """Saddle on the dome, held by the dome screws, with two arms up to the tilt axis and the link pin.
     grow: a fattened copy, to cut the head's slots with clearance."""
     g = grow
@@ -664,6 +681,8 @@ def neck(grow=0.0):
         arm += ycyl(p.PIVOT_X, s * (p.ARM_Y0 - g), s * (p.ARM_Y1 + g), p.PIVOT_Z, p.ARM_W + 4 + 2 * g)
         arm -= ycyl(p.PIVOT_X, s * (p.ARM_Y0 - 1), s * (p.ARM_Y1 + 1), p.PIVOT_Z, hole(2.6))  # M3 into the arm
         arms += arm
+    if g == 0 and cup:
+        arms += collar()
     nx, nz = p.NECK_PIN
     y0 = link_y()[1]
     post = box(nx - 4 - g, nx + 4 + g, y0 + 0.3 - g, y0 + 5 + g, 52 * p.S, nz + 4 + g) - out
@@ -671,8 +690,6 @@ def neck(grow=0.0):
     post -= ycyl(nx, y0 - 1, y0 + 6, nz, hole(1.8))                                          # M2 pin
     part = saddle + arms + post
     if g == 0:
-        for x, y in p.DOME_POSTS:                     # screwdriver bores down to the dome screws
-            part -= zcyl(x, y, 50, FAR, p.M3_HEAD_D)
         for x, y in p.NECK_SCREWS:                    # M3 from inside the dome; blind, 1 mm short of the top
             part -= zcyl(x, y, 50, p.NECK_TOP - 1.0, hole(p.M3_TAP))
         part -= zcyl(p.CABLE_X, p.CABLE_Y, 50, FAR, p.CABLE_D)
@@ -874,7 +891,7 @@ def speaker(grow=0.0):
 
 def neck_sweep_in_head(grow=1.2, steps=24):
     """The neck (arms, pin post, saddle) as the head sees it over the whole tilt range, with clearance."""
-    fixed = neck(grow)
+    fixed = neck(grow, cup=False)                    # the cup stays outside the head: see check_clearance.py
     sweep = bd.Part()
     for t in np.linspace(-p.TILT_DOWN - 1, p.TILT_UP + 1, steps):
         sweep += rot_y(fixed, -t, p.PIVOT_X, p.PIVOT_Z)
@@ -931,7 +948,8 @@ def link():
 
 def head_cable_hole(grow=0.0):
     """Cut under the head for the cables that come up through the neck."""
-    return zcyl(p.HEAD_CABLE_X, p.HEAD_CABLE_Y, 60 * p.S, 86 * p.S, p.CABLE_D + 2 * grow)
+    x = p.HEAD_CABLE_X - p.HEAD_CABLE_BACK - grow              # its back is straight: behind it the wires would show over the collar
+    return zcyl(p.HEAD_CABLE_X, p.HEAD_CABLE_Y, 60 * p.S, 86 * p.S, p.CABLE_D + 2 * grow) & box(x, x + 40, -FAR, FAR, 0, 120)
 
 
 def gusset(face, towards, length=26.0):

@@ -16,7 +16,7 @@ They all cut their own thread in the plastic: stop as soon as they are snug.
 
 | Screw | Qty | Where |
 |-------|-----|-------|
-| M3 x 6 countersunk | 8 | 4 neck to dome, 4 dome to tub |
+| M3 x 6 countersunk | 8 | 4 neck to dome from inside it, 4 tub to dome from under the base |
 | M3 x 6 | 6 | 3 for each display |
 | M3 x 12 | 2 | Tilt axis, through the head into the neck arms (length from the model) |
 | M2.5 x 6 countersunk | 20 | 4 battery shelf, 2 distance sensor, 4 face to back, 4 `head_tray` to `head_back`, 4 Pi to `head_tray`, 2 `pico_carrier` to `head_tray` |
@@ -64,8 +64,7 @@ They all cut their own thread in the plastic: stop as soon as they are snug.
 1. Put the neck on the dome and screw it from inside the dome with four M3 x 6.
 2. Pass the wires for the head up through the 17 mm hole in the dome and neck: 5 V and ground, both motors, both edge sensors and
    the distance sensor.
-3. Close the dome over the tub's lip and drop four M3 x 6 down the bores: the front two go through the neck, the back two are
-   just behind it.
+3. Close the dome over the tub's lip, turn the base over and put four M3 x 6 up the four bores under it, with a long hex key.
 4. Stretch a tyre over each rim until its rib sits in the groove, and press the rims onto the shafts, flat side to flat side.
 
 ## 4. Head
